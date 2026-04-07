@@ -613,7 +613,7 @@ class McpController < ApplicationController
     per_page = [(args["per"] || 20).to_i, 100].min
     scope.offset((page - 1) * per_page).limit(per_page).map do |m|
       { id: m.id, channel: m.channel, direction: m.direction, recipient: m.recipient,
-        subject: m.subject, status: m.status, created_at: m.created_at.iso8601 }
+        subject: m.subject, body: m.body, status: m.status, created_at: m.created_at.iso8601 }
     end
   end
 
