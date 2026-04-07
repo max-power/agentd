@@ -33,7 +33,7 @@ Rails.application.configure do
 
   # relay.melchert.xyz has 3 domain parts — needed for correct subdomain parsing.
   # claude.relay.melchert.xyz → subdomain: "claude", domain: "relay.melchert.xyz"
-  config.action_dispatch.tld_length = 3
+  config.action_dispatch.tld_length = 2
 
   # Log to STDOUT with the current request id as a default log tag.
   config.log_tags = [ :request_id ]
