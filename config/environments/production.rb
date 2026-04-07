@@ -19,11 +19,8 @@ Rails.application.configure do
   # config.asset_host = "http://assets.example.com"
 
   # Cloudflare terminates SSL and forwards HTTP to Kamal — trust forwarded headers.
+  # force_ssl is disabled because Cloudflare enforces HTTPS externally.
   config.assume_ssl = true
-  config.force_ssl  = true
-
-  # Skip http-to-https redirect for the health check endpoint.
-  config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }
 
   # Allow relay.melchert.xyz and all agent subdomains.
   config.hosts = [
