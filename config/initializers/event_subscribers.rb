@@ -24,6 +24,11 @@ Rails.application.config.after_initialize do
     event[:name] == "agent.published"
   end
 
+  # Enqueues a Claude API reply for inbound messages on supported channels.
+  Rails.event.subscribe(Agent::InboundMessageSubscriber.new) do |event|
+    event[:name] == "agent.message.received"
+  end
+
   # Keeps system.* context keys current automatically.
   Rails.event.subscribe(Agent::ContextSyncSubscriber.new) do |event|
     %w[
