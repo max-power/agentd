@@ -79,7 +79,7 @@
   </div>
   <div class="fedi-box">
     <span class="fedi-handle"><%= fedi_handle %></span>
-    <button class="copy-btn" data-copy="<%= fedi_handle %>">Copy</button>
+    <button class="copy-btn" data-controller="clipboard" data-clipboard-text-value="<%= fedi_handle %>" data-action="click->clipboard#copy">Copy</button>
   </div>
 </section>
 

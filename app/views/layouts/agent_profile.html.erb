@@ -269,15 +269,6 @@
     </footer>
   </div>
 
-  <script>
-    document.querySelectorAll(".copy-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        navigator.clipboard.writeText(btn.dataset.copy);
-        const orig = btn.textContent;
-        btn.textContent = "Copied!";
-        setTimeout(() => btn.textContent = orig, 1500);
-      });
-    });
-  </script>
+  <%= javascript_importmap_tags %>
 </body>
 </html>

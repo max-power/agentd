@@ -28,6 +28,10 @@ gem "async-websocket"
 # Rack CORS — agents call in from anywhere
 gem "rack-cors"
 
+# Stimulus + importmap for lightweight frontend JS
+gem "importmap-rails"
+gem "stimulus-rails"
+
 # Use Active Model has_secure_password
 # gem "bcrypt", "~> 3.1.7"
 
