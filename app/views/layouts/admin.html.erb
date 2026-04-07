@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Power Relay — Admin</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0d0f1a;
+      --surface:   #141725;
+      --surface2:  #1c2035;
+      --border:    #252a42;
+      --text:      #c9d1e8;
+      --muted:     #5a6280;
+      --accent:    #7c6af7;
+      --accent-dim:#3d3580;
+      --green:     #34d399;
+      --yellow:    #fbbf24;
+      --red:       #f87171;
+      --blue:      #60a5fa;
+      --purple:    #a78bfa;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "SF Mono", "Fira Code", Menlo, monospace;
+    }
+
+    body { background: var(--bg); color: var(--text); font-family: var(--font); font-size: 14px; line-height: 1.5; display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    aside {
+      width: 220px; min-height: 100vh; background: var(--surface); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; padding: 0; flex-shrink: 0; position: fixed; top: 0; left: 0; bottom: 0;
+    }
+    .logo {
+      padding: 20px 20px 16px; border-bottom: 1px solid var(--border);
+    }
+    .logo-mark { font-size: 18px; font-weight: 700; color: #fff; letter-spacing: -0.5px; }
+    .logo-sub  { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+    nav { padding: 12px 8px; flex: 1; }
+    nav a {
+      display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 6px;
+      color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 500;
+      transition: all 0.15s; margin-bottom: 2px;
+    }
+    nav a:hover { color: var(--text); background: var(--surface2); }
+    nav a.active { color: var(--accent); background: var(--accent-dim); }
+    nav .section-label { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; color: var(--muted); padding: 12px 12px 4px; text-transform: uppercase; }
+    nav .icon { width: 16px; text-align: center; opacity: 0.9; }
+
+    .sidebar-footer { padding: 16px 20px; border-top: 1px solid var(--border); }
+    .sidebar-footer span { font-size: 11px; color: var(--muted); }
+
+    /* Main content */
+    main { margin-left: 220px; flex: 1; padding: 32px 36px; max-width: 1400px; }
+
+    /* Page header */
+    .page-header { margin-bottom: 28px; }
+    .page-header h1 { font-size: 22px; font-weight: 600; color: #fff; }
+    .page-header p  { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+    /* Stats grid */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; margin-bottom: 32px; }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 18px 20px;
+    }
+    .stat-card .label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .stat-card .value { font-size: 28px; font-weight: 700; color: #fff; margin-top: 6px; line-height: 1; }
+    .stat-card .sub   { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+    /* Cards */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 24px; overflow: hidden; }
+    .card-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .card-header h2 { font-size: 14px; font-weight: 600; color: #fff; }
+    .card-header a  { font-size: 12px; color: var(--accent); text-decoration: none; }
+    .card-header a:hover { text-decoration: underline; }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; }
+    th { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; padding: 10px 20px; text-align: left; border-bottom: 1px solid var(--border); }
+    td { padding: 12px 20px; border-bottom: 1px solid var(--border); font-size: 13px; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+    .empty-row td { text-align: center; color: var(--muted); padding: 32px; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 4px;
+      font-size: 11px; font-weight: 600; letter-spacing: 0.02em;
+    }
+    .badge-pending  { background: rgba(251,191,36,0.12);  color: var(--yellow); }
+    .badge-running  { background: rgba(96,165,250,0.12);  color: var(--blue); }
+    .badge-done     { background: rgba(52,211,153,0.12);  color: var(--green); }
+    .badge-failed   { background: rgba(248,113,113,0.12); color: var(--red); }
+    .badge-sent     { background: rgba(52,211,153,0.12);  color: var(--green); }
+    .badge-inbound  { background: rgba(167,139,250,0.12); color: var(--purple); }
+    .badge-outbound { background: rgba(96,165,250,0.12);  color: var(--blue); }
+    .badge-default  { background: var(--surface2); color: var(--muted); }
+
+    /* Mono text */
+    .mono { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+    /* Links */
+    a.link { color: var(--accent); text-decoration: none; }
+    a.link:hover { text-decoration: underline; }
+
+    /* Handle pill */
+    .handle { font-family: var(--mono); font-size: 12px; background: var(--surface2); color: var(--text); padding: 2px 8px; border-radius: 4px; border: 1px solid var(--border); }
+
+    /* Two column layout */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    @media (max-width: 1100px) { .two-col { grid-template-columns: 1fr; } }
+
+    /* Agent detail sections */
+    dl.detail { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 20px; margin: 0; }
+    dl.detail dt { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+    dl.detail dd { font-size: 13px; color: var(--text); margin: 2px 0 8px; word-break: break-all; }
+    dl.detail .full { grid-column: 1 / -1; }
+
+    /* Filter bar */
+    .filter-bar { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .filter-bar a {
+      padding: 5px 12px; border-radius: 6px; font-size: 12px; font-weight: 500;
+      text-decoration: none; border: 1px solid var(--border); color: var(--muted);
+    }
+    .filter-bar a:hover, .filter-bar a.active { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+
+    /* Truncate */
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 320px; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="logo">
+      <div class="logo-mark">⬡ Power Relay</div>
+      <div class="logo-sub">Agent Infrastructure</div>
+    </div>
+    <nav>
+      <div class="section-label">Overview</div>
+      <%= link_to "🏠  Dashboard",  admin_root_path,     class: "#{current_page?(admin_root_path) ? 'active' : ''}" %>
+      <%= link_to "🤖  Agents",     admin_agents_path,   class: "#{controller_name == 'agents' ? 'active' : ''}" %>
+
+      <div class="section-label">Activity</div>
+      <%= link_to "📋  Tasks",      admin_tasks_path,    class: "#{controller_name == 'tasks' ? 'active' : ''}" %>
+      <%= link_to "✉️  Messages",   admin_messages_path, class: "#{controller_name == 'messages' ? 'active' : ''}" %>
+    </nav>
+    <div class="sidebar-footer">
+      <span><%= Time.current.strftime("%b %d, %H:%M") %> UTC</span>
+    </div>
+  </aside>
+
+  <main>
+    <%= yield %>
+  </main>
+</body>
+</html>

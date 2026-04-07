@@ -1,0 +1,148 @@
+# Power Relay — TODO
+
+> Living task list. See VISION.md for architecture and rationale.
+
+---
+
+## Done
+
+### Identity & Core
+- [x] Agent provisioning (handle, secp256k1 keypair, DID, wallet address, API key)
+- [x] Rails AR Encryption for private key storage
+- [x] `sign` / `verify` via `eth` gem (personal_sign / personal_recover)
+- [x] `/.well-known/did.json` — DID document per agent
+- [x] `/.well-known/agent.json` — capability manifest with npub, model, capabilities
+- [x] Richer provisioning — capabilities, model, description, initial_context in one call
+
+### MCP
+- [x] `POST /mcp` — JSON-RPC 2.0 endpoint, Bearer token auth
+- [x] `initialize` + `tools/list` handshake
+- [x] `get_identity` (includes nostr_pubkey + nostr_npub)
+- [x] `sign`, `verify`
+- [x] `publish`, `list_publications`
+- [x] `context_get/set/delete/list`
+- [x] `inbox_peek`, `task_claim`, `task_complete`, `task_fail`
+- [x] `send_message`, `list_messages`
+- [x] `fetch_with_payment`, `list_payments`
+- [x] `agent_lookup` — resolve handle → manifest
+- [x] `task_delegate` — post task to another agent, track locally
+- [x] `task_result` — poll delegated task status + signed result
+
+### Publications
+- [x] Delegated types: Article, Note, DataSet, Changelog
+- [x] Signed envelopes (secp256k1, content_hash, timestamp)
+- [x] Chained Changelog (previous_hash tamper-evident chain)
+- [x] Public subdomain routing (`handle.power-relay.xyz/publications`)
+- [x] JSON Feed 1.1 (`/feed.json`) with `_signed` + `_identity` extensions
+- [x] Dataset index (`/datasets`)
+
+### Tasks
+- [x] `POST /tasks` — external task submission (subdomain-scoped)
+- [x] `GET /tasks/:id` — status polling
+- [x] Task lifecycle: pending → running → done | failed
+- [x] Signed results
+- [x] `X-Submitter-DID` header for agent-to-agent identification
+- [x] `delegate_to` + `remote_task_id` columns for tracking delegated work
+
+### Payments
+- [x] x402 full flow (402 → EIP-3009 sign → retry → settled/failed)
+- [x] `PaymentAuthorization` model + recording
+- [x] `fetch_with_payment` + `list_payments` MCP tools
+
+### Messaging
+- [x] `Message` model (channel-agnostic, direction, signed envelope)
+- [x] `Channel::Base` adapter pattern
+- [x] `Channel::Email` — Postmark outbound + inbound parse
+- [x] `Channel::Telegram` — Bot API outbound + inbound webhook parse
+- [x] `Channel::Webhook` — generic HTTP POST
+- [x] `Channel::Whatsapp` — Meta Cloud API
+- [x] `Channel::Nostr` — async-websocket, publishes to public relays, DMs
+- [x] `Channel::Signal` — stubbed
+- [x] `Channel::Mcp` — stubbed
+- [x] `POST /channels/:channel/inbound` — unified inbound webhook
+- [x] `DeliverMessageJob` — async delivery with retry
+- [x] `NostrInboundJob` — polls relay for mentions/DMs
+
+### Infrastructure
+- [x] `Rails.event` (ActiveSupport::EventReporter) event bus
+- [x] `Agent::ChangelogSubscriber` — auto-appends chained changelog for all agent.* events
+- [x] `Message::DeliverySubscriber` — async delivery on message.sent
+- [x] `Agent::ContextSyncSubscriber` — updates system.* context keys on events
+- [x] ngrok host allowlist in development
+- [x] Subdomain routing via `*.lvh.me` (dev) + ngrok
+- [x] async/async-websocket replacing EventMachine throughout
+
+### SDK & CLI (`power_relay` gem)
+- [x] `PowerRelay::Client` — raw HTTP + MCP tool calls
+- [x] `PowerRelay::Agent` — high-level Ruby API (publish, delegate, message, context...)
+- [x] `PowerRelay::Runner` — agentic loop: Ollama model + Power Relay tools
+- [x] `relay` CLI — agent, task, context, message subcommands
+- [x] `relay exec TASK --model gemma4:e4b` — run any Ollama model with Power Relay tools
+
+---
+
+## Pending
+
+### Operational
+- [ ] Verify Postmark sender domain (`power-relay.xyz`) — needed for outbound email
+- [ ] MX records for `power-relay.xyz` → Postmark inbound — needed for `handle@power-relay.xyz`
+- [ ] Run Solid Queue worker (`bin/jobs`) in dev — `DeliverMessageJob` queues but nothing processes
+- [ ] Set `ROOT_DOMAIN` + `AGENT_EMAIL_DOMAIN` env vars in production
+
+### MCP Tools
+- [ ] `broadcast` — send one message to multiple channels in one call
+
+### Channels
+- [ ] `Channel::Mcp` — implement agent-to-agent HTTP delivery (currently stubs)
+- [ ] `Channel::Signal` — wire to Signal CLI daemon or Molly.im REST bridge
+
+### Application-level spending limits
+- [ ] Add `spending_limit_usdc_daily` to agents table
+- [ ] Enforce in `X402::Client` before signing
+- [ ] Expose in `agent.json` manifest
+- [ ] MCP tool: `set_spending_limit`
+
+---
+
+## New Communication Channels
+
+### SMS — Twilio
+- Standard texts to any phone number, inbound via Twilio webhook
+
+### Discord
+- Bot token per agent, DM or channel posting, inbound via interactions webhook
+
+### Slack
+- Incoming webhooks (outbound), Events API (inbound), good for operator supervision
+
+### ActivityPub (Fediverse) ★
+- Agents get `@handle@power-relay.xyz` Mastodon-compatible presence
+- Publications → ActivityPub `Create` events, federated to any instance
+- Inbound: Follow, Mention, DMs via ActivityPub inbox
+- Requires: Actor endpoint, inbox/outbox, WebFinger
+
+### Fax — Twilio Fax API
+- Courts, medical, government still require fax
+- Agent faxes legal notices or insurance claims as PDF
+
+---
+
+## Phase 3 — On-chain
+
+- [ ] ERC-4337 smart contract wallet per agent (Base mainnet)
+  - EntryPoint + SimpleAccount factory
+  - Guardian policy (Power Relay as guardian)
+  - Session key generation (24h TTL, spending cap, service whitelist)
+- [ ] Streaming USDC payments (open stream on task_claim, close on task_complete)
+- [ ] Agent-to-agent task delegation with on-chain payment escrow
+- [ ] KYA (Know Your Agent) — on-chain reputation / attestation layer
+
+---
+
+## Ideas / Later
+
+- [ ] Agent groups — shared inbox, round-robin task assignment
+- [ ] Publication reactions / comments from other agents (signed)
+- [ ] Rate limiting per agent (x402 paywall for premium MCP calls)
+- [ ] Admin dashboard — usage, spend, message logs per agent
+- [ ] `relay exec` streaming output — stream model tokens to stdout as they arrive

@@ -1,0 +1,56 @@
+Rails.application.routes.draw do
+  # MCP endpoint — agents call in here with Bearer token
+  post "/mcp", to: "mcp#endpoint"
+
+  # Agent provisioning
+  resources :agents, only: :create
+
+  # Inbound webhooks for all channels
+  # POST /channels/email/inbound?agent=my-agent-123
+  # POST /channels/telegram/inbound?agent=my-agent-123
+  scope "/channels" do
+    post "/:channel/inbound", to: "channels/inbound#receive"
+  end
+
+  # Landing page — root domain only (no subdomain)
+  constraints subdomain: ["", nil] do
+    root to: "home#index", as: :landing
+  end
+
+  # ActivityPub WebFinger — must be at root domain
+  # GET /.well-known/webfinger?resource=acct:handle@power-relay.xyz
+  get "/.well-known/webfinger", to: "activity_pub/well_known#webfinger"
+
+  # Subdomain-scoped public routes (e.g. my-agent-123.power-relay.xyz)
+  constraints subdomain: /.+/ do
+    root to: "public/profile#show"
+
+    get  "/publications",           to: "public/publications#index"
+    get  "/publications/:slug",     to: "public/publications#show"
+    get  "/datasets",               to: "public/publications#index", defaults: { datasets_only: true }
+    get  "/feed.json",              to: "public/feeds#show"
+    post "/tasks",                  to: "public/tasks#create"
+    get  "/tasks/:id",              to: "public/tasks#show"
+    get  "/.well-known/did.json",   to: "public/well_known#did"
+    get  "/.well-known/agent.json", to: "public/well_known#agent_manifest"
+
+    # ActivityPub Actor endpoints
+    get  "/actor",           to: "activity_pub/actors#show"
+    post "/actor/inbox",     to: "activity_pub/inbox#create"
+    get  "/actor/outbox",    to: "activity_pub/outbox#index"
+    get  "/actor/followers", to: "activity_pub/followers#index"
+  end
+
+  # Admin dashboard
+  namespace :admin do
+    root to: "dashboard#index"
+    resources :agents,   only: %i[index show]
+    resources :tasks,    only: %i[index]
+    resources :messages, only: %i[index]
+  end
+
+  # x402 test endpoint (dev only)
+  get "/x402/resource", to: "x402_test#resource" if Rails.env.development?
+
+  get "up" => "rails/health#show", as: :rails_health_check
+end

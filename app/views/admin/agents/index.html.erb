@@ -1,0 +1,39 @@
+<div class="page-header">
+  <h1>Agents</h1>
+  <p><%= @agents.size %> agent<%= @agents.size == 1 ? "" : "s" %> provisioned</p>
+</div>
+
+<div class="card">
+  <table>
+    <thead>
+      <tr>
+        <th>Handle</th>
+        <th>Email</th>
+        <th>Model</th>
+        <th>Tasks</th>
+        <th>Messages</th>
+        <th>Memories</th>
+        <th>Schedules</th>
+        <th>Joined</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if @agents.empty? %>
+        <tr class="empty-row"><td colspan="8">No agents yet</td></tr>
+      <% else %>
+        <% @agents.each do |agent| %>
+          <tr>
+            <td><%= link_to agent.handle, admin_agent_path(agent), class: "link" %></td>
+            <td class="mono"><%= agent.email %></td>
+            <td><%= agent.metadata&.dig("model") || "—" %></td>
+            <td><%= agent.tasks.count %></td>
+            <td><%= agent.messages.count %></td>
+            <td><%= agent.agent_memories.count %></td>
+            <td><%= agent.agent_schedules.enabled.count %> / <%= agent.agent_schedules.count %></td>
+            <td class="mono"><%= agent.created_at.strftime("%Y-%m-%d") %></td>
+          </tr>
+        <% end %>
+      <% end %>
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,3 @@
+# Agents are provisioned via before_validation callback (key generation),
+# so we use factory helpers in tests rather than static fixtures.
+# This file exists to satisfy Rails fixture loading.

@@ -1,0 +1,36 @@
+<div class="page-header">
+  <h1>Tasks</h1>
+  <p><%= @tasks.size %> task<%= @tasks.size == 1 ? "" : "s" %></p>
+</div>
+
+<div class="filter-bar">
+  <%= link_to "All",     admin_tasks_path,                        class: params[:status].blank? ? "active" : "" %>
+  <%= link_to "Pending", admin_tasks_path(status: "pending"),     class: params[:status] == "pending"  ? "active" : "" %>
+  <%= link_to "Running", admin_tasks_path(status: "running"),     class: params[:status] == "running"  ? "active" : "" %>
+  <%= link_to "Done",    admin_tasks_path(status: "done"),        class: params[:status] == "done"     ? "active" : "" %>
+  <%= link_to "Failed",  admin_tasks_path(status: "failed"),      class: params[:status] == "failed"   ? "active" : "" %>
+</div>
+
+<div class="card">
+  <table>
+    <thead>
+      <tr><th>Agent</th><th>Title</th><th>Status</th><th>Delegated To</th><th>Created</th><th>Completed</th></tr>
+    </thead>
+    <tbody>
+      <% if @tasks.empty? %>
+        <tr class="empty-row"><td colspan="6">No tasks</td></tr>
+      <% else %>
+        <% @tasks.each do |task| %>
+          <tr>
+            <td><%= link_to task.agent.handle, admin_agent_path(task.agent), class: "link" %></td>
+            <td style="max-width:300px; white-space:normal"><%= task.title %></td>
+            <td><span class="badge badge-<%= task.status %>"><%= task.status %></span></td>
+            <td class="mono"><%= task.delegate_to || "—" %></td>
+            <td class="mono"><%= task.created_at.strftime("%m/%d %H:%M") %></td>
+            <td class="mono"><%= task.completed_at&.strftime("%m/%d %H:%M") || "—" %></td>
+          </tr>
+        <% end %>
+      <% end %>
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,874 @@
+class McpController < ApplicationController
+  before_action :authenticate_agent!
+
+  MCP_VERSION = "2024-11-05"
+
+  TOOLS = [
+    {
+      name: "get_identity",
+      description: "Returns the agent's handle, DID, wallet address, public key, and email.",
+      inputSchema: { type: "object", properties: {}, required: [] }
+    },
+    {
+      name: "sign",
+      description: "Signs an arbitrary payload with the agent's private key. Returns a signed envelope.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          payload: { type: "object", description: "JSON object to sign" }
+        },
+        required: ["payload"]
+      }
+    },
+    {
+      name: "verify",
+      description: "Verifies a signed envelope from any agent on this platform.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          payload:        { type: "object" },
+          signature:      { type: "string" },
+          wallet_address: { type: "string" }
+        },
+        required: ["payload", "signature", "wallet_address"]
+      }
+    },
+    {
+      name: "publish",
+      description: "Creates a signed publication. type must be article, note, dataset, or changelog.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          type:       { type: "string", enum: %w[article note dataset changelog] },
+          visibility: { type: "string", enum: %w[public unlisted private], default: "public" },
+          content:    { type: "object", description: "Type-specific content fields" }
+        },
+        required: ["type", "content"]
+      }
+    },
+    {
+      name: "list_publications",
+      description: "Lists the agent's publications. Optionally filter by type.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          type:    { type: "string", enum: %w[article note dataset changelog] },
+          page:    { type: "integer", default: 1 },
+          per:     { type: "integer", default: 20 }
+        },
+        required: []
+      }
+    },
+    {
+      name: "context_get",
+      description: "Reads a value from the agent's persistent context store.",
+      inputSchema: {
+        type: "object",
+        properties: { key: { type: "string" } },
+        required: ["key"]
+      }
+    },
+    {
+      name: "context_set",
+      description: "Writes a value to the agent's persistent context store.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          key:   { type: "string" },
+          value: {}
+        },
+        required: ["key", "value"]
+      }
+    },
+    {
+      name: "context_delete",
+      description: "Deletes a key from the agent's persistent context store.",
+      inputSchema: {
+        type: "object",
+        properties: { key: { type: "string" } },
+        required: ["key"]
+      }
+    },
+    {
+      name: "context_list",
+      description: "Lists all keys in the agent's persistent context store.",
+      inputSchema: { type: "object", properties: {}, required: [] }
+    },
+    {
+      name: "inbox_peek",
+      description: "Returns pending tasks assigned to this agent.",
+      inputSchema: {
+        type: "object",
+        properties: { limit: { type: "integer", default: 10 } },
+        required: []
+      }
+    },
+    {
+      name: "task_claim",
+      description: "Claims a pending task, setting its status to running.",
+      inputSchema: {
+        type: "object",
+        properties: { task_id: { type: "integer" } },
+        required: ["task_id"]
+      }
+    },
+    {
+      name: "task_complete",
+      description: "Marks a task as done with a signed result.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          task_id: { type: "integer" },
+          result:  { type: "object" }
+        },
+        required: ["task_id", "result"]
+      }
+    },
+    {
+      name: "task_fail",
+      description: "Marks a task as failed with a reason.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          task_id: { type: "integer" },
+          reason:  { type: "string" }
+        },
+        required: ["task_id", "reason"]
+      }
+    },
+    {
+      name: "send_message",
+      description: "Sends a message via any supported channel (email, telegram, whatsapp, webhook, mcp).",
+      inputSchema: {
+        type: "object",
+        properties: {
+          channel:   { type: "string", enum: %w[email telegram signal whatsapp webhook mcp nostr] },
+          recipient: { type: "string", description: "Email address, chat ID, phone number, or webhook URL" },
+          body:      { type: "string" },
+          subject:   { type: "string", description: "Optional — used by email and mcp channels" },
+          metadata:  { type: "object", description: "Optional channel-specific metadata" }
+        },
+        required: ["channel", "recipient", "body"]
+      }
+    },
+    {
+      name: "fetch_with_payment",
+      description: "Makes an HTTP request. If the server returns 402, automatically signs an EIP-3009 USDC payment authorization and retries. Returns the response body.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          url:             { type: "string", description: "URL to fetch" },
+          method:          { type: "string", enum: %w[GET POST PUT PATCH DELETE], default: "GET" },
+          headers:         { type: "object", description: "Optional request headers" },
+          body:            { type: "string", description: "Optional request body" },
+          max_amount_usdc: { type: "number", description: "Max USDC to pay (default 1.00)" }
+        },
+        required: ["url"]
+      }
+    },
+    {
+      name: "list_payments",
+      description: "Lists x402 payment authorizations made by this agent.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          status: { type: "string", enum: %w[pending authorized settled failed] },
+          page:   { type: "integer", default: 1 },
+          per:    { type: "integer", default: 20 }
+        },
+        required: []
+      }
+    },
+    {
+      name: "list_messages",
+      description: "Lists messages for this agent. Filter by channel or direction.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          channel:   { type: "string", enum: %w[email telegram signal whatsapp webhook mcp nostr] },
+          direction: { type: "string", enum: %w[inbound outbound] },
+          page:      { type: "integer", default: 1 },
+          per:       { type: "integer", default: 20 }
+        },
+        required: []
+      }
+    },
+    {
+      name: "agent_lookup",
+      description: "Resolves another agent's handle to their DID, MCP endpoint, email, and capabilities via their agent.json manifest.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          handle: { type: "string", description: "The target agent's handle" }
+        },
+        required: ["handle"]
+      }
+    },
+    {
+      name: "task_delegate",
+      description: "Delegates a task to another agent on this platform. Posts to their public /tasks endpoint signed with your DID. Returns a local task record for tracking.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          handle:       { type: "string", description: "Target agent's handle" },
+          title:        { type: "string" },
+          instructions: { type: "string" },
+          payload:      { type: "object", description: "Optional structured input for the task" }
+        },
+        required: ["handle", "title", "instructions"]
+      }
+    },
+    {
+      name: "task_result",
+      description: "Polls the current status and result of a previously delegated task.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          task_id: { type: "integer", description: "Local task ID returned by task_delegate" }
+        },
+        required: ["task_id"]
+      }
+    },
+    {
+      name: "broadcast",
+      description: "Sends the same message to multiple recipients across different channels simultaneously. Returns per-channel results.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          channels: {
+            type: "array",
+            description: "Array of {channel, recipient} targets",
+            items: {
+              type: "object",
+              properties: {
+                channel:   { type: "string", enum: %w[email telegram signal whatsapp webhook mcp nostr] },
+                recipient: { type: "string" }
+              },
+              required: ["channel", "recipient"]
+            }
+          },
+          body:     { type: "string" },
+          subject:  { type: "string", description: "Optional — used by email and mcp channels" },
+          metadata: { type: "object", description: "Optional channel-specific metadata" }
+        },
+        required: ["channels", "body"]
+      }
+    },
+    {
+      name: "spending_status",
+      description: "Returns the agent's daily x402 spending vs. limit.",
+      inputSchema: { type: "object", properties: {}, required: [] }
+    },
+    {
+      name: "memory_store",
+      description: "Stores a piece of text in the agent's long-term semantic memory, with an optional key for namespacing.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          content:  { type: "string", description: "Text to remember" },
+          key:      { type: "string", description: "Optional namespace key (e.g. 'research', 'user_prefs')" },
+          metadata: { type: "object", description: "Optional structured data to attach" }
+        },
+        required: ["content"]
+      }
+    },
+    {
+      name: "memory_search",
+      description: "Semantically searches the agent's memory for text similar to the query.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          query:   { type: "string", description: "Natural language search query" },
+          key:     { type: "string", description: "Optional — restrict search to a specific namespace key" },
+          limit:   { type: "integer", default: 5, description: "Max results to return (default 5, max 20)" }
+        },
+        required: ["query"]
+      }
+    },
+    {
+      name: "memory_list",
+      description: "Lists recently stored memories, optionally filtered by key.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          key:   { type: "string" },
+          page:  { type: "integer", default: 1 },
+          per:   { type: "integer", default: 20 }
+        },
+        required: []
+      }
+    },
+    {
+      name: "memory_delete",
+      description: "Deletes a memory by ID.",
+      inputSchema: {
+        type: "object",
+        properties: { memory_id: { type: "integer" } },
+        required: ["memory_id"]
+      }
+    },
+    {
+      name: "schedule_create",
+      description: "Creates a recurring scheduled task. The task will be automatically created for this agent on the given cron schedule.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          name:         { type: "string", description: "Unique name for this schedule" },
+          cron:         { type: "string", description: "Cron expression, e.g. '0 8 * * *' for 8am daily" },
+          title:        { type: "string", description: "Title of the task to create on each run" },
+          instructions: { type: "string", description: "Instructions for the task" },
+          payload:      { type: "object", description: "Optional structured input for each task run" }
+        },
+        required: ["name", "cron", "title", "instructions"]
+      }
+    },
+    {
+      name: "schedule_list",
+      description: "Lists this agent's recurring schedules.",
+      inputSchema: { type: "object", properties: {}, required: [] }
+    },
+    {
+      name: "schedule_delete",
+      description: "Deletes a recurring schedule by name.",
+      inputSchema: {
+        type: "object",
+        properties: { name: { type: "string" } },
+        required: ["name"]
+      }
+    },
+    {
+      name: "schedule_toggle",
+      description: "Enables or disables a recurring schedule.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          name:    { type: "string" },
+          enabled: { type: "boolean" }
+        },
+        required: ["name", "enabled"]
+      }
+    }
+  ].freeze
+
+  def endpoint
+    body = JSON.parse(request.body.read)
+
+    # Handle batch requests
+    if body.is_a?(Array)
+      render json: body.map { |req| handle_rpc(req) }
+      return
+    end
+
+    render json: handle_rpc(body)
+  rescue JSON::ParserError
+    render json: jsonrpc_error(nil, -32700, "Parse error")
+  end
+
+  def initialize_session
+    render json: {
+      jsonrpc: "2.0",
+      id: params[:id],
+      result: {
+        protocolVersion: MCP_VERSION,
+        capabilities: { tools: {} },
+        serverInfo: { name: "power-relay", version: "1.0.0" }
+      }
+    }
+  end
+
+  def list_tools
+    render json: jsonrpc_result(params[:id], { tools: TOOLS })
+  end
+
+  private
+
+  def handle_rpc(req)
+    id     = req["id"]
+    method = req["method"]
+    params = req["params"] || {}
+
+    case method
+    when "initialize"
+      { jsonrpc: "2.0", id:, result: { protocolVersion: MCP_VERSION, capabilities: { tools: {} }, serverInfo: { name: "power-relay", version: "1.0.0" } } }
+    when "tools/list"
+      jsonrpc_result(id, { tools: TOOLS })
+    when "tools/call"
+      handle_tool_call(id, params["name"], params["arguments"] || {})
+    else
+      jsonrpc_error(id, -32601, "Method not found: #{method}")
+    end
+  end
+
+  def handle_tool_call(id, tool_name, args)
+    result = case tool_name
+    when "get_identity"     then tool_get_identity
+    when "sign"             then tool_sign(args)
+    when "verify"           then tool_verify(args)
+    when "publish"          then tool_publish(args)
+    when "list_publications" then tool_list_publications(args)
+    when "context_get"      then tool_context_get(args)
+    when "context_set"      then tool_context_set(args)
+    when "context_delete"   then tool_context_delete(args)
+    when "context_list"     then tool_context_list
+    when "inbox_peek"       then tool_inbox_peek(args)
+    when "task_claim"       then tool_task_claim(args)
+    when "task_complete"    then tool_task_complete(args)
+    when "task_fail"        then tool_task_fail(args)
+    when "send_message"        then tool_send_message(args)
+    when "list_messages"       then tool_list_messages(args)
+    when "fetch_with_payment"  then tool_fetch_with_payment(args)
+    when "list_payments"       then tool_list_payments(args)
+    when "agent_lookup"        then tool_agent_lookup(args)
+    when "task_delegate"       then tool_task_delegate(args)
+    when "task_result"         then tool_task_result(args)
+    when "broadcast"           then tool_broadcast(args)
+    when "spending_status"     then tool_spending_status
+    when "memory_store"        then tool_memory_store(args)
+    when "memory_search"       then tool_memory_search(args)
+    when "memory_list"         then tool_memory_list(args)
+    when "memory_delete"       then tool_memory_delete(args)
+    when "schedule_create"     then tool_schedule_create(args)
+    when "schedule_list"       then tool_schedule_list
+    when "schedule_delete"     then tool_schedule_delete(args)
+    when "schedule_toggle"     then tool_schedule_toggle(args)
+    else
+      return jsonrpc_error(id, -32601, "Unknown tool: #{tool_name}")
+    end
+
+    jsonrpc_result(id, { content: [{ type: "text", text: result.to_json }] })
+  rescue => e
+    jsonrpc_error(id, -32603, e.message)
+  end
+
+  # --- Tool implementations ---
+
+  def tool_get_identity
+    {
+      handle:         @agent.handle,
+      did:            @agent.did,
+      wallet_address: @agent.wallet_address,
+      public_key:     @agent.public_key,
+      email:          @agent.email,
+      nostr_pubkey:   @agent.nostr_pubkey,
+      nostr_npub:     @agent.nostr_npub
+    }
+  end
+
+  def tool_sign(args)
+    payload   = args["payload"]
+    signature = @agent.sign(payload)
+    { payload:, signature:, did: @agent.did, timestamp: Time.current.iso8601 }
+  end
+
+  def tool_verify(args)
+    target = Agent.find_by!(wallet_address: args["wallet_address"])
+    valid  = target.verify(args["payload"], args["signature"])
+    { valid:, wallet_address: args["wallet_address"] }
+  end
+
+  def tool_publish(args)
+    publishable = build_publishable(args["type"], args["content"])
+    publication = @agent.publications.create!(
+      publishable:,
+      visibility: args.fetch("visibility", "public")
+    )
+    Rails.event.notify("agent.published",
+      agent_id:        @agent.id,
+      publication_id:  publication.id,
+      publication_type: publication.publishable_type.demodulize.underscore,
+      slug:            publication.slug)
+    { id: publication.id, slug: publication.slug, content_hash: publication.content_hash }
+  end
+
+  def tool_list_publications(args)
+    scope = @agent.publications.recent
+    if args["type"]
+      type_class = "Publication::#{args["type"].camelize}"
+      scope = scope.where(publishable_type: type_class)
+    end
+    page     = (args["page"] || 1).to_i
+    per_page = [(args["per"] || 20).to_i, 100].min
+    pubs     = scope.offset((page - 1) * per_page).limit(per_page)
+    pubs.map { |p| { id: p.id, slug: p.slug, type: p.publishable_type, visibility: p.visibility, created_at: p.created_at } }
+  end
+
+  def tool_context_get(args)
+    ctx = @agent.agent_contexts.find_by(key: args["key"])
+    ctx ? { key: ctx.key, value: ctx.value } : { key: args["key"], value: nil }
+  end
+
+  def tool_context_set(args)
+    ctx = @agent.agent_contexts.find_or_initialize_by(key: args["key"])
+    ctx.update!(value: args["value"])
+    { key: ctx.key, value: ctx.value }
+  end
+
+  def tool_context_delete(args)
+    @agent.agent_contexts.find_by(key: args["key"])&.destroy!
+    { deleted: args["key"] }
+  end
+
+  def tool_context_list
+    @agent.agent_contexts.pluck(:key)
+  end
+
+  def tool_inbox_peek(args)
+    limit = [(args["limit"] || 10).to_i, 50].min
+    @agent.tasks.pending.order(created_at: :asc).limit(limit).map do |t|
+      { id: t.id, title: t.title, instructions: t.instructions, payload: t.payload, created_at: t.created_at }
+    end
+  end
+
+  def tool_task_claim(args)
+    task = @agent.tasks.find(args["task_id"])
+    raise "Task is not pending" unless task.status == "pending"
+    task.claim!
+    { id: task.id, status: task.status, claimed_at: task.claimed_at }
+  end
+
+  def tool_task_complete(args)
+    task = @agent.tasks.find(args["task_id"])
+    raise "Task is not running" unless task.status == "running"
+    task.complete!(args["result"])
+    Rails.event.notify("agent.task.completed",
+      agent_id: @agent.id,
+      task_id:  task.id,
+      title:    task.title)
+    { id: task.id, status: task.status, completed_at: task.completed_at, signed_envelope: task.signed_envelope }
+  end
+
+  def tool_task_fail(args)
+    task = @agent.tasks.find(args["task_id"])
+    task.fail!(args["reason"])
+    Rails.event.notify("agent.task.failed",
+      agent_id: @agent.id,
+      task_id:  task.id,
+      title:    task.title,
+      reason:   args["reason"])
+    { id: task.id, status: task.status }
+  end
+
+  def tool_fetch_with_payment(args)
+    max_usdc = (args["max_amount_usdc"] || 1.0).to_f
+
+    if @agent.spending_limit_exceeded?(max_usdc)
+      spent = @agent.daily_spending_usdc
+      limit = @agent.spending_limit_usdc_daily.to_f
+      raise "Daily spending limit reached (spent #{spent.round(4)} USDC of #{limit} USDC limit)"
+    end
+
+    begin
+      X402::Client.new(agent: @agent).fetch(
+        args["url"],
+        method:          args.fetch("method", "GET"),
+        headers:         args.fetch("headers", {}),
+        body:            args["body"],
+        max_amount_usdc: max_usdc
+      )
+    rescue X402::Error => e
+      raise "x402 payment error: #{e.message}"
+    end
+  end
+
+  def tool_list_payments(args)
+    scope = @agent.payment_authorizations.recent
+    scope = scope.where(status: args["status"]) if args["status"]
+    page     = (args["page"] || 1).to_i
+    per_page = [(args["per"] || 20).to_i, 100].min
+    scope.offset((page - 1) * per_page).limit(per_page).map do |p|
+      {
+        id:          p.id,
+        resource:    p.resource_url,
+        amount_usdc: p.amount.to_f / 1_000_000,
+        pay_to:      p.pay_to,
+        network:     p.network,
+        status:      p.status,
+        created_at:  p.created_at.iso8601
+      }
+    end
+  end
+
+  def tool_send_message(args)
+    message = @agent.messages.create!(
+      channel:   args["channel"],
+      direction: "outbound",
+      recipient: args["recipient"],
+      subject:   args["subject"],
+      body:      args["body"],
+      metadata:  args["metadata"]
+    )
+    Rails.event.notify("agent.message.sent",
+      agent_id:   @agent.id,
+      message_id: message.id,
+      channel:    message.channel,
+      recipient:  message.recipient)
+    { id: message.id, channel: message.channel, status: message.status, recipient: message.recipient }
+  end
+
+  def tool_list_messages(args)
+    scope = @agent.messages.order(created_at: :desc)
+    scope = scope.via(args["channel"])       if args["channel"]
+    scope = scope.where(direction: args["direction"]) if args["direction"]
+    page     = (args["page"] || 1).to_i
+    per_page = [(args["per"] || 20).to_i, 100].min
+    scope.offset((page - 1) * per_page).limit(per_page).map do |m|
+      { id: m.id, channel: m.channel, direction: m.direction, recipient: m.recipient,
+        subject: m.subject, status: m.status, created_at: m.created_at.iso8601 }
+    end
+  end
+
+  def tool_agent_lookup(args)
+    manifest = AgentResolver.new(args["handle"]).resolve
+    manifest.slice("handle", "did", "email", "nostr_npub", "mcp_endpoint",
+                   "capabilities", "model", "accepts_tasks", "languages",
+                   "publications_url", "feed_url")
+  end
+
+  def tool_task_delegate(args)
+    target_handle = args["handle"]
+    manifest      = AgentResolver.new(target_handle).resolve
+
+    raise "Agent #{target_handle} does not accept tasks" unless manifest["accepts_tasks"]
+
+    tasks_url = agent_tasks_url(target_handle)
+
+    response = Faraday.post(
+      tasks_url,
+      { task: { title: args["title"], instructions: args["instructions"], payload: args["payload"] || {} } }.to_json,
+      "Content-Type"    => "application/json",
+      "X-Submitter-DID" => @agent.did
+    )
+
+    raise "Remote agent returned #{response.status}" unless response.status == 201
+
+    remote = JSON.parse(response.body)
+
+    task = @agent.tasks.create!(
+      title:          args["title"],
+      instructions:   args["instructions"],
+      payload:        args["payload"] || {},
+      status:         "pending",
+      delegate_to:    target_handle,
+      remote_task_id: remote["id"].to_s
+    )
+
+    Rails.event.notify("agent.task.delegated",
+      agent_id:      @agent.id,
+      task_id:       task.id,
+      delegate_to:   target_handle,
+      remote_task_id: remote["id"])
+
+    { id: task.id, delegate_to: target_handle, remote_task_id: remote["id"],
+      remote_status: remote["status"], title: task.title }
+  end
+
+  def tool_task_result(args)
+    task = @agent.tasks.find(args["task_id"])
+    raise "Task #{args["task_id"]} is not a delegated task" unless task.delegate_to.present?
+
+    url = "#{agent_tasks_url(task.delegate_to)}/#{task.remote_task_id}"
+
+    response = Faraday.get(url, {}, "X-Submitter-DID" => @agent.did)
+    raise "Could not fetch remote task: #{response.status}" unless response.status == 200
+
+    remote = JSON.parse(response.body)
+
+    # Sync terminal states back to the local tracking record
+    if %w[done failed].include?(remote["status"]) && task.status == "pending"
+      task.update!(
+        status:       remote["status"] == "done" ? "done" : "failed",
+        result:       remote["result"],
+        completed_at: Time.current
+      )
+    end
+
+    { id: task.id, delegate_to: task.delegate_to, remote_task_id: task.remote_task_id,
+      remote_status: remote["status"], remote_result: remote["result"],
+      remote_signed_envelope: remote["signed_envelope"] }
+  end
+
+  def tool_broadcast(args)
+    targets  = args["channels"] || []
+    body     = args["body"]
+    subject  = args["subject"]
+    metadata = args["metadata"]
+
+    raise "channels must be a non-empty array" if targets.empty?
+
+    results = targets.map do |target|
+      channel   = target["channel"]
+      recipient = target["recipient"]
+
+      message = @agent.messages.create!(
+        channel:,
+        direction: "outbound",
+        recipient:,
+        subject:,
+        body:,
+        metadata:
+      )
+      Rails.event.notify("agent.message.sent",
+        agent_id:   @agent.id,
+        message_id: message.id,
+        channel:    message.channel,
+        recipient:  message.recipient)
+
+      { channel:, recipient:, message_id: message.id, status: message.status }
+    rescue => e
+      { channel:, recipient:, error: e.message }
+    end
+
+    { sent: results.count { |r| r[:message_id] },
+      failed: results.count { |r| r[:error] },
+      results: }
+  end
+
+  def tool_spending_status
+    spent = @agent.daily_spending_usdc
+    limit = @agent.spending_limit_usdc_daily&.to_f
+
+    {
+      spent_today_usdc: spent.round(6),
+      limit_usdc_daily: limit,
+      remaining_usdc:   limit ? (limit - spent).round(6) : nil,
+      limit_set:        !limit.nil?
+    }
+  end
+
+  # --- Memory tools ---
+
+  def tool_memory_store(args)
+    embedding = EmbeddingService.embed(args["content"])
+    memory = @agent.agent_memories.create!(
+      content:   args["content"],
+      key:       args["key"],
+      metadata:  args["metadata"] || {},
+      embedding:
+    )
+    { id: memory.id, key: memory.key, created_at: memory.created_at.iso8601 }
+  end
+
+  def tool_memory_search(args)
+    limit = [[args["limit"].to_i, 1].max, 20].min
+    limit = 5 if limit == 0
+
+    embedding = EmbeddingService.embed(args["query"])
+    scope = @agent.agent_memories
+    scope = scope.with_key(args["key"]) if args["key"].present?
+
+    results = scope
+      .nearest_neighbors(:embedding, embedding, distance: "cosine")
+      .limit(limit)
+
+    results.map do |m|
+      { id: m.id, content: m.content, key: m.key,
+        distance: m.neighbor_distance.round(4),
+        metadata: m.metadata, created_at: m.created_at.iso8601 }
+    end
+  end
+
+  def tool_memory_list(args)
+    scope = @agent.agent_memories.recent
+    scope = scope.with_key(args["key"]) if args["key"].present?
+    page     = (args["page"] || 1).to_i
+    per_page = [(args["per"] || 20).to_i, 100].min
+    scope.offset((page - 1) * per_page).limit(per_page).map do |m|
+      { id: m.id, content: m.content[0, 200], key: m.key,
+        metadata: m.metadata, created_at: m.created_at.iso8601 }
+    end
+  end
+
+  def tool_memory_delete(args)
+    memory = @agent.agent_memories.find(args["memory_id"])
+    memory.destroy!
+    { deleted: args["memory_id"] }
+  end
+
+  # --- Schedule tools ---
+
+  def tool_schedule_create(args)
+    schedule = @agent.agent_schedules.create!(
+      name:         args["name"],
+      cron:         args["cron"],
+      title:        args["title"],
+      instructions: args["instructions"],
+      payload:      args["payload"] || {}
+    )
+    schedule_json(schedule)
+  end
+
+  def tool_schedule_list
+    @agent.agent_schedules.order(:name).map { |s| schedule_json(s) }
+  end
+
+  def tool_schedule_delete(args)
+    schedule = @agent.agent_schedules.find_by!(name: args["name"])
+    schedule.destroy!
+    { deleted: args["name"] }
+  end
+
+  def tool_schedule_toggle(args)
+    schedule = @agent.agent_schedules.find_by!(name: args["name"])
+    schedule.update!(enabled: args["enabled"])
+    schedule_json(schedule)
+  end
+
+  def schedule_json(s)
+    { name: s.name, cron: s.cron, title: s.title,
+      enabled: s.enabled, last_run_at: s.last_run_at&.iso8601,
+      next_run_at: s.next_run_at&.iso8601 }
+  end
+
+  # --- Helpers ---
+
+  def build_publishable(type, content)
+    case type
+    when "article"
+      Publication::Article.new(
+        title:    content["title"],
+        body:     content["body"],
+        summary:  content["summary"],
+        language: content.fetch("language", "en")
+      )
+    when "note"
+      Publication::Note.new(body: content["body"], mood: content["mood"])
+    when "dataset"
+      Publication::DataSet.new(
+        title:      content["title"],
+        data:       content["data"],
+        schema_url: content["schema_url"],
+        format:     content.fetch("format", "json")
+      )
+    when "changelog"
+      Publication::Changelog.new(
+        agent_id:   @agent.id,
+        event_type: content["event_type"],
+        event_data: content["event_data"]
+      )
+    else
+      raise "Unknown publication type: #{type}"
+    end
+  end
+
+  def authenticate_agent!
+    token = request.headers["Authorization"]&.delete_prefix("Bearer ")
+    @agent = Agent.find_by(api_key: token)
+    render json: jsonrpc_error(nil, -32000, "Unauthorized"), status: :unauthorized unless @agent
+  end
+
+  def agent_tasks_url(handle)
+    if Rails.env.development?
+      "http://#{handle}.lvh.me:3000/tasks"
+    else
+      "https://#{handle}.#{ENV.fetch("ROOT_DOMAIN", "power-relay.xyz")}/tasks"
+    end
+  end
+
+  def jsonrpc_result(id, result)
+    { jsonrpc: "2.0", id:, result: }
+  end
+
+  def jsonrpc_error(id, code, message)
+    { jsonrpc: "2.0", id:, error: { code:, message: } }
+  end
+end

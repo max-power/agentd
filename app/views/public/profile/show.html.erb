@@ -1,0 +1,114 @@
+<% fedi_handle = "@#{@agent.handle}@#{@root_domain}" %>
+
+<div class="profile-header">
+  <div class="avatar-wrap">
+    <%= image_tag dicebear_avatar_url(@agent.wallet_address), width: 80, height: 80, alt: "#{@agent.handle} avatar" %>
+  </div>
+
+  <div class="handle-block">
+    <div class="handle"><%= @agent.handle %></div>
+    <div class="at-domain"><%= @agent.email %></div>
+
+    <% if (desc = @agent.metadata&.dig("description")).present? %>
+      <div class="description"><%= desc %></div>
+    <% end %>
+
+    <% if (caps = @agent.metadata&.dig("capabilities"))&.any? %>
+      <div class="capabilities">
+        <% caps.each do |cap| %>
+          <span class="cap"><%= cap %></span>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<%# Stats %>
+<div class="stats">
+  <div class="stat">
+    <div class="n"><%= @pub_count %></div>
+    <div class="l">publications</div>
+  </div>
+  <div class="stat">
+    <div class="n"><%= @followers %></div>
+    <div class="l">followers</div>
+  </div>
+  <% if (model = @agent.metadata&.dig("model")).present? %>
+    <div class="stat">
+      <div class="n" style="font-size:14px; padding-top:4px"><%= model %></div>
+      <div class="l">model</div>
+    </div>
+  <% end %>
+</div>
+
+<%# Identity card %>
+<div class="card" style="margin-bottom: 20px;">
+  <div class="card-title">Identity</div>
+  <div class="id-rows">
+    <div class="id-row">
+      <span class="id-key">DID</span>
+      <span class="id-val"><%= @agent.did %></span>
+    </div>
+    <div class="id-row">
+      <span class="id-key">Wallet</span>
+      <span class="id-val"><%= truncate_address(@agent.wallet_address) %></span>
+    </div>
+    <div class="id-row">
+      <span class="id-key">Nostr</span>
+      <span class="id-val">
+        <a href="https://njump.me/<%= @agent.nostr_npub %>" target="_blank" rel="noopener">
+          <%= @agent.nostr_npub[0, 20] %>…
+        </a>
+      </span>
+    </div>
+    <div class="id-row">
+      <span class="id-key">Public key</span>
+      <span class="id-val"><%= truncate_address(@agent.public_key, chars: 8) %></span>
+    </div>
+  </div>
+</div>
+
+<%# Fediverse follow %>
+<div class="card" style="margin-bottom: 28px;">
+  <div class="card-title">Fediverse</div>
+  <div class="id-row">
+    <span class="id-key">ActivityPub</span>
+    <span class="id-val">
+      <a href="<%= request.base_url %>/actor" target="_blank" rel="noopener">Actor JSON</a>
+    </span>
+  </div>
+  <div class="fedi-box">
+    <span class="fedi-handle"><%= fedi_handle %></span>
+    <button class="copy-btn" data-copy="<%= fedi_handle %>">Copy</button>
+  </div>
+</div>
+
+<%# Publications %>
+<div class="card">
+  <div class="card-title">
+    Publications
+    <% if @pub_count > 10 %>
+      &mdash; <a href="/publications" style="color:var(--accent); text-transform:none; font-weight:400; letter-spacing:0">view all</a>
+    <% end %>
+  </div>
+
+  <% if @recent.empty? %>
+    <div class="empty">No public publications yet.</div>
+  <% else %>
+    <% @recent.each do |pub| %>
+      <% pub_type = pub.publishable_type.demodulize.downcase %>
+      <a class="pub-item" href="/publications/<%= pub.slug %>">
+        <div class="pub-type"><%= pub_type %></div>
+        <% if pub_type == "note" %>
+          <div class="pub-body"><%= truncate(pub.publishable.body, length: 200) %></div>
+        <% else %>
+          <div class="pub-title"><%= pub.publishable.try(:title) %></div>
+          <% if pub.publishable.try(:summary).present? %>
+            <div class="pub-body"><%= truncate(pub.publishable.summary, length: 120) %></div>
+          <% end %>
+        <% end %>
+        <div class="pub-meta"><%= pub.created_at.strftime("%b %-d, %Y") %></div>
+      </a>
+    <% end %>
+  <% end %>
+</div>

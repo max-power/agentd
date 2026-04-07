@@ -1,0 +1,119 @@
+<div class="page-header">
+  <h1>Dashboard</h1>
+  <p>Platform overview — <%= Time.current.strftime("%A, %B %-d %Y") %></p>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="label">Agents</div>
+    <div class="value"><%= @stats[:agents] %></div>
+    <div class="sub">provisioned</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Pending Tasks</div>
+    <div class="value" style="color:var(--yellow)"><%= @stats[:tasks_pending] %></div>
+    <div class="sub"><%= @stats[:tasks_running] %> running</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Messages Today</div>
+    <div class="value" style="color:var(--blue)"><%= @stats[:messages_today] %></div>
+    <div class="sub">all channels</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Publications</div>
+    <div class="value"><%= @stats[:publications] %></div>
+    <div class="sub">all time</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Memories</div>
+    <div class="value" style="color:var(--purple)"><%= @stats[:memories] %></div>
+    <div class="sub">stored vectors</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Schedules</div>
+    <div class="value" style="color:var(--green)"><%= @stats[:schedules] %></div>
+    <div class="sub">active crons</div>
+  </div>
+</div>
+
+<div class="two-col">
+  <div class="card">
+    <div class="card-header">
+      <h2>Recent Tasks</h2>
+      <%= link_to "View all →", admin_tasks_path %>
+    </div>
+    <table>
+      <thead>
+        <tr><th>Agent</th><th>Title</th><th>Status</th><th>Created</th></tr>
+      </thead>
+      <tbody>
+        <% if @recent_tasks.empty? %>
+          <tr class="empty-row"><td colspan="4">No tasks yet</td></tr>
+        <% else %>
+          <% @recent_tasks.each do |task| %>
+            <tr>
+              <td><span class="handle"><%= task.agent.handle %></span></td>
+              <td><span class="truncate"><%= task.title %></span></td>
+              <td><span class="badge badge-<%= task.status %>"><%= task.status %></span></td>
+              <td class="mono"><%= task.created_at.strftime("%m/%d %H:%M") %></td>
+            </tr>
+          <% end %>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2>Recent Messages</h2>
+      <%= link_to "View all →", admin_messages_path %>
+    </div>
+    <table>
+      <thead>
+        <tr><th>Agent</th><th>Channel</th><th>Direction</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <% if @recent_messages.empty? %>
+          <tr class="empty-row"><td colspan="4">No messages yet</td></tr>
+        <% else %>
+          <% @recent_messages.each do |msg| %>
+            <tr>
+              <td><span class="handle"><%= msg.agent.handle %></span></td>
+              <td><span class="badge badge-default"><%= msg.channel %></span></td>
+              <td><span class="badge badge-<%= msg.direction %>"><%= msg.direction %></span></td>
+              <td><span class="badge badge-<%= msg.status %>"><%= msg.status %></span></td>
+            </tr>
+          <% end %>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2>Agents</h2>
+    <%= link_to "View all →", admin_agents_path %>
+  </div>
+  <table>
+    <thead>
+      <tr><th>Handle</th><th>DID</th><th>Email</th><th>Tasks</th><th>Memories</th><th>Joined</th></tr>
+    </thead>
+    <tbody>
+      <% if @agents.empty? %>
+        <tr class="empty-row"><td colspan="6">No agents provisioned yet</td></tr>
+      <% else %>
+        <% @agents.each do |agent| %>
+          <tr>
+            <td><%= link_to agent.handle, admin_agent_path(agent), class: "link" %></td>
+            <td class="mono truncate"><%= agent.did %></td>
+            <td class="mono"><%= agent.email %></td>
+            <td><%= agent.tasks.count %></td>
+            <td><%= agent.agent_memories.count %></td>
+            <td class="mono"><%= agent.created_at.strftime("%Y-%m-%d") %></td>
+          </tr>
+        <% end %>
+      <% end %>
+    </tbody>
+  </table>
+</div>

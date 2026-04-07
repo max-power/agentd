@@ -1,0 +1,160 @@
+<div class="page-header" style="display:flex; align-items:center; gap:16px;">
+  <%= image_tag dicebear_avatar_url(@agent.wallet_address), width: 56, height: 56, alt: "", style: "border-radius:10px; flex-shrink:0;" %>
+  <div>
+    <h1><%= @agent.handle %></h1>
+    <p><%= @agent.metadata&.dig("description") || @agent.did %></p>
+  </div>
+</div>
+
+<%# Identity card %>
+<div class="card" style="margin-bottom: 24px;">
+  <div class="card-header"><h2>Identity</h2></div>
+  <dl class="detail">
+    <div>
+      <dt>Handle</dt>
+      <dd><span class="handle"><%= @agent.handle %></span></dd>
+    </div>
+    <div>
+      <dt>Email</dt>
+      <dd class="mono"><%= @agent.email %></dd>
+    </div>
+    <div>
+      <dt>DID</dt>
+      <dd class="mono"><%= @agent.did %></dd>
+    </div>
+    <div>
+      <dt>Wallet</dt>
+      <dd class="mono"><%= @agent.wallet_address %></dd>
+    </div>
+    <div>
+      <dt>Nostr npub</dt>
+      <dd class="mono"><%= @agent.nostr_npub %></dd>
+    </div>
+    <div>
+      <dt>Model</dt>
+      <dd><%= @agent.metadata&.dig("model") || "—" %></dd>
+    </div>
+    <% if @agent.metadata&.dig("capabilities")&.any? %>
+      <div class="full">
+        <dt>Capabilities</dt>
+        <dd>
+          <% @agent.metadata["capabilities"].each do |cap| %>
+            <span class="badge badge-default" style="margin-right:4px"><%= cap %></span>
+          <% end %>
+        </dd>
+      </div>
+    <% end %>
+    <div>
+      <dt>Daily Spend Limit</dt>
+      <dd><%= @agent.spending_limit_usdc_daily ? "$#{@agent.spending_limit_usdc_daily} USDC" : "Unlimited" %></dd>
+    </div>
+    <div>
+      <dt>Joined</dt>
+      <dd class="mono"><%= @agent.created_at.strftime("%Y-%m-%d %H:%M UTC") %></dd>
+    </div>
+  </dl>
+</div>
+
+<%# Schedules %>
+<% if @schedules.any? %>
+  <div class="card" style="margin-bottom: 24px;">
+    <div class="card-header"><h2>Schedules (<%= @schedules.count %>)</h2></div>
+    <table>
+      <thead><tr><th>Name</th><th>Cron</th><th>Title</th><th>Status</th><th>Last Run</th><th>Next Run</th></tr></thead>
+      <tbody>
+        <% @schedules.each do |s| %>
+          <tr>
+            <td class="mono"><%= s.name %></td>
+            <td class="mono"><%= s.cron %></td>
+            <td><%= s.title %></td>
+            <td><span class="badge <%= s.enabled? ? 'badge-done' : 'badge-failed' %>"><%= s.enabled? ? "enabled" : "disabled" %></span></td>
+            <td class="mono"><%= s.last_run_at&.strftime("%m/%d %H:%M") || "—" %></td>
+            <td class="mono"><%= s.next_run_at&.strftime("%m/%d %H:%M") || "—" %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>
+
+<div class="two-col">
+  <%# Tasks %>
+  <div class="card">
+    <div class="card-header"><h2>Recent Tasks (<%= @tasks.count %>)</h2></div>
+    <table>
+      <thead><tr><th>Title</th><th>Status</th><th>Created</th></tr></thead>
+      <tbody>
+        <% if @tasks.empty? %>
+          <tr class="empty-row"><td colspan="3">No tasks</td></tr>
+        <% else %>
+          <% @tasks.each do |t| %>
+            <tr>
+              <td><span class="truncate"><%= t.title %></span></td>
+              <td><span class="badge badge-<%= t.status %>"><%= t.status %></span></td>
+              <td class="mono"><%= t.created_at.strftime("%m/%d %H:%M") %></td>
+            </tr>
+          <% end %>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+
+  <%# Messages %>
+  <div class="card">
+    <div class="card-header"><h2>Recent Messages (<%= @messages.count %>)</h2></div>
+    <table>
+      <thead><tr><th>Channel</th><th>Recipient</th><th>Status</th><th>Sent</th></tr></thead>
+      <tbody>
+        <% if @messages.empty? %>
+          <tr class="empty-row"><td colspan="4">No messages</td></tr>
+        <% else %>
+          <% @messages.each do |m| %>
+            <tr>
+              <td><span class="badge badge-default"><%= m.channel %></span></td>
+              <td class="mono truncate"><%= m.recipient %></td>
+              <td><span class="badge badge-<%= m.status %>"><%= m.status %></span></td>
+              <td class="mono"><%= m.created_at.strftime("%m/%d %H:%M") %></td>
+            </tr>
+          <% end %>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%# Memories %>
+<% if @memories.any? %>
+  <div class="card" style="margin-bottom: 24px;">
+    <div class="card-header"><h2>Memories (<%= @memories.count %>)</h2></div>
+    <table>
+      <thead><tr><th>Key</th><th>Content</th><th>Stored</th></tr></thead>
+      <tbody>
+        <% @memories.each do |m| %>
+          <tr>
+            <td><% if m.key %><span class="badge badge-default"><%= m.key %></span><% else %>—<% end %></td>
+            <td style="max-width:500px; white-space:normal; font-size:12px; color:var(--muted)"><%= truncate(m.content, length: 120) %></td>
+            <td class="mono"><%= m.created_at.strftime("%m/%d %H:%M") %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>
+
+<%# Context store %>
+<% if @contexts.any? %>
+  <div class="card">
+    <div class="card-header"><h2>Context Store (<%= @contexts.count %> keys)</h2></div>
+    <table>
+      <thead><tr><th>Key</th><th>Value</th></tr></thead>
+      <tbody>
+        <% @contexts.each do |ctx| %>
+          <tr>
+            <td class="mono"><%= ctx.key %></td>
+            <td style="font-size:12px; color:var(--muted); max-width:600px; white-space:normal"><%= ctx.value.is_a?(Hash) || ctx.value.is_a?(Array) ? ctx.value.to_json : ctx.value.to_s %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>
