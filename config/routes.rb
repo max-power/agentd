@@ -3,7 +3,7 @@ Rails.application.routes.draw do
   post "/mcp", to: "mcp#endpoint"
 
   # Agent provisioning
-  resources :agents, only: :create
+  resources :agents, only: %i[create update]
 
   # Inbound webhooks for all channels
   # POST /channels/email/inbound?agent=my-agent-123

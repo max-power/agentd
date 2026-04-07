@@ -18,7 +18,29 @@ class AgentsController < ApplicationController
     end
   end
 
+  def update
+    agent = Agent.find_by(api_key: bearer_token)
+    return render json: { error: "unauthorized" }, status: :unauthorized unless agent
+
+    meta_updates = params[:agent][:metadata]&.to_unsafe_h || {}
+    %w[capabilities model description].each do |field|
+      meta_updates[field] = params[:agent][field] if params[:agent][field].present?
+    end
+
+    agent.metadata = (agent.metadata || {}).merge(meta_updates).compact
+
+    if agent.save
+      render json: agent_json(agent)
+    else
+      render json: { errors: agent.errors.full_messages }, status: :unprocessable_entity
+    end
+  end
+
   private
+
+  def bearer_token
+    request.headers["Authorization"]&.delete_prefix("Bearer ")
+  end
 
   def agent_params
     params.expect(agent: [:handle, :name, :spending_limit_usdc_daily, metadata: {}])
