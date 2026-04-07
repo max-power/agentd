@@ -1,17 +1,17 @@
-<div class="page-header">
+<header>
   <h1>Tasks</h1>
   <p><%= @tasks.size %> task<%= @tasks.size == 1 ? "" : "s" %></p>
-</div>
+</header>
 
-<div class="filter-bar">
+<nav class="filter-bar">
   <%= link_to "All",     admin_tasks_path,                        class: params[:status].blank? ? "active" : "" %>
   <%= link_to "Pending", admin_tasks_path(status: "pending"),     class: params[:status] == "pending"  ? "active" : "" %>
   <%= link_to "Running", admin_tasks_path(status: "running"),     class: params[:status] == "running"  ? "active" : "" %>
   <%= link_to "Done",    admin_tasks_path(status: "done"),        class: params[:status] == "done"     ? "active" : "" %>
   <%= link_to "Failed",  admin_tasks_path(status: "failed"),      class: params[:status] == "failed"   ? "active" : "" %>
-</div>
+</nav>
 
-<div class="card">
+<section class="card">
   <table>
     <thead>
       <tr><th>Agent</th><th>Title</th><th>Status</th><th>Delegated To</th><th>Created</th><th>Completed</th></tr>
@@ -33,4 +33,4 @@
       <% end %>
     </tbody>
   </table>
-</div>
+</section>

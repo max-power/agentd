@@ -38,44 +38,43 @@
     .logo-mark { font-size: 18px; font-weight: 700; color: #fff; letter-spacing: -0.5px; }
     .logo-sub  { font-size: 11px; color: var(--muted); margin-top: 1px; }
 
-    nav { padding: 12px 8px; flex: 1; }
-    nav a {
+    aside nav { padding: 12px 8px; flex: 1; }
+    aside nav a {
       display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 6px;
       color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 500;
       transition: all 0.15s; margin-bottom: 2px;
     }
-    nav a:hover { color: var(--text); background: var(--surface2); }
-    nav a.active { color: var(--accent); background: var(--accent-dim); }
-    nav .section-label { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; color: var(--muted); padding: 12px 12px 4px; text-transform: uppercase; }
-    nav .icon { width: 16px; text-align: center; opacity: 0.9; }
+    aside nav a:hover { color: var(--text); background: var(--surface2); }
+    aside nav a.active { color: var(--accent); background: var(--accent-dim); }
+    aside nav .section-label { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; color: var(--muted); padding: 12px 12px 4px; text-transform: uppercase; }
 
-    .sidebar-footer { padding: 16px 20px; border-top: 1px solid var(--border); }
-    .sidebar-footer span { font-size: 11px; color: var(--muted); }
+    aside footer { padding: 16px 20px; border-top: 1px solid var(--border); }
+    aside footer span { font-size: 11px; color: var(--muted); }
 
     /* Main content */
     main { margin-left: 220px; flex: 1; padding: 32px 36px; max-width: 1400px; }
 
     /* Page header */
-    .page-header { margin-bottom: 28px; }
-    .page-header h1 { font-size: 22px; font-weight: 600; color: #fff; }
-    .page-header p  { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    main > header { margin-bottom: 28px; }
+    main > header h1 { font-size: 22px; font-weight: 600; color: #fff; }
+    main > header p  { font-size: 13px; color: var(--muted); margin-top: 4px; }
 
     /* Stats grid */
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; margin-bottom: 32px; }
-    .stat-card {
+    ul.stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; margin-bottom: 32px; list-style: none; }
+    ul.stats-grid li {
       background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
       padding: 18px 20px;
     }
-    .stat-card .label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
-    .stat-card .value { font-size: 28px; font-weight: 700; color: #fff; margin-top: 6px; line-height: 1; }
-    .stat-card .sub   { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    ul.stats-grid li .label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    ul.stats-grid li .value { font-size: 28px; font-weight: 700; color: #fff; margin-top: 6px; line-height: 1; }
+    ul.stats-grid li .sub   { font-size: 11px; color: var(--muted); margin-top: 4px; }
 
     /* Cards */
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 24px; overflow: hidden; }
-    .card-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
-    .card-header h2 { font-size: 14px; font-weight: 600; color: #fff; }
-    .card-header a  { font-size: 12px; color: var(--accent); text-decoration: none; }
-    .card-header a:hover { text-decoration: underline; }
+    section.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 24px; overflow: hidden; }
+    section.card > header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    section.card > header h2 { font-size: 14px; font-weight: 600; color: #fff; }
+    section.card > header a  { font-size: 12px; color: var(--accent); text-decoration: none; }
+    section.card > header a:hover { text-decoration: underline; }
 
     /* Tables */
     table { width: 100%; border-collapse: collapse; }
@@ -120,12 +119,13 @@
     dl.detail .full { grid-column: 1 / -1; }
 
     /* Filter bar */
-    .filter-bar { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
-    .filter-bar a {
+    nav.filter-bar { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; }
+    nav.filter-bar a {
       padding: 5px 12px; border-radius: 6px; font-size: 12px; font-weight: 500;
       text-decoration: none; border: 1px solid var(--border); color: var(--muted);
     }
-    .filter-bar a:hover, .filter-bar a.active { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+    nav.filter-bar a:hover, nav.filter-bar a.active { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+    nav.filter-bar .sep { color: var(--border); }
 
     /* Truncate */
     .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 320px; }
@@ -143,17 +143,17 @@
       <div class="logo-sub">Agent Infrastructure</div>
     </div>
     <nav>
-      <div class="section-label">Overview</div>
+      <p class="section-label">Overview</p>
       <%= link_to "🏠  Dashboard",  admin_root_path,     class: "#{current_page?(admin_root_path) ? 'active' : ''}" %>
       <%= link_to "🤖  Agents",     admin_agents_path,   class: "#{controller_name == 'agents' ? 'active' : ''}" %>
 
-      <div class="section-label">Activity</div>
+      <p class="section-label">Activity</p>
       <%= link_to "📋  Tasks",      admin_tasks_path,    class: "#{controller_name == 'tasks' ? 'active' : ''}" %>
       <%= link_to "✉️  Messages",   admin_messages_path, class: "#{controller_name == 'messages' ? 'active' : ''}" %>
     </nav>
-    <div class="sidebar-footer">
+    <footer>
       <span><%= Time.current.strftime("%b %d, %H:%M") %> UTC</span>
-    </div>
+    </footer>
   </aside>
 
   <main>

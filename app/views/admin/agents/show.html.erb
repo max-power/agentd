@@ -1,14 +1,14 @@
-<div class="page-header" style="display:flex; align-items:center; gap:16px;">
+<header style="display:flex; align-items:center; gap:16px;">
   <%= image_tag dicebear_avatar_url(@agent.wallet_address), width: 56, height: 56, alt: "", style: "border-radius:10px; flex-shrink:0;" %>
   <div>
     <h1><%= @agent.handle %></h1>
     <p><%= @agent.metadata&.dig("description") || @agent.did %></p>
   </div>
-</div>
+</header>
 
 <%# Identity card %>
-<div class="card" style="margin-bottom: 24px;">
-  <div class="card-header"><h2>Identity</h2></div>
+<section class="card" style="margin-bottom: 24px;">
+  <header><h2>Identity</h2></header>
   <dl class="detail">
     <div>
       <dt>Handle</dt>
@@ -53,12 +53,12 @@
       <dd class="mono"><%= @agent.created_at.strftime("%Y-%m-%d %H:%M UTC") %></dd>
     </div>
   </dl>
-</div>
+</section>
 
 <%# Schedules %>
 <% if @schedules.any? %>
-  <div class="card" style="margin-bottom: 24px;">
-    <div class="card-header"><h2>Schedules (<%= @schedules.count %>)</h2></div>
+  <section class="card" style="margin-bottom: 24px;">
+    <header><h2>Schedules (<%= @schedules.count %>)</h2></header>
     <table>
       <thead><tr><th>Name</th><th>Cron</th><th>Title</th><th>Status</th><th>Last Run</th><th>Next Run</th></tr></thead>
       <tbody>
@@ -74,13 +74,13 @@
         <% end %>
       </tbody>
     </table>
-  </div>
+  </section>
 <% end %>
 
 <div class="two-col">
   <%# Tasks %>
-  <div class="card">
-    <div class="card-header"><h2>Recent Tasks (<%= @tasks.count %>)</h2></div>
+  <section class="card">
+    <header><h2>Recent Tasks (<%= @tasks.count %>)</h2></header>
     <table>
       <thead><tr><th>Title</th><th>Status</th><th>Created</th></tr></thead>
       <tbody>
@@ -97,11 +97,11 @@
         <% end %>
       </tbody>
     </table>
-  </div>
+  </section>
 
   <%# Messages %>
-  <div class="card">
-    <div class="card-header"><h2>Recent Messages (<%= @messages.count %>)</h2></div>
+  <section class="card">
+    <header><h2>Recent Messages (<%= @messages.count %>)</h2></header>
     <table>
       <thead><tr><th>Channel</th><th>Recipient</th><th>Status</th><th>Sent</th></tr></thead>
       <tbody>
@@ -119,13 +119,13 @@
         <% end %>
       </tbody>
     </table>
-  </div>
+  </section>
 </div>
 
 <%# Memories %>
 <% if @memories.any? %>
-  <div class="card" style="margin-bottom: 24px;">
-    <div class="card-header"><h2>Memories (<%= @memories.count %>)</h2></div>
+  <section class="card" style="margin-bottom: 24px;">
+    <header><h2>Memories (<%= @memories.count %>)</h2></header>
     <table>
       <thead><tr><th>Key</th><th>Content</th><th>Stored</th></tr></thead>
       <tbody>
@@ -138,13 +138,13 @@
         <% end %>
       </tbody>
     </table>
-  </div>
+  </section>
 <% end %>
 
 <%# Context store %>
 <% if @contexts.any? %>
-  <div class="card">
-    <div class="card-header"><h2>Context Store (<%= @contexts.count %> keys)</h2></div>
+  <section class="card">
+    <header><h2>Context Store (<%= @contexts.count %> keys)</h2></header>
     <table>
       <thead><tr><th>Key</th><th>Value</th></tr></thead>
       <tbody>
@@ -156,5 +156,5 @@
         <% end %>
       </tbody>
     </table>
-  </div>
+  </section>
 <% end %>

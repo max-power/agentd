@@ -1,47 +1,47 @@
-<div class="page-header">
+<header>
   <h1>Dashboard</h1>
   <p>Platform overview — <%= Time.current.strftime("%A, %B %-d %Y") %></p>
-</div>
+</header>
 
-<div class="stats-grid">
-  <div class="stat-card">
-    <div class="label">Agents</div>
-    <div class="value"><%= @stats[:agents] %></div>
-    <div class="sub">provisioned</div>
-  </div>
-  <div class="stat-card">
-    <div class="label">Pending Tasks</div>
-    <div class="value" style="color:var(--yellow)"><%= @stats[:tasks_pending] %></div>
-    <div class="sub"><%= @stats[:tasks_running] %> running</div>
-  </div>
-  <div class="stat-card">
-    <div class="label">Messages Today</div>
-    <div class="value" style="color:var(--blue)"><%= @stats[:messages_today] %></div>
-    <div class="sub">all channels</div>
-  </div>
-  <div class="stat-card">
-    <div class="label">Publications</div>
-    <div class="value"><%= @stats[:publications] %></div>
-    <div class="sub">all time</div>
-  </div>
-  <div class="stat-card">
-    <div class="label">Memories</div>
-    <div class="value" style="color:var(--purple)"><%= @stats[:memories] %></div>
-    <div class="sub">stored vectors</div>
-  </div>
-  <div class="stat-card">
-    <div class="label">Schedules</div>
-    <div class="value" style="color:var(--green)"><%= @stats[:schedules] %></div>
-    <div class="sub">active crons</div>
-  </div>
-</div>
+<ul class="stats-grid">
+  <li>
+    <p class="label">Agents</p>
+    <p class="value"><%= @stats[:agents] %></p>
+    <p class="sub">provisioned</p>
+  </li>
+  <li>
+    <p class="label">Pending Tasks</p>
+    <p class="value" style="color:var(--yellow)"><%= @stats[:tasks_pending] %></p>
+    <p class="sub"><%= @stats[:tasks_running] %> running</p>
+  </li>
+  <li>
+    <p class="label">Messages Today</p>
+    <p class="value" style="color:var(--blue)"><%= @stats[:messages_today] %></p>
+    <p class="sub">all channels</p>
+  </li>
+  <li>
+    <p class="label">Publications</p>
+    <p class="value"><%= @stats[:publications] %></p>
+    <p class="sub">all time</p>
+  </li>
+  <li>
+    <p class="label">Memories</p>
+    <p class="value" style="color:var(--purple)"><%= @stats[:memories] %></p>
+    <p class="sub">stored vectors</p>
+  </li>
+  <li>
+    <p class="label">Schedules</p>
+    <p class="value" style="color:var(--green)"><%= @stats[:schedules] %></p>
+    <p class="sub">active crons</p>
+  </li>
+</ul>
 
 <div class="two-col">
-  <div class="card">
-    <div class="card-header">
+  <section class="card">
+    <header>
       <h2>Recent Tasks</h2>
       <%= link_to "View all →", admin_tasks_path %>
-    </div>
+    </header>
     <table>
       <thead>
         <tr><th>Agent</th><th>Title</th><th>Status</th><th>Created</th></tr>
@@ -61,13 +61,13 @@
         <% end %>
       </tbody>
     </table>
-  </div>
+  </section>
 
-  <div class="card">
-    <div class="card-header">
+  <section class="card">
+    <header>
       <h2>Recent Messages</h2>
       <%= link_to "View all →", admin_messages_path %>
-    </div>
+    </header>
     <table>
       <thead>
         <tr><th>Agent</th><th>Channel</th><th>Direction</th><th>Status</th></tr>
@@ -87,14 +87,14 @@
         <% end %>
       </tbody>
     </table>
-  </div>
+  </section>
 </div>
 
-<div class="card">
-  <div class="card-header">
+<section class="card">
+  <header>
     <h2>Agents</h2>
     <%= link_to "View all →", admin_agents_path %>
-  </div>
+  </header>
   <table>
     <thead>
       <tr><th>Handle</th><th>DID</th><th>Email</th><th>Tasks</th><th>Memories</th><th>Joined</th></tr>
@@ -116,4 +116,4 @@
       <% end %>
     </tbody>
   </table>
-</div>
+</section>

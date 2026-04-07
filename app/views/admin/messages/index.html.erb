@@ -1,19 +1,19 @@
-<div class="page-header">
+<header>
   <h1>Messages</h1>
   <p><%= @messages.size %> message<%= @messages.size == 1 ? "" : "s" %></p>
-</div>
+</header>
 
-<div class="filter-bar">
-  <%= link_to "All",       admin_messages_path,                         class: params[:channel].blank? && params[:direction].blank? ? "active" : "" %>
-  <%= link_to "Inbound",   admin_messages_path(direction: "inbound"),   class: params[:direction] == "inbound"  ? "active" : "" %>
-  <%= link_to "Outbound",  admin_messages_path(direction: "outbound"),  class: params[:direction] == "outbound" ? "active" : "" %>
-  <span style="color:var(--border); padding: 0 4px">|</span>
+<nav class="filter-bar">
+  <%= link_to "All",      admin_messages_path,                         class: params[:channel].blank? && params[:direction].blank? ? "active" : "" %>
+  <%= link_to "Inbound",  admin_messages_path(direction: "inbound"),   class: params[:direction] == "inbound"  ? "active" : "" %>
+  <%= link_to "Outbound", admin_messages_path(direction: "outbound"),  class: params[:direction] == "outbound" ? "active" : "" %>
+  <span class="sep">|</span>
   <% %w[email nostr telegram signal whatsapp webhook mcp].each do |ch| %>
     <%= link_to ch, admin_messages_path(channel: ch), class: params[:channel] == ch ? "active" : "" %>
   <% end %>
-</div>
+</nav>
 
-<div class="card">
+<section class="card">
   <table>
     <thead>
       <tr><th>Agent</th><th>Channel</th><th>Direction</th><th>Recipient</th><th>Subject</th><th>Status</th><th>Sent</th></tr>
@@ -36,4 +36,4 @@
       <% end %>
     </tbody>
   </table>
-</div>
+</section>
