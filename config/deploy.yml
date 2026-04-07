@@ -1,5 +1,5 @@
 service: relay
-image: max-power/relay
+image: km47/relay
 
 servers:
   web:
