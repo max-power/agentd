@@ -31,6 +31,9 @@ Rails.application.configure do
     /\A.+\.relay\.melchert\.xyz\z/
   ]
 
+  # Allow the internal Docker health check to bypass host authorization.
+  config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
+
   # relay.melchert.xyz has 3 domain parts — needed for correct subdomain parsing.
   # claude.relay.melchert.xyz → subdomain: "claude", domain: "relay.melchert.xyz"
   config.action_dispatch.tld_length = 3
