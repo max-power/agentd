@@ -90,7 +90,7 @@ production:
     database: relay_production
     username: relay
     password: <%= ENV["RELAY_DATABASE_PASSWORD"] %>
-    host: 127.0.0.1
+    host: relay-db
   cache:
     <<: *primary_production
     database: relay_production_cache
