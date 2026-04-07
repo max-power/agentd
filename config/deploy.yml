@@ -6,7 +6,7 @@ servers:
     - 88.99.84.5
 
 proxy:
-  ssl: true
+  ssl: false
   hosts:
     - relay.melchert.xyz
     - "*.relay.melchert.xyz"

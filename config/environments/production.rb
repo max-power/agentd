@@ -18,7 +18,7 @@ Rails.application.configure do
   # Enable serving of images, stylesheets, and JavaScripts from an asset server.
   # config.asset_host = "http://assets.example.com"
 
-  # Kamal proxy terminates SSL — tell Rails to trust the forwarded headers.
+  # Cloudflare terminates SSL and forwards HTTP to Kamal — trust forwarded headers.
   config.assume_ssl = true
   config.force_ssl  = true
 
