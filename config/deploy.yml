@@ -28,7 +28,7 @@ env:
     ROOT_DOMAIN: relay.melchert.xyz
     AGENT_EMAIL_DOMAIN: relay.melchert.xyz
     RAILS_LOG_LEVEL: info
-    OLLAMA_URL: http://172.17.0.1:11434
+    OLLAMA_URL: http://relay-ollama:11434
 
 aliases:
   console: app exec --interactive --reuse "bin/rails console"
