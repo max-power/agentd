@@ -174,7 +174,11 @@
         <% end %>
       </div>
 
-      <%= link_to "💳 Top up with card", @onramp_url, target: "_blank", class: "onramp-btn" %>
+      <% if @onramp_url %>
+        <%= link_to "💳 Top up with card", @onramp_url, target: "_blank", class: "onramp-btn" %>
+      <% else %>
+        <div style="font-size:12px; color:var(--muted); margin-top:8px;">Top up unavailable — add <code style="font-family:var(--mono)">coinbase_api_key</code> to credentials.</div>
+      <% end %>
     </div>
 
     <div class="qr-panel">

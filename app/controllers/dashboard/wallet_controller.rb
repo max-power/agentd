@@ -40,12 +40,35 @@ class Dashboard::WalletController < Dashboard::ApplicationController
   end
 
   def coinbase_onramp_url(address)
-    params = URI.encode_www_form(
-      appId:           "power-relay",
-      defaultNetwork:  "base",
-      defaultAsset:    "USDC",
-      destinationWallets: [{ address:, assets: ["USDC"], supportedNetworks: ["base"] }].to_json
-    )
-    "https://pay.coinbase.com/buy/select-asset?#{params}"
+    api_key = Rails.application.credentials.coinbase_api_key
+    return nil unless api_key.present?
+
+    session_token = fetch_coinbase_session_token(address, api_key)
+    return nil unless session_token
+
+    "https://pay.coinbase.com/buy?sessionToken=#{session_token}"
+  rescue
+    nil
+  end
+
+  def fetch_coinbase_session_token(address, api_key)
+    uri  = URI("https://api.coinbase.com/onramp/v1/token")
+    req  = Net::HTTP::Post.new(uri)
+    req["Content-Type"]  = "application/json"
+    req["Authorization"] = "Bearer #{api_key}"
+    req.body = {
+      destination_wallets: [{
+        address:,
+        assets:             ["USDC"],
+        supported_networks: ["base"]
+      }]
+    }.to_json
+
+    http = Net::HTTP.new(uri.host, uri.port)
+    http.use_ssl = true
+    res  = http.request(req)
+    JSON.parse(res.body)["token"]
+  rescue
+    nil
   end
 end
