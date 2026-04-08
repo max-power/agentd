@@ -135,35 +135,46 @@
   }
 
   .capabilities-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    display: flex;
+    flex-wrap: wrap;
     gap: 8px;
   }
 
   .cap-option {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 9px 12px;
+    position: relative;
+    cursor: pointer;
+  }
+
+  .cap-option input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    width: 0; height: 0;
+  }
+
+  .cap-option span {
+    display: inline-block;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
     background: var(--bg);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: 20px;
     cursor: pointer;
-    transition: border-color 0.15s;
-    font-size: 13px;
+    transition: all 0.15s;
+    user-select: none;
+  }
+
+  .cap-option:hover span {
+    border-color: var(--muted);
     color: var(--text);
   }
 
-  .cap-option:hover { border-color: var(--muted); }
-
-  .cap-option input[type="checkbox"] {
-    width: 15px; height: 15px;
-    accent-color: var(--accent);
-    margin: 0;
-    flex-shrink: 0;
+  .cap-option input:checked + span {
+    color: var(--accent);
+    background: rgba(129,140,248,0.1);
+    border-color: rgba(129,140,248,0.4);
   }
-
-  .cap-option input:checked + span { color: var(--bright); }
 
   .errors {
     background: rgba(248,113,113,0.08);
