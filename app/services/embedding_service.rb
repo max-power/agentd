@@ -1,6 +1,6 @@
 class EmbeddingService
   DIMENSIONS   = 768
-  OLLAMA_URL   = "http://localhost:11434".freeze
+  OLLAMA_URL   = (ENV["OLLAMA_URL"] || "http://localhost:11434").freeze
   OLLAMA_MODEL = "nomic-embed-text".freeze
   OPENAI_URL   = "https://api.openai.com/v1/embeddings".freeze
   OPENAI_MODEL = "text-embedding-3-small".freeze

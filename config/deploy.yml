@@ -49,3 +49,10 @@ accessories:
         - POSTGRES_PASSWORD
     directories:
       - data:/var/lib/postgresql/data
+
+  ollama:
+    image: ollama/ollama:latest
+    host: 88.99.84.5
+    port: "127.0.0.1:11434:11434"
+    directories:
+      - models:/root/.ollama
