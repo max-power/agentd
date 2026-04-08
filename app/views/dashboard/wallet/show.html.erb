@@ -198,6 +198,53 @@
 </section>
 
 <section class="card">
+  <header><h2>Daily Spending</h2></header>
+  <div style="padding: 20px;">
+    <% if @daily_limit %>
+      <% pct = [(@daily_spent / @daily_limit * 100).round, 100].min %>
+      <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:8px;">
+        <span style="color:var(--muted)">Spent today</span>
+        <span style="color:var(--bright)"><%= @daily_spent %> / <%= @daily_limit %> USDC</span>
+      </div>
+      <div style="height:6px; background:var(--border); border-radius:3px; overflow:hidden;">
+        <div style="height:100%; width:<%= pct %>%; background:<%= pct >= 90 ? 'var(--red)' : pct >= 70 ? 'var(--yellow)' : 'var(--accent2)' %>; border-radius:3px; transition:width 0.3s;"></div>
+      </div>
+      <div style="font-size:11px; color:var(--muted); margin-top:6px;"><%= pct %>% of daily limit used</div>
+    <% else %>
+      <div style="display:flex; justify-content:space-between; font-size:13px;">
+        <span style="color:var(--muted)">Spent today</span>
+        <span style="color:var(--bright)"><%= @daily_spent %> USDC</span>
+      </div>
+      <div style="font-size:11px; color:var(--muted); margin-top:6px;">No daily limit set — configure one in <a href="<%= dashboard_settings_path %>" style="color:var(--accent)">Settings</a>.</div>
+    <% end %>
+  </div>
+</section>
+
+<section class="card">
+  <header><h2>Recent Payments</h2></header>
+  <table>
+    <thead>
+      <tr><th>Resource</th><th>Amount</th><th>Network</th><th>Status</th><th>Time</th></tr>
+    </thead>
+    <tbody>
+      <% if @recent_payments.empty? %>
+        <tr class="empty-row"><td colspan="5">No payments yet</td></tr>
+      <% else %>
+        <% @recent_payments.each do |p| %>
+          <tr>
+            <td class="truncate mono" style="max-width:260px"><%= p.resource_url %></td>
+            <td style="color:var(--accent2)"><%= (p.amount.to_f / 1_000_000).round(4) %> USDC</td>
+            <td class="mono"><%= p.network %></td>
+            <td><span class="badge badge-<%= p.status %>"><%= p.status %></span></td>
+            <td class="mono"><%= p.created_at.strftime("%m/%d %H:%M") %></td>
+          </tr>
+        <% end %>
+      <% end %>
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
   <header><h2>Identity</h2></header>
   <div style="padding: 20px; display: flex; flex-direction: column; gap: 0;">
     <% {

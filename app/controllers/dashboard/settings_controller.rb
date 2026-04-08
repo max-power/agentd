@@ -10,7 +10,9 @@ class Dashboard::SettingsController < Dashboard::ApplicationController
       "model"        => params[:model].presence
     ).compact
 
-    if current_agent.update(metadata: meta)
+    limit = params[:spending_limit_usdc_daily].presence&.to_f
+
+    if current_agent.update(metadata: meta, spending_limit_usdc_daily: limit)
       @notice = "Settings saved."
       render :edit
     else

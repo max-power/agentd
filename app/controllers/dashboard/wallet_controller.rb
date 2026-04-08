@@ -6,8 +6,11 @@ class Dashboard::WalletController < Dashboard::ApplicationController
   USDC_DECIMALS = 6
 
   def show
-    @usdc_balance = fetch_usdc_balance(current_agent.wallet_address)
-    @onramp_url   = coinbase_onramp_url(current_agent.wallet_address)
+    @usdc_balance  = fetch_usdc_balance(current_agent.wallet_address)
+    @onramp_url    = coinbase_onramp_url(current_agent.wallet_address)
+    @daily_spent   = current_agent.daily_spending_usdc.round(4)
+    @daily_limit   = current_agent.spending_limit_usdc_daily&.to_f
+    @recent_payments = current_agent.payment_authorizations.recent.limit(10)
   end
 
   private

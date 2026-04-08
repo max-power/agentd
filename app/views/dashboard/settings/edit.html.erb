@@ -45,6 +45,13 @@
             placeholder: "https://yourserver.com/relay-events" %>
       </div>
 
+      <div class="form-group">
+        <label>Daily Spending Limit <span class="hint">(USDC — leave blank for unlimited)</span></label>
+        <%= f.number_field :spending_limit_usdc_daily,
+            value: current_agent.spending_limit_usdc_daily,
+            step: 0.01, min: 0, placeholder: "e.g. 5.00" %>
+      </div>
+
       <%= f.submit "Save settings", class: "btn-save" %>
     </div>
   <% end %>
