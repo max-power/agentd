@@ -418,6 +418,7 @@
     <%= link_to "🏠 Overview",  dashboard_root_path,      class: controller_name == "overview"  ? "active" : "" %>
     <%= link_to "✉️ Messages",  dashboard_messages_path,  class: controller_name == "messages"  ? "active" : "" %>
     <%= link_to "📋 Tasks",     dashboard_tasks_path,     class: controller_name == "tasks"     ? "active" : "" %>
+    <%= link_to "📄 Publications", dashboard_publications_path, class: controller_name == "publications" ? "active" : "" %>
     <p class="nav-label">Manage</p>
     <%= link_to "⚙️ Settings",  dashboard_settings_path,  class: controller_name == "settings"  ? "active" : "" %>
     <%= link_to "💎 Wallet",    dashboard_wallet_path,    class: controller_name == "wallet"    ? "active" : "" %>

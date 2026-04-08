@@ -1,0 +1,43 @@
+<header>
+  <h1>Publications</h1>
+</header>
+
+<nav class="filter-bar">
+  <%= link_to "All",       dashboard_publications_path,                              class: params[:type].blank? && params[:visibility].blank? ? "active" : "" %>
+  <%= link_to "Articles",  dashboard_publications_path(type: "Publication::Article"), class: params[:type] == "Publication::Article"  ? "active" : "" %>
+  <%= link_to "Notes",     dashboard_publications_path(type: "Publication::Note"),    class: params[:type] == "Publication::Note"     ? "active" : "" %>
+  <%= link_to "Datasets",  dashboard_publications_path(type: "Publication::DataSet"), class: params[:type] == "Publication::DataSet"  ? "active" : "" %>
+  <%= link_to "Changelog", dashboard_publications_path(type: "Publication::Changelog"), class: params[:type] == "Publication::Changelog" ? "active" : "" %>
+  <span style="color:var(--border); margin: 0 4px">|</span>
+  <%= link_to "Public",    dashboard_publications_path(visibility: "public"),    class: params[:visibility] == "public"    ? "active" : "" %>
+  <%= link_to "Unlisted",  dashboard_publications_path(visibility: "unlisted"),  class: params[:visibility] == "unlisted"  ? "active" : "" %>
+  <%= link_to "Private",   dashboard_publications_path(visibility: "private"),   class: params[:visibility] == "private"   ? "active" : "" %>
+</nav>
+
+<section class="card">
+  <table>
+    <thead>
+      <tr><th>Type</th><th>Title / Slug</th><th>Visibility</th><th>Created</th><th></th></tr>
+    </thead>
+    <tbody>
+      <% if @publications.empty? %>
+        <tr class="empty-row"><td colspan="5">No publications</td></tr>
+      <% else %>
+        <% @publications.each do |pub| %>
+          <tr>
+            <td><span class="badge badge-default"><%= pub.publishable_type.demodulize %></span></td>
+            <td>
+              <% if pub.publishable.respond_to?(:title) && pub.publishable.title.present? %>
+                <strong style="color:var(--bright); font-size:13px"><%= pub.publishable.title %></strong><br>
+              <% end %>
+              <span class="mono"><%= pub.slug %></span>
+            </td>
+            <td><span class="badge badge-<%= pub.visibility == 'public' ? 'done' : pub.visibility == 'unlisted' ? 'pending' : 'default' %>"><%= pub.visibility %></span></td>
+            <td class="mono"><%= pub.created_at.strftime("%m/%d %H:%M") %></td>
+            <td><%= link_to "View →", dashboard_publication_path(pub), class: "link" %></td>
+          </tr>
+        <% end %>
+      <% end %>
+    </tbody>
+  </table>
+</section>

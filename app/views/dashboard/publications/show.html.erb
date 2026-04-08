@@ -1,0 +1,42 @@
+<header>
+  <h1><%= pub_title(@publication) %></h1>
+  <p><%= link_to "← Back to publications", dashboard_publications_path, class: "link" %></p>
+</header>
+
+<section class="card">
+  <header><h2>Details</h2></header>
+  <div style="padding: 20px; display: flex; flex-direction: column; gap: 0;">
+    <% {
+      "Type"       => @publication.publishable_type.demodulize,
+      "Slug"       => @publication.slug,
+      "Visibility" => @publication.visibility,
+      "Created"    => @publication.created_at.strftime("%Y-%m-%d %H:%M:%S UTC"),
+    }.each do |k, v| %>
+      <div style="display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:10px 0; border-bottom:1px solid var(--border); font-size:13px;">
+        <span style="color:var(--muted); flex-shrink:0; font-size:11px; text-transform:uppercase; letter-spacing:0.06em; font-weight:600"><%= k %></span>
+        <span style="font-family:var(--mono); font-size:12px; text-align:right"><%= v %></span>
+      </div>
+    <% end %>
+  </div>
+</section>
+
+<section class="card">
+  <header><h2>Content</h2></header>
+  <div style="padding: 20px;">
+    <pre style="font-family: var(--mono); font-size: 12px; color: var(--text); white-space: pre-wrap; word-break: break-word; line-height: 1.7;"><%= JSON.pretty_generate(@publication.publishable.as_json) %></pre>
+  </div>
+</section>
+
+<section class="card">
+  <header><h2>Signed Envelope</h2></header>
+  <div style="padding: 20px;">
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); font-weight:600; margin-bottom:4px;">Content Hash</div>
+      <code style="font-family:var(--mono); font-size:11px; color:var(--accent2); word-break:break-all"><%= @publication.content_hash %></code>
+      <% if @publication.signature.present? %>
+        <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); font-weight:600; margin-top:8px;">Signature</div>
+        <code style="font-family:var(--mono); font-size:11px; color:var(--muted); word-break:break-all"><%= @publication.signature %></code>
+      <% end %>
+    </div>
+  </div>
+</section>

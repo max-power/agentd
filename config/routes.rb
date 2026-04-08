@@ -30,7 +30,9 @@ Rails.application.routes.draw do
       get   "tasks/:id",     to: "tasks#show",     as: "task"
       get   "settings",      to: "settings#edit"
       patch "settings",      to: "settings#update"
-      get   "wallet",        to: "wallet#show"
+      get   "wallet",           to: "wallet#show"
+      get   "publications",     to: "publications#index"
+      get   "publications/:id", to: "publications#show", as: "publication"
     end
   end
 
