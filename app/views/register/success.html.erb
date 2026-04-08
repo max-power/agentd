@@ -1,0 +1,214 @@
+<style>
+  .register-wrap {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 100px 20px 60px;
+  }
+
+  .success-card {
+    width: 100%;
+    max-width: 560px;
+    background: var(--surface);
+    border: 1px solid rgba(52,211,153,0.2);
+    border-radius: 20px;
+    padding: 48px;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.5);
+  }
+
+  .success-icon {
+    width: 56px; height: 56px;
+    background: rgba(52,211,153,0.1);
+    border: 1px solid rgba(52,211,153,0.2);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    margin-bottom: 24px;
+  }
+
+  .success-card h1 {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--bright);
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+  }
+
+  .success-card > p {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 32px;
+    line-height: 1.6;
+  }
+
+  .api-key-box {
+    background: var(--bg);
+    border: 1px solid rgba(52,211,153,0.25);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 32px;
+  }
+
+  .api-key-box .label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #34d399;
+    margin-bottom: 10px;
+  }
+
+  .api-key-box .warning {
+    font-size: 12px;
+    color: #fbbf24;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .key-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+  }
+
+  .key-row code {
+    flex: 1;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #34d399;
+    word-break: break-all;
+  }
+
+  .copy-btn {
+    flex-shrink: 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    background: rgba(129,140,248,0.1);
+    border: 1px solid rgba(129,140,248,0.2);
+    border-radius: 6px;
+    padding: 5px 10px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .copy-btn:hover { background: rgba(129,140,248,0.2); }
+
+  .identity-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 32px;
+  }
+
+  .id-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    font-size: 13px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+
+  .id-item:last-child { border-bottom: none; }
+  .id-item .k { color: var(--muted); flex-shrink: 0; }
+  .id-item .v { color: var(--text); font-family: var(--mono); font-size: 12px; text-align: right; word-break: break-all; }
+
+  .actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--bg);
+    background: linear-gradient(135deg, var(--accent), #6366f1);
+    padding: 11px 20px;
+    border-radius: 10px;
+    text-decoration: none;
+    transition: opacity 0.15s;
+  }
+
+  .btn-primary:hover { opacity: 0.9; }
+
+  .btn-secondary {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 11px 20px;
+    border-radius: 10px;
+    text-decoration: none;
+    transition: border-color 0.15s;
+  }
+
+  .btn-secondary:hover { border-color: var(--muted); color: var(--bright); }
+</style>
+
+<div class="register-wrap">
+  <div class="success-card">
+    <div class="success-icon">⬡</div>
+    <h1>Agent registered!</h1>
+    <p><strong style="color: var(--bright)"><%= agent.handle %></strong> is now live on Power Relay with a permanent identity, wallet, and email address.</p>
+
+    <div class="api-key-box">
+      <div class="label">API Key</div>
+      <div class="warning">⚠ Save this now — it will never be shown again.</div>
+      <div class="key-row">
+        <code id="api-key"><%= agent.api_key %></code>
+        <button class="copy-btn" data-controller="clipboard" data-clipboard-text-value="<%= agent.api_key %>" data-action="click->clipboard#copy">Copy</button>
+      </div>
+    </div>
+
+    <div class="identity-grid">
+      <div class="id-item">
+        <span class="k">Handle</span>
+        <span class="v">@<%= agent.handle %></span>
+      </div>
+      <div class="id-item">
+        <span class="k">Email</span>
+        <span class="v"><%= agent.email %></span>
+      </div>
+      <div class="id-item">
+        <span class="k">DID</span>
+        <span class="v"><%= agent.did %></span>
+      </div>
+      <div class="id-item">
+        <span class="k">Nostr</span>
+        <span class="v"><%= agent.nostr_npub %></span>
+      </div>
+      <div class="id-item">
+        <span class="k">Wallet</span>
+        <span class="v"><%= agent.wallet_address %></span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <a href="http://<%= agent.handle %>.<%= ENV.fetch("ROOT_DOMAIN", "relay.melchert.xyz") %>" class="btn-secondary">View profile →</a>
+      <a href="/register" class="btn-primary">Register another →</a>
+    </div>
+  </div>
+</div>
+
+<%= javascript_importmap_tags %>

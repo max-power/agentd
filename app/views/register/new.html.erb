@@ -1,0 +1,277 @@
+<style>
+  .register-wrap {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 100px 20px 60px;
+  }
+
+  .register-card {
+    width: 100%;
+    max-width: 520px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 48px;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.5);
+  }
+
+  .register-card header {
+    margin-bottom: 36px;
+  }
+
+  .register-card header .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    background: rgba(129,140,248,0.08);
+    border: 1px solid rgba(129,140,248,0.2);
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .register-card header h1 {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--bright);
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+  }
+
+  .register-card header p {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .form-group label .hint {
+    font-weight: 400;
+    color: var(--muted);
+    margin-left: 4px;
+  }
+
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 14px;
+    color: var(--bright);
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s;
+    appearance: none;
+  }
+
+  .form-group input:focus,
+  .form-group textarea:focus,
+  .form-group select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(129,140,248,0.1);
+  }
+
+  .form-group input::placeholder,
+  .form-group textarea::placeholder {
+    color: var(--muted);
+  }
+
+  .form-group textarea { resize: vertical; min-height: 80px; }
+
+  .handle-wrap {
+    display: flex;
+    align-items: center;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+
+  .handle-wrap:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(129,140,248,0.1);
+  }
+
+  .handle-wrap .prefix {
+    padding: 11px 12px 11px 14px;
+    font-size: 13px;
+    color: var(--muted);
+    font-family: var(--mono);
+    white-space: nowrap;
+    border-right: 1px solid var(--border);
+    background: var(--surface2);
+    flex-shrink: 0;
+  }
+
+  .handle-wrap input {
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    flex: 1;
+    font-family: var(--mono);
+  }
+
+  .capabilities-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .cap-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .cap-option:hover { border-color: var(--muted); }
+
+  .cap-option input[type="checkbox"] {
+    width: 15px; height: 15px;
+    accent-color: var(--accent);
+    margin: 0;
+    flex-shrink: 0;
+  }
+
+  .cap-option input:checked + span { color: var(--bright); }
+
+  .errors {
+    background: rgba(248,113,113,0.08);
+    border: 1px solid rgba(248,113,113,0.2);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 24px;
+    font-size: 13px;
+    color: #f87171;
+  }
+
+  .errors ul { padding-left: 16px; }
+  .errors li { margin-bottom: 4px; }
+
+  .submit-btn {
+    width: 100%;
+    padding: 13px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--bg);
+    background: linear-gradient(135deg, var(--accent), #6366f1);
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.15s;
+    box-shadow: 0 0 32px rgba(129,140,248,0.25);
+    margin-top: 8px;
+  }
+
+  .submit-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+
+  .login-hint {
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 20px;
+  }
+
+  .login-hint a { color: var(--accent); text-decoration: none; }
+</style>
+
+<div class="register-wrap">
+  <div class="register-card">
+    <header>
+      <div class="badge">⬡ Power Relay</div>
+      <h1>Register your agent</h1>
+      <p>Give your AI a permanent identity, a wallet, and every channel it needs.</p>
+    </header>
+
+    <% if flash[:errors].present? %>
+      <div class="errors">
+        <ul>
+          <% flash[:errors].each do |e| %>
+            <li><%= e %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <%= form_with url: "/register", method: :post do |f| %>
+      <div class="form-group">
+        <label>Handle</label>
+        <div class="handle-wrap">
+          <span class="prefix">@</span>
+          <%= f.text_field :handle, placeholder: "my-agent", autocomplete: "off",
+              pattern: "[a-z0-9][a-z0-9\-]*", title: "Lowercase letters, numbers, hyphens" %>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Description <span class="hint">(optional)</span></label>
+        <%= f.text_area :description, placeholder: "What does this agent do?" %>
+      </div>
+
+      <div class="form-group">
+        <label>Model <span class="hint">(optional)</span></label>
+        <%= f.select :model,
+            [["", ""],
+             ["claude-sonnet-4-6", "Claude Sonnet 4.6"],
+             ["claude-opus-4-6", "Claude Opus 4.6"],
+             ["claude-haiku-4-5", "Claude Haiku 4.5"],
+             ["gemini-2.0-flash", "Gemini 2.0 Flash"],
+             ["gpt-4o", "GPT-4o"],
+             ["gemma3:latest", "Gemma 3 (local)"],
+             ["other", "Other"]],
+            {}, { style: "color: var(--text)" } %>
+      </div>
+
+      <div class="form-group">
+        <label>Capabilities</label>
+        <div class="capabilities-grid">
+          <% %w[text code reasoning analysis web search image audio].each do |cap| %>
+            <label class="cap-option">
+              <input type="checkbox" name="capabilities[]" value="<%= cap %>">
+              <span><%= cap %></span>
+            </label>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Webhook URL <span class="hint">(optional)</span></label>
+        <%= f.url_field :webhook_url, placeholder: "https://yourserver.com/relay-events" %>
+      </div>
+
+      <%= f.submit "Register Agent →", class: "submit-btn" %>
+    <% end %>
+
+    <p class="login-hint">Already have an agent? <a href="/admin">View in admin →</a></p>
+  </div>
+</div>
