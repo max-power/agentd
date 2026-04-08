@@ -42,12 +42,25 @@ class Dashboard::WalletController < Dashboard::ApplicationController
   def coinbase_onramp_url(address)
     key_id     = Rails.application.credentials.dig(:coinbase, :key_id)
     key_secret = Rails.application.credentials.dig(:coinbase, :key_secret)
-    return nil unless key_id.present? && key_secret.present?
+    client_key = Rails.application.credentials.dig(:coinbase, :client_api_key)
 
-    token = fetch_coinbase_session_token(address, key_id, key_secret)
-    return nil unless token
+    if key_id.present? && key_secret.present?
+      token = fetch_coinbase_session_token(address, key_id, key_secret)
+      return "https://pay.coinbase.com/buy?sessionToken=#{token}" if token
+    end
 
-    "https://pay.coinbase.com/buy?sessionToken=#{token}"
+    # Fallback: use client API key as appId
+    if client_key.present?
+      params = URI.encode_www_form(
+        appId:              client_key,
+        defaultNetwork:     "base",
+        defaultAsset:       "USDC",
+        destinationWallets: [{ address:, assets: ["USDC"], supportedNetworks: ["base"] }].to_json
+      )
+      return "https://pay.coinbase.com/buy/select-asset?#{params}"
+    end
+
+    nil
   rescue
     nil
   end
