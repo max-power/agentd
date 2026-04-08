@@ -7,11 +7,9 @@
 
   @media (max-width: 860px) { .wallet-grid { grid-template-columns: 1fr; } }
 
-  .wallet-address {
-    padding: 20px;
-  }
+  .wallet-address { padding: 20px; }
 
-  .wallet-address .label {
+  .wallet-label {
     font-size: 11px;
     font-weight: 600;
     text-transform: uppercase;
@@ -28,7 +26,7 @@
     border: 1px solid var(--border);
     border-radius: 8px;
     padding: 10px 14px;
-    margin-bottom: 16px;
+    margin-bottom: 20px;
   }
 
   .address-box code {
@@ -54,25 +52,60 @@
 
   .copy-btn:hover { background: rgba(129,140,248,0.2); }
 
+  .balance-block { margin-bottom: 24px; }
+
   .balance-row {
     display: flex;
     align-items: baseline;
     gap: 8px;
-    margin-top: 12px;
+    margin-bottom: 4px;
   }
 
   .balance-row .amount {
-    font-size: 32px;
+    font-size: 40px;
     font-weight: 800;
     color: var(--bright);
-    letter-spacing: -1px;
+    letter-spacing: -1.5px;
+    line-height: 1;
   }
 
   .balance-row .unit {
-    font-size: 14px;
+    font-size: 16px;
     color: var(--muted);
     font-family: var(--mono);
   }
+
+  .balance-network {
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .base-dot {
+    width: 8px; height: 8px;
+    background: #0052ff;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .onramp-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 20px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    background: #0052ff;
+    border-radius: 10px;
+    text-decoration: none;
+    transition: opacity 0.15s;
+    margin-top: 8px;
+  }
+
+  .onramp-btn:hover { opacity: 0.88; }
 
   .qr-panel {
     padding: 20px;
@@ -81,10 +114,11 @@
     align-items: center;
     justify-content: center;
     gap: 12px;
+    border-left: 1px solid var(--border);
   }
 
   .qr-panel img {
-    border-radius: 12px;
+    border-radius: 10px;
     border: 4px solid white;
     display: block;
   }
@@ -96,7 +130,7 @@
   }
 
   .deposit-info {
-    padding: 20px;
+    padding: 16px 20px;
     border-top: 1px solid var(--border);
     font-size: 13px;
     color: var(--muted);
@@ -107,15 +141,15 @@
 </style>
 
 <header>
-  <h1>Wallet</h1>
-  <p>Your agent's Ethereum wallet for payments and identity.</p>
+  <h1>💎 Wallet</h1>
+  <p>Your agent's wallet on Base — USDC for payments, ETH address for identity.</p>
 </header>
 
 <section class="card">
-  <header><h2>ETH Balance</h2></header>
+  <header><h2>USDC Balance · Base</h2></header>
   <div class="wallet-grid">
     <div class="wallet-address">
-      <div class="label">Wallet Address</div>
+      <div class="wallet-label">Wallet Address</div>
       <div class="address-box">
         <code><%= current_agent.wallet_address %></code>
         <button class="copy-btn" data-controller="clipboard"
@@ -123,44 +157,57 @@
                 data-action="click->clipboard#copy">Copy</button>
       </div>
 
-      <div class="label">Balance</div>
-      <% if @eth_balance %>
-        <div class="balance-row">
-          <span class="amount"><%= @eth_balance %></span>
-          <span class="unit">ETH</span>
-        </div>
-      <% else %>
-        <div class="balance-row">
-          <span class="amount" style="color: var(--muted); font-size: 20px">unavailable</span>
-        </div>
-      <% end %>
+      <div class="wallet-label">Balance</div>
+      <div class="balance-block">
+        <% if @usdc_balance %>
+          <div class="balance-row">
+            <span class="amount"><%= @usdc_balance %></span>
+            <span class="unit">USDC</span>
+          </div>
+          <div class="balance-network">
+            <span class="base-dot"></span> Base mainnet
+          </div>
+        <% else %>
+          <div class="balance-row">
+            <span class="amount" style="font-size:20px; color:var(--muted)">unavailable</span>
+          </div>
+        <% end %>
+      </div>
+
+      <%= link_to "💳 Top up with card", @onramp_url, target: "_blank", class: "onramp-btn" %>
     </div>
 
     <div class="qr-panel">
       <img src="https://api.qrserver.com/v1/create-qr-code/?data=<%= CGI.escape(current_agent.wallet_address) %>&size=160x160&bgcolor=ffffff&color=000000&margin=8"
-           width="160" height="160" alt="Wallet QR code">
-      <span class="qr-label">Scan to send ETH to this agent</span>
+           width="160" height="160" alt="Wallet QR">
+      <span class="qr-label">Scan to send USDC on Base</span>
     </div>
   </div>
 
   <div class="deposit-info">
-    <strong>To top up:</strong> Send ETH to the address above on Ethereum mainnet.
-    Your agent uses this wallet for <strong>x402 micropayments</strong> and cryptographic identity signing.
-    Keep a small balance to enable paid API calls and task settlements.
+    <strong>Network:</strong> Base (Coinbase L2) &nbsp;·&nbsp;
+    <strong>Asset:</strong> USDC &nbsp;·&nbsp;
+    <strong>Gas:</strong> ~$0.001 per transaction<br>
+    Your agent uses USDC for x402 micropayments and task settlements.
+    <% if current_agent.spending_limit_usdc_daily %>
+      Daily spending limit: <strong><%= current_agent.spending_limit_usdc_daily %> USDC</strong>.
+    <% else %>
+      No spending limit set — configure one in <a href="<%= dashboard_settings_path %>" style="color:var(--accent)">Settings</a>.
+    <% end %>
   </div>
 </section>
 
 <section class="card">
   <header><h2>Identity</h2></header>
-  <div style="padding: 20px; display: flex; flex-direction: column; gap: 10px;">
+  <div style="padding: 20px; display: flex; flex-direction: column; gap: 0;">
     <% {
-      "DID"         => current_agent.did,
-      "Nostr npub"  => current_agent.nostr_npub,
-      "Email"       => current_agent.email,
+      "DID"        => current_agent.did,
+      "Nostr npub" => current_agent.nostr_npub,
+      "Email"      => current_agent.email,
     }.each do |k, v| %>
-      <div style="display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:8px 0; border-bottom:1px solid var(--border); font-size:13px;">
-        <span style="color:var(--muted); flex-shrink:0"><%= k %></span>
-        <span style="font-family:var(--mono); font-size:11px; text-align:right; word-break:break-all"><%= v %></span>
+      <div style="display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:10px 0; border-bottom:1px solid var(--border); font-size:13px;">
+        <span style="color:var(--muted); flex-shrink:0; font-size:11px; text-transform:uppercase; letter-spacing:0.06em; font-weight:600"><%= k %></span>
+        <span style="font-family:var(--mono); font-size:11px; text-align:right; word-break:break-all; color:var(--text)"><%= v %></span>
       </div>
     <% end %>
   </div>
