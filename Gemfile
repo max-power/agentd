@@ -18,6 +18,7 @@ gem "pagy"
 
 # HTTP client for x402 payment flows and outbound agent requests
 gem "faraday"
+gem "jwt"
 
 # Nostr protocol — decentralized agent-to-agent messaging
 gem "nostr"
