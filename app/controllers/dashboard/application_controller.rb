@@ -14,4 +14,9 @@ class Dashboard::ApplicationController < ActionController::Base
     @current_agent ||= Agent.find_by(id: session[:agent_id])
   end
   helper_method :current_agent
+
+  def unread_count
+    @unread_count ||= current_agent&.messages&.inbound&.pending&.count || 0
+  end
+  helper_method :unread_count
 end

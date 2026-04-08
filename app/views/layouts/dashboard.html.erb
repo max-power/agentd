@@ -390,6 +390,21 @@
     }
     .btn-save:hover { opacity: 0.88; }
 
+    /* ── Nav badge ── */
+    aside nav a { position: relative; }
+    .nav-badge {
+      margin-left: auto;
+      background: var(--accent);
+      color: var(--bg);
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1;
+      padding: 2px 6px;
+      border-radius: 10px;
+      min-width: 18px;
+      text-align: center;
+    }
+
     /* ── Misc ── */
     .mono { font-family: var(--mono); font-size: 12px; color: var(--muted); }
     a.link { color: var(--accent); text-decoration: none; }
@@ -416,7 +431,12 @@
   <nav>
     <p class="nav-label">Agent</p>
     <%= link_to "🏠 Overview",  dashboard_root_path,      class: controller_name == "overview"  ? "active" : "" %>
-    <%= link_to "✉️ Messages",  dashboard_messages_path,  class: controller_name == "messages"  ? "active" : "" %>
+    <%= link_to dashboard_messages_path, class: controller_name == "messages" ? "active" : "" do %>
+      ✉️ Messages
+      <% if unread_count > 0 %>
+        <span class="nav-badge"><%= unread_count %></span>
+      <% end %>
+    <% end %>
     <%= link_to "📋 Tasks",     dashboard_tasks_path,     class: controller_name == "tasks"     ? "active" : "" %>
     <%= link_to "📄 Publications", dashboard_publications_path, class: controller_name == "publications" ? "active" : "" %>
     <p class="nav-label">Manage</p>
