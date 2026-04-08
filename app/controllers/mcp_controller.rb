@@ -194,6 +194,17 @@ class McpController < ApplicationController
       }
     },
     {
+      name: "mark_read",
+      description: "Marks one or more inbound messages as read (status → delivered). Pass an array of message IDs, or omit to mark all pending inbound messages.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          ids: { type: "array", items: { type: "integer" }, description: "Message IDs to mark read. Omit to mark all pending inbound." }
+        },
+        required: []
+      }
+    },
+    {
       name: "agent_lookup",
       description: "Resolves another agent's handle to their DID, MCP endpoint, email, and capabilities via their agent.json manifest.",
       inputSchema: {
@@ -416,6 +427,7 @@ class McpController < ApplicationController
     when "task_fail"        then tool_task_fail(args)
     when "send_message"        then tool_send_message(args)
     when "list_messages"       then tool_list_messages(args)
+    when "mark_read"           then tool_mark_read(args)
     when "fetch_with_payment"  then tool_fetch_with_payment(args)
     when "list_payments"       then tool_list_payments(args)
     when "agent_lookup"        then tool_agent_lookup(args)
@@ -615,6 +627,13 @@ class McpController < ApplicationController
       { id: m.id, channel: m.channel, direction: m.direction, recipient: m.recipient,
         subject: m.subject, body: m.body, status: m.status, created_at: m.created_at.iso8601 }
     end
+  end
+
+  def tool_mark_read(args)
+    scope = @agent.messages.inbound.where(status: "pending")
+    scope = scope.where(id: args["ids"]) if args["ids"].present?
+    count = scope.update_all(status: "delivered")
+    { marked_read: count }
   end
 
   def tool_agent_lookup(args)
