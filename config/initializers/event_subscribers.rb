@@ -24,9 +24,9 @@ Rails.application.config.after_initialize do
     event[:name] == "agent.published"
   end
 
-  # Enqueues a Claude API reply for inbound messages on supported channels.
-  Rails.event.subscribe(Agent::InboundMessageSubscriber.new) do |event|
-    event[:name] == "agent.message.received"
+  # Delivers agent.* events to each agent's registered webhook_url.
+  Rails.event.subscribe(Agent::WebhookSubscriber.new) do |event|
+    event[:name].start_with?("agent.") && event.dig(:payload, :agent_id).present?
   end
 
   # Keeps system.* context keys current automatically.
