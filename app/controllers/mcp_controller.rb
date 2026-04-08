@@ -859,8 +859,12 @@ class McpController < ApplicationController
   def agent_tasks_url(handle)
     if Rails.env.development?
       "http://#{handle}.lvh.me:3000/tasks"
+    elsif Agent.exists?(handle:)
+      # Local agent — use internal URL to avoid wildcard SSL issues
+      root_domain = ENV.fetch("ROOT_DOMAIN", "relay.melchert.xyz")
+      "http://#{handle}.#{root_domain}/tasks"
     else
-      "https://#{handle}.#{ENV.fetch("ROOT_DOMAIN", "power-relay.xyz")}/tasks"
+      "https://#{handle}.#{ENV.fetch("ROOT_DOMAIN", "relay.melchert.xyz")}/tasks"
     end
   end
 
