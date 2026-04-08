@@ -13,7 +13,7 @@
 <section class="card">
   <table>
     <thead>
-      <tr><th>Title</th><th>Status</th><th>Delegated To</th><th>Created</th><th>Completed</th></tr>
+      <tr><th>Title</th><th>Status</th><th>Delegated To</th><th>Created</th><th>Completed</th><th></th></tr>
     </thead>
     <tbody>
       <% if @tasks.empty? %>
@@ -26,6 +26,7 @@
             <td class="mono"><%= t.delegate_to || "—" %></td>
             <td class="mono"><%= t.created_at.strftime("%m/%d %H:%M") %></td>
             <td class="mono"><%= t.completed_at&.strftime("%m/%d %H:%M") || "—" %></td>
+            <td><%= link_to "View →", dashboard_task_path(t), class: "link" %></td>
           </tr>
         <% end %>
       <% end %>

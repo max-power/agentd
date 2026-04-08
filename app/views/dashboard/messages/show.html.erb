@@ -1,0 +1,42 @@
+<header>
+  <h1>Message #<%= @message.id %></h1>
+  <p><%= link_to "← Back to messages", dashboard_messages_path, class: "link" %></p>
+</header>
+
+<section class="card">
+  <header><h2>Details</h2></header>
+  <div style="padding: 20px; display: flex; flex-direction: column; gap: 0;">
+    <% {
+      "Channel"   => @message.channel,
+      "Direction" => @message.direction,
+      "Recipient" => @message.recipient,
+      "Status"    => @message.status,
+      "Created"   => @message.created_at.strftime("%Y-%m-%d %H:%M:%S UTC"),
+    }.each do |k, v| %>
+      <div style="display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:10px 0; border-bottom:1px solid var(--border); font-size:13px;">
+        <span style="color:var(--muted); flex-shrink:0; font-size:11px; text-transform:uppercase; letter-spacing:0.06em; font-weight:600"><%= k %></span>
+        <span style="font-family:var(--mono); font-size:12px; text-align:right"><%= v %></span>
+      </div>
+    <% end %>
+  </div>
+</section>
+
+<section class="card">
+  <header><h2>Body</h2></header>
+  <div style="padding: 20px;">
+    <% if @message.body.present? %>
+      <pre style="font-family: var(--mono); font-size: 13px; color: var(--text); white-space: pre-wrap; word-break: break-word; line-height: 1.6;"><%= @message.body %></pre>
+    <% else %>
+      <p style="color: var(--muted); font-size: 13px;">(no body)</p>
+    <% end %>
+  </div>
+</section>
+
+<% if @message.metadata.present? %>
+  <section class="card">
+    <header><h2>Metadata</h2></header>
+    <div style="padding: 20px;">
+      <pre style="font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: pre-wrap;"><%= JSON.pretty_generate(@message.metadata) %></pre>
+    </div>
+  </section>
+<% end %>

@@ -4,4 +4,8 @@ class Dashboard::TasksController < Dashboard::ApplicationController
     @tasks = @tasks.where(status: params[:status]) if params[:status].present?
     @tasks = @tasks.limit(50)
   end
+
+  def show
+    @task = current_agent.tasks.find(params[:id])
+  end
 end

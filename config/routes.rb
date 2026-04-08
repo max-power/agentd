@@ -24,11 +24,13 @@ Rails.application.routes.draw do
 
     namespace :dashboard do
       root to: "overview#index"
-      get   "messages",  to: "messages#index"
-      get   "tasks",     to: "tasks#index"
-      get   "settings",  to: "settings#edit"
-      patch "settings",  to: "settings#update"
-      get   "wallet",    to: "wallet#show"
+      get   "messages",      to: "messages#index"
+      get   "messages/:id",  to: "messages#show",  as: "message"
+      get   "tasks",         to: "tasks#index"
+      get   "tasks/:id",     to: "tasks#show",     as: "task"
+      get   "settings",      to: "settings#edit"
+      patch "settings",      to: "settings#update"
+      get   "wallet",        to: "wallet#show"
     end
   end
 

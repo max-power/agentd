@@ -13,7 +13,7 @@
 <section class="card">
   <table>
     <thead>
-      <tr><th>Channel</th><th>Direction</th><th>Recipient</th><th>Body</th><th>Status</th><th>Time</th></tr>
+      <tr><th>Channel</th><th>Direction</th><th>Recipient</th><th>Body</th><th>Status</th><th>Time</th><th></th></tr>
     </thead>
     <tbody>
       <% if @messages.empty? %>
@@ -27,6 +27,7 @@
             <td style="max-width:320px; white-space:normal; font-size:12px"><%= m.body&.truncate(120) %></td>
             <td><span class="badge badge-<%= m.status %>"><%= m.status %></span></td>
             <td class="mono"><%= m.created_at.strftime("%m/%d %H:%M") %></td>
+            <td><%= link_to "View →", dashboard_message_path(m), class: "link" %></td>
           </tr>
         <% end %>
       <% end %>
