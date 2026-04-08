@@ -213,10 +213,10 @@
       <p>Give your AI a permanent identity, a wallet, and every channel it needs.</p>
     </header>
 
-    <% if flash[:errors].present? %>
+    <% if @errors.present? %>
       <div class="errors">
         <ul>
-          <% flash[:errors].each do |e| %>
+          <% @errors.each do |e| %>
             <li><%= e %></li>
           <% end %>
         </ul>

@@ -17,7 +17,7 @@ class RegisterController < ActionController::Base
     if agent.save
       render :success, locals: { agent: }
     else
-      flash.now[:errors] = agent.errors.full_messages
+      @errors = agent.errors.full_messages
       render :new, status: :unprocessable_entity
     end
   end
