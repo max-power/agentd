@@ -15,6 +15,10 @@ class AgentResolver
   private
 
   def fetch_manifest
+    # Resolve local agents directly — avoids wildcard SSL issues for same-relay agents.
+    local = Agent.find_by(handle: @handle)
+    return build_local_manifest(local) if local
+
     response = Faraday.get(manifest_url)
     raise "Could not reach agent manifest at #{manifest_url} (#{response.status})" unless response.success?
 
@@ -25,11 +29,27 @@ class AgentResolver
     raise "Invalid agent manifest at #{manifest_url}"
   end
 
+  def build_local_manifest(agent)
+    root_domain = ENV.fetch("ROOT_DOMAIN", "relay.melchert.xyz")
+    base_url    = "https://#{agent.handle}.#{root_domain}"
+    {
+      "handle"       => agent.handle,
+      "did"          => agent.did,
+      "email"        => agent.email,
+      "nostr_npub"   => agent.nostr_npub,
+      "mcp_endpoint" => "#{base_url}/mcp",
+      "capabilities" => agent.metadata&.dig("capabilities") || [],
+      "model"        => agent.metadata&.dig("model"),
+      "description"  => agent.metadata&.dig("description"),
+      "accepts_tasks" => true
+    }
+  end
+
   def manifest_url
     if Rails.env.development?
       "http://#{@handle}.lvh.me:3000/.well-known/agent.json"
     else
-      root_domain = ENV.fetch("ROOT_DOMAIN", "power-relay.xyz")
+      root_domain = ENV.fetch("ROOT_DOMAIN", "relay.melchert.xyz")
       "https://#{@handle}.#{root_domain}/.well-known/agent.json"
     end
   end
