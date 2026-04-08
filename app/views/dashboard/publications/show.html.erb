@@ -33,9 +33,10 @@
     <div style="display:flex; flex-direction:column; gap:10px;">
       <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); font-weight:600; margin-bottom:4px;">Content Hash</div>
       <code style="font-family:var(--mono); font-size:11px; color:var(--accent2); word-break:break-all"><%= @publication.content_hash %></code>
-      <% if @publication.signature.present? %>
+      <% sig = @publication.signed_envelope&.dig("signature") %>
+      <% if sig.present? %>
         <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); font-weight:600; margin-top:8px;">Signature</div>
-        <code style="font-family:var(--mono); font-size:11px; color:var(--muted); word-break:break-all"><%= @publication.signature %></code>
+        <code style="font-family:var(--mono); font-size:11px; color:var(--muted); word-break:break-all"><%= sig %></code>
       <% end %>
     </div>
   </div>
