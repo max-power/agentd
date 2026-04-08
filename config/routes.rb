@@ -15,8 +15,21 @@ Rails.application.routes.draw do
   # Landing page — root domain only (no subdomain)
   constraints subdomain: ["", nil] do
     root to: "home#index", as: :landing
-    get  "/register", to: "register#new"
-    post "/register", to: "register#create"
+    get    "/register", to: "register#new"
+    post   "/register", to: "register#create"
+
+    get    "/login",  to: "dashboard/sessions#new",     as: :dashboard_login
+    post   "/login",  to: "dashboard/sessions#create"
+    delete "/logout", to: "dashboard/sessions#destroy",  as: :dashboard_logout
+
+    namespace :dashboard do
+      root to: "overview#index"
+      get   "messages",  to: "messages#index"
+      get   "tasks",     to: "tasks#index"
+      get   "settings",  to: "settings#edit"
+      patch "settings",  to: "settings#update"
+      get   "wallet",    to: "wallet#show"
+    end
   end
 
   # ActivityPub WebFinger — must be at root domain

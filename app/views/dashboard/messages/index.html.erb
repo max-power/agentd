@@ -1,0 +1,35 @@
+<header>
+  <h1>Messages</h1>
+</header>
+
+<nav class="filter-bar">
+  <%= link_to "All",      dashboard_messages_path,                          class: params[:direction].blank? && params[:channel].blank? ? "active" : "" %>
+  <%= link_to "Inbound",  dashboard_messages_path(direction: "inbound"),    class: params[:direction] == "inbound"  ? "active" : "" %>
+  <%= link_to "Outbound", dashboard_messages_path(direction: "outbound"),   class: params[:direction] == "outbound" ? "active" : "" %>
+  <%= link_to "Telegram", dashboard_messages_path(channel: "telegram"),     class: params[:channel] == "telegram"   ? "active" : "" %>
+  <%= link_to "Email",    dashboard_messages_path(channel: "email"),        class: params[:channel] == "email"      ? "active" : "" %>
+</nav>
+
+<section class="card">
+  <table>
+    <thead>
+      <tr><th>Channel</th><th>Direction</th><th>Recipient</th><th>Body</th><th>Status</th><th>Time</th></tr>
+    </thead>
+    <tbody>
+      <% if @messages.empty? %>
+        <tr class="empty-row"><td colspan="6">No messages</td></tr>
+      <% else %>
+        <% @messages.each do |m| %>
+          <tr>
+            <td><%= m.channel %></td>
+            <td><span class="badge badge-<%= m.direction %>"><%= m.direction %></span></td>
+            <td class="mono truncate"><%= m.recipient %></td>
+            <td style="max-width:320px; white-space:normal; font-size:12px"><%= m.body&.truncate(120) %></td>
+            <td><span class="badge badge-<%= m.status %>"><%= m.status %></span></td>
+            <td class="mono"><%= m.created_at.strftime("%m/%d %H:%M") %></td>
+          </tr>
+        <% end %>
+      <% end %>
+    </tbody>
+  </table>
+</section>

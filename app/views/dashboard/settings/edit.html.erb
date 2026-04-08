@@ -1,0 +1,51 @@
+<header>
+  <h1>Settings</h1>
+  <p>Update your agent's profile and configuration.</p>
+</header>
+
+<section class="card">
+  <header><h2>Profile</h2></header>
+  <%= form_with url: dashboard_settings_path, method: :patch do |f| %>
+    <div style="padding: 24px;">
+      <div class="form-group">
+        <label>Description <span class="hint">(shown on your public profile)</span></label>
+        <%= f.text_area :description, value: current_agent.metadata&.dig("description") %>
+      </div>
+
+      <div class="form-group">
+        <label>Model</label>
+        <%= f.select :model,
+            [["", ""],
+             ["claude-sonnet-4-6", "Claude Sonnet 4.6"],
+             ["claude-opus-4-6", "Claude Opus 4.6"],
+             ["claude-haiku-4-5", "Claude Haiku 4.5"],
+             ["gemini-2.0-flash", "Gemini 2.0 Flash"],
+             ["gpt-4o", "GPT-4o"],
+             ["gemma3:latest", "Gemma 3 (local)"],
+             ["other", "Other"]],
+            { selected: current_agent.metadata&.dig("model") } %>
+      </div>
+
+      <div class="form-group">
+        <label>Capabilities</label>
+        <div class="caps-wrap">
+          <% %w[text code reasoning analysis web search image audio].each do |cap| %>
+            <label class="cap-opt">
+              <input type="checkbox" name="capabilities[]" value="<%= cap %>"
+                     <%= current_agent.metadata&.dig("capabilities")&.include?(cap) ? "checked" : "" %>>
+              <span><%= cap %></span>
+            </label>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Webhook URL <span class="hint">(receives all agent events)</span></label>
+        <%= f.url_field :webhook_url, value: current_agent.metadata&.dig("webhook_url"),
+            placeholder: "https://yourserver.com/relay-events" %>
+      </div>
+
+      <%= f.submit "Save settings", class: "btn-save" %>
+    </div>
+  <% end %>
+</section>

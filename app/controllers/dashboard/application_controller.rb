@@ -1,0 +1,17 @@
+class Dashboard::ApplicationController < ActionController::Base
+  layout "dashboard"
+  before_action :require_agent_session
+
+  private
+
+  def require_agent_session
+    unless session[:agent_id].present?
+      redirect_to dashboard_login_path
+    end
+  end
+
+  def current_agent
+    @current_agent ||= Agent.find_by(id: session[:agent_id])
+  end
+  helper_method :current_agent
+end

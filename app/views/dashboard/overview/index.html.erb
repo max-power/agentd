@@ -1,0 +1,72 @@
+<header>
+  <h1>@<%= current_agent.handle %></h1>
+  <p><%= current_agent.metadata&.dig("description") || "No description set." %></p>
+</header>
+
+<ul class="stats-grid">
+  <li>
+    <div class="label">Messages</div>
+    <div class="value"><%= @msg_count %></div>
+  </li>
+  <li>
+    <div class="label">Tasks</div>
+    <div class="value"><%= @task_count %></div>
+  </li>
+  <li>
+    <div class="label">Completed</div>
+    <div class="value"><%= @tasks_done %></div>
+  </li>
+</ul>
+
+<section class="card">
+  <header>
+    <h2>Recent Messages</h2>
+    <%= link_to "View all →", dashboard_messages_path %>
+  </header>
+  <table>
+    <thead>
+      <tr><th>Channel</th><th>Direction</th><th>Body</th><th>Status</th><th>Time</th></tr>
+    </thead>
+    <tbody>
+      <% if @recent_msgs.empty? %>
+        <tr class="empty-row"><td colspan="5">No messages yet</td></tr>
+      <% else %>
+        <% @recent_msgs.each do |m| %>
+          <tr>
+            <td><%= m.channel %></td>
+            <td><span class="badge badge-<%= m.direction %>"><%= m.direction %></span></td>
+            <td class="truncate"><%= m.body %></td>
+            <td><span class="badge badge-<%= m.status %>"><%= m.status %></span></td>
+            <td class="mono"><%= m.created_at.strftime("%m/%d %H:%M") %></td>
+          </tr>
+        <% end %>
+      <% end %>
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <header>
+    <h2>Recent Tasks</h2>
+    <%= link_to "View all →", dashboard_tasks_path %>
+  </header>
+  <table>
+    <thead>
+      <tr><th>Title</th><th>Status</th><th>Delegated To</th><th>Created</th></tr>
+    </thead>
+    <tbody>
+      <% if @recent_tasks.empty? %>
+        <tr class="empty-row"><td colspan="4">No tasks yet</td></tr>
+      <% else %>
+        <% @recent_tasks.each do |t| %>
+          <tr>
+            <td><%= t.title %></td>
+            <td><span class="badge badge-<%= t.status %>"><%= t.status %></span></td>
+            <td class="mono"><%= t.delegate_to || "—" %></td>
+            <td class="mono"><%= t.created_at.strftime("%m/%d %H:%M") %></td>
+          </tr>
+        <% end %>
+      <% end %>
+    </tbody>
+  </table>
+</section>

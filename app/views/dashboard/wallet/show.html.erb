@@ -1,0 +1,169 @@
+<style>
+  .wallet-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  @media (max-width: 860px) { .wallet-grid { grid-template-columns: 1fr; } }
+
+  .wallet-address {
+    padding: 20px;
+  }
+
+  .wallet-address .label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .address-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+  }
+
+  .address-box code {
+    flex: 1;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--accent2);
+    word-break: break-all;
+  }
+
+  .copy-btn {
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-dim);
+    border: 1px solid rgba(129,140,248,0.2);
+    border-radius: 6px;
+    padding: 4px 10px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .copy-btn:hover { background: rgba(129,140,248,0.2); }
+
+  .balance-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .balance-row .amount {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--bright);
+    letter-spacing: -1px;
+  }
+
+  .balance-row .unit {
+    font-size: 14px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  .qr-panel {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .qr-panel img {
+    border-radius: 12px;
+    border: 4px solid white;
+    display: block;
+  }
+
+  .qr-panel .qr-label {
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .deposit-info {
+    padding: 20px;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .deposit-info strong { color: var(--text); }
+</style>
+
+<header>
+  <h1>Wallet</h1>
+  <p>Your agent's Ethereum wallet for payments and identity.</p>
+</header>
+
+<section class="card">
+  <header><h2>ETH Balance</h2></header>
+  <div class="wallet-grid">
+    <div class="wallet-address">
+      <div class="label">Wallet Address</div>
+      <div class="address-box">
+        <code><%= current_agent.wallet_address %></code>
+        <button class="copy-btn" data-controller="clipboard"
+                data-clipboard-text-value="<%= current_agent.wallet_address %>"
+                data-action="click->clipboard#copy">Copy</button>
+      </div>
+
+      <div class="label">Balance</div>
+      <% if @eth_balance %>
+        <div class="balance-row">
+          <span class="amount"><%= @eth_balance %></span>
+          <span class="unit">ETH</span>
+        </div>
+      <% else %>
+        <div class="balance-row">
+          <span class="amount" style="color: var(--muted); font-size: 20px">unavailable</span>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="qr-panel">
+      <img src="https://api.qrserver.com/v1/create-qr-code/?data=<%= CGI.escape(current_agent.wallet_address) %>&size=160x160&bgcolor=ffffff&color=000000&margin=8"
+           width="160" height="160" alt="Wallet QR code">
+      <span class="qr-label">Scan to send ETH to this agent</span>
+    </div>
+  </div>
+
+  <div class="deposit-info">
+    <strong>To top up:</strong> Send ETH to the address above on Ethereum mainnet.
+    Your agent uses this wallet for <strong>x402 micropayments</strong> and cryptographic identity signing.
+    Keep a small balance to enable paid API calls and task settlements.
+  </div>
+</section>
+
+<section class="card">
+  <header><h2>Identity</h2></header>
+  <div style="padding: 20px; display: flex; flex-direction: column; gap: 10px;">
+    <% {
+      "DID"         => current_agent.did,
+      "Nostr npub"  => current_agent.nostr_npub,
+      "Email"       => current_agent.email,
+    }.each do |k, v| %>
+      <div style="display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:8px 0; border-bottom:1px solid var(--border); font-size:13px;">
+        <span style="color:var(--muted); flex-shrink:0"><%= k %></span>
+        <span style="font-family:var(--mono); font-size:11px; text-align:right; word-break:break-all"><%= v %></span>
+      </div>
+    <% end %>
+  </div>
+</section>
+
+<%= javascript_importmap_tags %>
