@@ -1,4 +1,4 @@
-class RegisterController < ApplicationController
+class RegisterController < ActionController::Base
   layout "landing"
   def new
   end
