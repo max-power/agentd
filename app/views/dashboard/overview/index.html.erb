@@ -37,7 +37,7 @@
             <td><span class="badge badge-<%= m.direction %>"><%= m.direction %></span></td>
             <td class="truncate"><%= m.body %></td>
             <td><span class="badge badge-<%= m.status %>"><%= m.status %></span></td>
-            <td class="mono"><%= m.created_at.strftime("%m/%d %H:%M") %></td>
+            <td class="mono"><%= fmt_time(m.created_at) %></td>
           </tr>
         <% end %>
       <% end %>
@@ -63,7 +63,7 @@
             <td><%= t.title %></td>
             <td><span class="badge badge-<%= t.status %>"><%= t.status %></span></td>
             <td class="mono"><%= t.delegate_to || "—" %></td>
-            <td class="mono"><%= t.created_at.strftime("%m/%d %H:%M") %></td>
+            <td class="mono"><%= fmt_time(t.created_at) %></td>
           </tr>
         <% end %>
       <% end %>

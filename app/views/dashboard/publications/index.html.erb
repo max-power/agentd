@@ -33,7 +33,7 @@
               <span class="mono"><%= pub.slug %></span>
             </td>
             <td><span class="badge badge-<%= pub.visibility == 'public' ? 'done' : pub.visibility == 'unlisted' ? 'pending' : 'default' %>"><%= pub.visibility %></span></td>
-            <td class="mono"><%= pub.created_at.strftime("%m/%d %H:%M") %></td>
+            <td class="mono"><%= fmt_time(pub.created_at) %></td>
             <td><%= link_to "View →", dashboard_publication_path(pub), class: "link" %></td>
           </tr>
         <% end %>

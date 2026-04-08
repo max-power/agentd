@@ -10,7 +10,7 @@
       "Type"       => @publication.publishable_type.demodulize,
       "Slug"       => @publication.slug,
       "Visibility" => @publication.visibility,
-      "Created"    => @publication.created_at.strftime("%Y-%m-%d %H:%M:%S UTC"),
+      "Created"    => fmt_datetime(@publication.created_at),
     }.each do |k, v| %>
       <div style="display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:10px 0; border-bottom:1px solid var(--border); font-size:13px;">
         <span style="color:var(--muted); flex-shrink:0; font-size:11px; text-transform:uppercase; letter-spacing:0.06em; font-weight:600"><%= k %></span>

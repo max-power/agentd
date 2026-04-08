@@ -9,8 +9,8 @@
     <% {
       "Status"       => @task.status,
       "Delegated To" => @task.delegate_to || "—",
-      "Created"      => @task.created_at.strftime("%Y-%m-%d %H:%M:%S UTC"),
-      "Completed"    => (@task.completed_at&.strftime("%Y-%m-%d %H:%M:%S UTC") || "—"),
+      "Created"      => fmt_datetime(@task.created_at),
+      "Completed"    => fmt_datetime(@task.completed_at),
     }.each do |k, v| %>
       <div style="display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:10px 0; border-bottom:1px solid var(--border); font-size:13px;">
         <span style="color:var(--muted); flex-shrink:0; font-size:11px; text-transform:uppercase; letter-spacing:0.06em; font-weight:600"><%= k %></span>

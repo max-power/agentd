@@ -240,7 +240,7 @@
             <td style="color:var(--accent2)"><%= (p.amount.to_f / 1_000_000).round(4) %> USDC</td>
             <td class="mono"><%= p.network %></td>
             <td><span class="badge badge-<%= p.status %>"><%= p.status %></span></td>
-            <td class="mono"><%= p.created_at.strftime("%m/%d %H:%M") %></td>
+            <td class="mono"><%= fmt_time(p.created_at) %></td>
           </tr>
         <% end %>
       <% end %>

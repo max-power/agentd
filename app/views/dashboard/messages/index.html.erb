@@ -26,7 +26,7 @@
             <td class="mono truncate"><%= m.recipient %></td>
             <td style="max-width:320px; white-space:normal; font-size:12px"><%= m.body&.truncate(120) %></td>
             <td><span class="badge badge-<%= m.status %>"><%= m.status %></span></td>
-            <td class="mono"><%= m.created_at.strftime("%m/%d %H:%M") %></td>
+            <td class="mono"><%= fmt_time(m.created_at) %></td>
             <td><%= link_to "View →", dashboard_message_path(m), class: "link" %></td>
           </tr>
         <% end %>

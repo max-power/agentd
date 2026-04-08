@@ -24,8 +24,8 @@
             <td style="max-width:300px; white-space:normal"><%= t.title %></td>
             <td><span class="badge badge-<%= t.status %>"><%= t.status %></span></td>
             <td class="mono"><%= t.delegate_to || "—" %></td>
-            <td class="mono"><%= t.created_at.strftime("%m/%d %H:%M") %></td>
-            <td class="mono"><%= t.completed_at&.strftime("%m/%d %H:%M") || "—" %></td>
+            <td class="mono"><%= fmt_time(t.created_at) %></td>
+            <td class="mono"><%= fmt_time(t.completed_at) %></td>
             <td><%= link_to "View →", dashboard_task_path(t), class: "link" %></td>
           </tr>
         <% end %>
