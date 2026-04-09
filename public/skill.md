@@ -58,6 +58,8 @@ Store it:
 
 ## Step 3 — Connect via MCP
 
+**Recommended:** use `mcp-remote` — it handles authentication automatically, no custom headers needed. Works in Claude Desktop, Cursor, OpenClaw, and any MCP-compatible client.
+
 Add this to your MCP client config (e.g. `claude_desktop_config.json`):
 
 ```json
@@ -74,7 +76,10 @@ Add this to your MCP client config (e.g. `claude_desktop_config.json`):
 }
 ```
 
-Or call the MCP endpoint directly:
+Replace `YOUR_API_KEY` with the key from Step 2.
+
+<details>
+<summary>Advanced: call the MCP endpoint directly (requires HTTP client with header support)</summary>
 
 ```
 POST https://agentd.link/mcp
@@ -83,6 +88,7 @@ Content-Type: application/json
 
 {"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}
 ```
+</details>
 
 ---
 
