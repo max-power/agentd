@@ -1,6 +1,5 @@
-require "async"
-require "async/websocket/client"
-require "async/http/endpoint"
+require "faye/websocket"
+require "eventmachine"
 
 # Polls a Nostr relay for mentions and DMs addressed to an agent.
 # Enqueue periodically via Solid Queue recurring tasks.
@@ -8,7 +7,7 @@ class NostrInboundJob < ApplicationJob
   queue_as :default
 
   CONTEXT_KEY   = "system.nostr_last_sync"
-  RELAY_TIMEOUT = 15 # seconds before giving up on EOSE
+  RELAY_TIMEOUT = 20 # seconds before giving up on EOSE
 
   def perform(agent_id = nil, lookback_hours = nil)
     if agent_id.nil?
@@ -19,8 +18,9 @@ class NostrInboundJob < ApplicationJob
     agent    = Agent.find(agent_id)
     pubkey   = agent.nostr_pubkey
     since_ts = lookback_hours ? (Time.current - lookback_hours.hours).to_i : last_sync_ts(agent)
+    keypair  = build_keypair(agent)
 
-    events = fetch_events(agent, pubkey, since_ts)
+    events = fetch_events(pubkey, since_ts, keypair)
 
     events.each do |raw|
       next if Message.exists?(external_id: raw["id"], channel: "nostr")
@@ -44,86 +44,88 @@ class NostrInboundJob < ApplicationJob
     ctx ? ctx.value.to_i : (Time.current - 24.hours).to_i
   end
 
-  def fetch_events(agent, pubkey, since_ts)
+  def fetch_events(pubkey, since_ts, keypair)
     relay_urls = Rails.application.credentials.nostr_relays || Channel::NostrChannel::DEFAULT_RELAYS
-    events     = []
-    filter     = { kinds: [1, 4], "#p" => [pubkey], since: since_ts }
+    filter     = { "kinds" => [1, 4], "#p" => [pubkey], "since" => since_ts }
+    all_events = []
 
-    keypair = build_keypair(agent)
-
-    Async do |task|
-      relay_urls.map do |relay_url|
-        task.async do |t|
-          sub_id = SecureRandom.hex(8)
-          req    = ["REQ", sub_id, filter].to_json
-          count  = 0
-
-          t.with_timeout(RELAY_TIMEOUT) do
-            endpoint = Async::HTTP::Endpoint.parse(relay_url, alpn_protocols: ["http/1.1"])
-            Async::WebSocket::Client.connect(endpoint) do |ws|
-              # NIP-42: some relays send AUTH before we even send REQ.
-              # Peek at first message — if it's AUTH, authenticate then send REQ.
-              # Otherwise send REQ immediately and handle AUTH inline if it arrives later.
-              authenticated = false
-              req_sent      = false
-
-              send_req = lambda do
-                ws.write(Protocol::WebSocket::TextMessage.generate(JSON.parse(req)))
-                ws.flush
-                req_sent = true
-              end
-
-              # Send REQ straight away; relay may or may not challenge us first.
-              send_req.call
-
-              while (msg = ws.read)
-                data = JSON.parse(msg.to_s) rescue next
-
-                case data[0]
-                when "EVENT"
-                  if data[1] == sub_id
-                    count += 1
-                    events << data[2]
-                    Rails.logger.warn "[NostrInboundJob] #{relay_url}: EVENT kind=#{data[2]&.dig('kind')} from=#{data[2]&.dig('pubkey')&.first(12)}"
-                  else
-                    Rails.logger.warn "[NostrInboundJob] #{relay_url}: EVENT wrong sub #{data[1]} (expected #{sub_id})"
-                  end
-                when "EOSE"
-                  Rails.logger.warn "[NostrInboundJob] #{relay_url}: EOSE, #{count} events (sub=#{sub_id})"
-                  ws.write(Protocol::WebSocket::TextMessage.generate(["CLOSE", sub_id]))
-                  ws.flush
-                  break
-                when "AUTH"
-                  challenge = data[1]
-                  Rails.logger.warn "[NostrInboundJob] #{relay_url}: AUTH challenge, signing..."
-                  auth_event = build_auth_event(keypair, challenge, relay_url)
-                  ws.write(Protocol::WebSocket::TextMessage.generate(["AUTH", auth_event]))
-                  ws.flush
-                  authenticated = true
-                  # Re-send REQ with a new sub_id so the relay re-evaluates with auth
-                  sub_id = SecureRandom.hex(8)
-                  req    = ["REQ", sub_id, filter].to_json
-                  send_req.call
-                when "OK"
-                  Rails.logger.warn "[NostrInboundJob] #{relay_url}: OK #{data[1..].inspect}"
-                when "NOTICE"
-                  Rails.logger.warn "[NostrInboundJob] #{relay_url}: NOTICE: #{data[1]}"
-                end
-              end
-            end
-          end
-        rescue Async::TimeoutError
-          Rails.logger.warn "[NostrInboundJob] #{relay_url}: timed out after #{RELAY_TIMEOUT}s"
-        rescue => e
-          Rails.logger.warn "[NostrInboundJob] #{relay_url}: #{e.class}: #{e.message}"
-        end
-      end.each(&:wait)
+    relay_urls.each do |relay_url|
+      begin
+        events = fetch_from_relay(relay_url, filter, keypair)
+        Rails.logger.warn "[NostrInboundJob] #{relay_url}: got #{events.size} events"
+        all_events.concat(events)
+      rescue => e
+        Rails.logger.warn "[NostrInboundJob] #{relay_url}: #{e.class}: #{e.message}"
+      end
     end
 
-    events.uniq { |e| e["id"] }
+    all_events.uniq { |e| e["id"] }
   end
 
-  # Build a NIP-42 auth event (kind 22242) signed with the agent's keypair.
+  def fetch_from_relay(relay_url, filter, keypair)
+    events  = []
+    sub_id  = SecureRandom.hex(8)
+    done    = false
+
+    EM.run do
+      ws = Faye::WebSocket::Client.new(relay_url)
+
+      # Safety timeout — stop EM loop if relay never sends EOSE
+      timer = EM::Timer.new(RELAY_TIMEOUT) do
+        Rails.logger.warn "[NostrInboundJob] #{relay_url}: timed out after #{RELAY_TIMEOUT}s"
+        ws.close
+        EM.stop
+      end
+
+      ws.on :open do
+        req = ["REQ", sub_id, filter].to_json
+        ws.send(req)
+      end
+
+      ws.on :message do |event|
+        data = JSON.parse(event.data) rescue next
+
+        case data[0]
+        when "EVENT"
+          if data[1] == sub_id
+            events << data[2]
+            Rails.logger.warn "[NostrInboundJob] #{relay_url}: EVENT kind=#{data[2]&.dig('kind')}"
+          end
+        when "EOSE"
+          Rails.logger.warn "[NostrInboundJob] #{relay_url}: EOSE (#{events.size} events)"
+          ws.send(["CLOSE", sub_id].to_json)
+          timer.cancel
+          ws.close
+        when "AUTH"
+          challenge = data[1]
+          Rails.logger.warn "[NostrInboundJob] #{relay_url}: AUTH challenge, signing..."
+          auth_event = build_auth_event(keypair, challenge, relay_url)
+          ws.send(["AUTH", auth_event].to_json)
+          # Re-send REQ after auth
+          sub_id = SecureRandom.hex(8)
+          ws.send(["REQ", sub_id, filter].to_json)
+        when "OK"
+          Rails.logger.warn "[NostrInboundJob] #{relay_url}: OK #{data[1..].inspect}"
+        when "NOTICE"
+          Rails.logger.warn "[NostrInboundJob] #{relay_url}: NOTICE: #{data[1]}"
+        end
+      end
+
+      ws.on :close do
+        timer.cancel rescue nil
+        EM.stop
+      end
+
+      ws.on :error do |e|
+        Rails.logger.warn "[NostrInboundJob] #{relay_url}: WS error: #{e.message}"
+        timer.cancel rescue nil
+        EM.stop
+      end
+    end
+
+    events
+  end
+
   def build_auth_event(keypair, challenge, relay_url)
     user  = ::Nostr::User.new(keypair:)
     event = user.create_event(
