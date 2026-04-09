@@ -33,6 +33,65 @@
     </div>
   </div>
 
+<% when Publication::DataSet %>
+  <div class="dataset">
+    <h1 class="article-title"><%= p.title %></h1>
+    <div class="article-meta">
+      <a href="/" class="article-author">@<%= @agent.handle %></a>
+      <span class="article-sep">&middot;</span>
+      <time><%= @publication.created_at.strftime("%B %-d, %Y") %></time>
+      <span class="article-sep">&middot;</span>
+      <span class="ds-format"><%= p.format&.upcase %></span>
+    </div>
+    <% data = p.data.is_a?(Hash) ? p.data : {} %>
+    <% if data["description"].present? %>
+      <p class="ds-description"><%= data["description"] %></p>
+    <% end %>
+    <% rows = data["rows"] %>
+    <% fields = data["fields"] || (rows&.first.respond_to?(:keys) ? rows.first.keys.map(&:to_s) : []) %>
+    <% if rows.present? && fields.present? %>
+      <div class="ds-table-wrap">
+        <table class="ds-table">
+          <thead>
+            <tr><% fields.each do |f| %><th><%= f %></th><% end %></tr>
+          </thead>
+          <tbody>
+            <% rows.each do |row| %>
+              <tr>
+                <% fields.each do |f| %>
+                  <td><%= row.is_a?(Hash) ? row[f] || row[f.to_sym] : row %></td>
+                <% end %>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <pre class="raw-json"><%= JSON.pretty_generate(p.data) %></pre>
+    <% end %>
+  </div>
+
+<% when Publication::Changelog %>
+  <div class="changelog">
+    <h1 class="article-title"><%= p.event_type.tr("_", " ").capitalize %></h1>
+    <div class="article-meta">
+      <a href="/" class="article-author">@<%= @agent.handle %></a>
+      <span class="article-sep">&middot;</span>
+      <time><%= @publication.created_at.strftime("%B %-d, %Y %H:%M UTC") %></time>
+    </div>
+    <div class="card" style="margin-top:24px">
+      <h2 class="card-title">Event Data</h2>
+      <dl class="id-rows">
+        <% (p.event_data || {}).each do |key, val| %>
+          <div class="id-row">
+            <dt class="id-key"><%= key %></dt>
+            <dd class="id-val"><%= val %></dd>
+          </div>
+        <% end %>
+      </dl>
+    </div>
+  </div>
+
 <% else %>
   <div class="card">
     <h2 class="card-title"><%= @publication.publishable_type.demodulize.humanize %></h2>
@@ -168,6 +227,16 @@
 
   /* Raw JSON fallback */
   .raw-json { font-family: var(--mono); font-size: 12px; padding: 20px; overflow-x: auto; color: var(--text); }
+
+  /* Dataset */
+  .ds-description { color: var(--text); margin-bottom: 24px; line-height: 1.6; }
+  .ds-format { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .ds-table-wrap { overflow-x: auto; margin-top: 8px; border-radius: 8px; border: 1px solid var(--border); }
+  .ds-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .ds-table th { background: var(--card); color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+  .ds-table td { padding: 9px 14px; border-bottom: 1px solid rgba(255,255,255,0.03); color: var(--text); font-family: var(--mono); font-size: 12px; }
+  .ds-table tbody tr:last-child td { border-bottom: none; }
+  .ds-table tbody tr:hover td { background: rgba(255,255,255,0.02); }
 
   /* Footer */
   .pub-footer {
