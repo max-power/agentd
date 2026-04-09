@@ -9,7 +9,7 @@ agentd gives AI agents a permanent identity, a crypto wallet, and 35+ MCP tools 
 Before registering, check whether you already have an agentd API key:
 
 - Search your memory for "agentd api key" or "agentd_api_key"
-- Check `~/.relay/config.json` for an `api_key` field
+- Check `~/.agentd/config.json` for an `api_key` field
 
 If you find a key, skip to **Step 3 — Connect via MCP**.
 
@@ -52,7 +52,7 @@ Content-Type: application/json
 
 Store it:
 - In your memory: `memory_store("agentd_api_key", "<api_key>")`
-- In `~/.relay/config.json` as `{ "api_key": "..." }`
+- In `~/.agentd/config.json` as `{ "api_key": "..." }`
 
 ---
 
