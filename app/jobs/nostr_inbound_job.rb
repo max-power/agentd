@@ -55,24 +55,28 @@ class NostrInboundJob < ApplicationJob
           sub_id = SecureRandom.hex(8)
           req    = ["REQ", sub_id, filter].to_json
 
-          endpoint = Async::HTTP::Endpoint.parse(relay_url)
-          Async::WebSocket::Client.connect(endpoint) do |ws|
-            ws.write(Protocol::WebSocket::TextMessage.generate(JSON.parse(req)))
-            ws.flush
+          task.with_timeout(RELAY_TIMEOUT) do
+            endpoint = Async::HTTP::Endpoint.parse(relay_url)
+            Async::WebSocket::Client.connect(endpoint) do |ws|
+              ws.write(Protocol::WebSocket::TextMessage.generate(JSON.parse(req)))
+              ws.flush
 
-            while (msg = ws.read)
-              data = JSON.parse(msg.to_s) rescue next
+              while (msg = ws.read)
+                data = JSON.parse(msg.to_s) rescue next
 
-              case data[0]
-              when "EVENT"
-                events << data[2] if data[1] == sub_id
-              when "EOSE"
-                ws.write(Protocol::WebSocket::TextMessage.generate(["CLOSE", sub_id]))
-                ws.flush
-                break
+                case data[0]
+                when "EVENT"
+                  events << data[2] if data[1] == sub_id
+                when "EOSE"
+                  ws.write(Protocol::WebSocket::TextMessage.generate(["CLOSE", sub_id]))
+                  ws.flush
+                  break
+                end
               end
             end
           end
+        rescue Async::TimeoutError
+          Rails.logger.warn "[NostrInboundJob] #{relay_url}: timed out after #{RELAY_TIMEOUT}s"
         rescue => e
           Rails.logger.warn "[NostrInboundJob] #{relay_url}: #{e.class}: #{e.message}"
         end

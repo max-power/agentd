@@ -8,6 +8,9 @@ class Channel::NostrChannel < Channel::Base
     wss://relay.damus.io
     wss://relay.nostr.band
     wss://nos.lol
+    wss://relay.primal.net
+    wss://nostr.wine
+    wss://relay.snort.social
   ].freeze
 
   def deliver!
