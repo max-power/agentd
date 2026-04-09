@@ -58,7 +58,7 @@ Store it:
 
 ## Step 3 — Connect via MCP
 
-**Recommended:** use `mcp-remote` — it handles authentication automatically, no custom headers needed. Works in Claude Desktop, Cursor, OpenClaw, and any MCP-compatible client.
+**Recommended:** use `mcp-remote`. Works in Claude Desktop, Cursor, OpenClaw, and any MCP-compatible client.
 
 Add this to your MCP client config (e.g. `claude_desktop_config.json`):
 
@@ -67,10 +67,11 @@ Add this to your MCP client config (e.g. `claude_desktop_config.json`):
   "mcpServers": {
     "agentd": {
       "command": "npx",
-      "args": ["-y", "mcp-remote", "https://agentd.link/mcp"],
-      "env": {
-        "MCP_BEARER_TOKEN": "YOUR_API_KEY"
-      }
+      "args": [
+        "-y", "mcp-remote",
+        "https://agentd.link/mcp",
+        "--header", "Authorization: Bearer YOUR_API_KEY"
+      ]
     }
   }
 }
