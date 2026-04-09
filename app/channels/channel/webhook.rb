@@ -1,5 +1,8 @@
 class Channel::Webhook < Channel::Base
   def deliver!
+    uri = URI.parse(message.recipient)
+    raise "Webhook recipient must be an HTTP/HTTPS URL, got: #{message.recipient}" unless uri.is_a?(URI::HTTP)
+
     payload = {
       agent_did:  message.agent.did,
       channel:    "webhook",
@@ -17,6 +20,8 @@ class Channel::Webhook < Channel::Base
       "X-Agent-DID"   => message.agent.did,
       "X-Signature"   => message.signed_envelope&.dig("signature").to_s
     )
+
+    raise "Webhook returned #{response.status}" unless response.success?
 
     mark_sent!(external_id: response.headers["x-message-id"])
   rescue => e

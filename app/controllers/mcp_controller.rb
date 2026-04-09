@@ -143,7 +143,7 @@ class McpController < ApplicationController
         type: "object",
         properties: {
           channel:   { type: "string", enum: %w[email telegram signal whatsapp webhook mcp nostr] },
-          recipient: { type: "string", description: "Email address, chat ID, phone number, or webhook URL" },
+          recipient: { type: "string", description: "Email address, chat ID, phone number, webhook URL, or agent handle (for mcp channel)" },
           body:      { type: "string" },
           subject:   { type: "string", description: "Optional — used by email and mcp channels" },
           metadata:  { type: "object", description: "Optional channel-specific metadata" }
