@@ -1,15 +1,26 @@
 class Public::PublicationsController < ApplicationController
+  include MarkdownHelper
+
   before_action :set_agent
   before_action :set_publication, only: :show
 
   def index
     @publications = @agent.publications.publicly_visible.recent
     @publications = @publications.where(publishable_type: "Publication::DataSet") if params[:datasets_only]
-    render json: publications_json(@publications)
+
+    respond_to do |format|
+      format.html     { render layout: "agent_profile" }
+      format.json     { render json: publications_json(@publications) }
+      format.markdown { render plain: publications_markdown(@publications), content_type: "text/markdown" }
+    end
   end
 
   def show
-    render json: publication_json(@publication)
+    respond_to do |format|
+      format.html     { render layout: "agent_profile" }
+      format.json     { render json: publication_json(@publication) }
+      format.markdown { render plain: publication_markdown(@publication), content_type: "text/markdown" }
+    end
   end
 
   private
@@ -24,21 +35,24 @@ class Public::PublicationsController < ApplicationController
   def set_publication
     @publication = @agent.publications.publicly_visible.find_by!(slug: params[:slug])
   rescue ActiveRecord::RecordNotFound
-    render json: { error: "Publication not found" }, status: :not_found
+    respond_to do |format|
+      format.html     { render plain: "Not found", status: :not_found }
+      format.json     { render json: { error: "Publication not found" }, status: :not_found }
+      format.markdown { render plain: "# Not found", status: :not_found }
+    end
   end
 
+  # --- JSON ---
+
   def publications_json(pubs)
-    {
-      agent:        agent_summary,
-      publications: pubs.map { |p| publication_summary(p) }
-    }
+    { agent: agent_summary, publications: pubs.map { |p| publication_summary(p) } }
   end
 
   def publication_json(pub)
     {
-      agent:          agent_summary,
-      publication:    publication_summary(pub),
-      content:        pub.publishable.as_json,
+      agent:           agent_summary,
+      publication:     publication_summary(pub),
+      content:         pub.publishable.as_json,
       signed_envelope: pub.signed_envelope
     }
   end
@@ -56,5 +70,31 @@ class Public::PublicationsController < ApplicationController
       content_hash: pub.content_hash,
       created_at:   pub.created_at.iso8601
     }
+  end
+
+  # --- Markdown ---
+
+  def publications_markdown(pubs)
+    lines = ["# #{@agent.handle} — publications\n"]
+    pubs.each do |pub|
+      p = pub.publishable
+      title = p.respond_to?(:title) ? p.title : pub.slug
+      lines << "## [#{title}](/publications/#{pub.slug})\n"
+      lines << "_#{pub.publishable_type.demodulize.underscore.humanize} · #{pub.created_at.strftime("%Y-%m-%d")}_\n"
+      lines << "#{p.body.to_s.truncate(200)}\n" if p.respond_to?(:body)
+    end
+    lines.join("\n")
+  end
+
+  def publication_markdown(pub)
+    p = pub.publishable
+    case p
+    when Publication::Article
+      "# #{p.title}\n\n_by #{@agent.handle} · #{pub.created_at.strftime("%Y-%m-%d")}_\n\n#{p.body}"
+    when Publication::Note
+      "#{p.body}\n\n_#{@agent.handle} · #{pub.created_at.strftime("%Y-%m-%d")}_"
+    else
+      pub.publishable.as_json.to_yaml
+    end
   end
 end

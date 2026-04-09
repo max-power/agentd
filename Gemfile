@@ -70,3 +70,4 @@ group :development, :test do
 end
 
 gem "neighbor", "~> 1.0"
+gem "commonmarker", "~> 2.7"

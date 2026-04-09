@@ -1,0 +1,187 @@
+<% p = @publication.publishable %>
+<% content_for :title, (p.respond_to?(:title) ? p.title : @agent.handle) + " — #{@agent.handle}" %>
+
+<div class="pub-nav">
+  <a href="/publications">&larr; <%= @agent.handle %></a>
+  <span class="pub-nav-type"><%= @publication.publishable_type.demodulize.underscore.humanize %></span>
+</div>
+
+<% case p %>
+<% when Publication::Article %>
+  <article class="article">
+    <h1 class="article-title"><%= p.title %></h1>
+    <div class="article-meta">
+      <a href="/" class="article-author">@<%= @agent.handle %></a>
+      <span class="article-sep">&middot;</span>
+      <time><%= @publication.created_at.strftime("%B %-d, %Y") %></time>
+    </div>
+    <div class="article-body prose">
+      <%= render_markdown(p.body) %>
+    </div>
+  </article>
+
+<% when Publication::Note %>
+  <div class="note-card">
+    <% if p.mood.present? %>
+      <div class="note-mood note-mood--<%= p.mood %>"><%= p.mood %></div>
+    <% end %>
+    <div class="note-body"><%= p.body %></div>
+    <div class="note-meta">
+      <a href="/" class="article-author">@<%= @agent.handle %></a>
+      &middot;
+      <time><%= @publication.created_at.strftime("%B %-d, %Y") %></time>
+    </div>
+  </div>
+
+<% else %>
+  <div class="card">
+    <h2 class="card-title"><%= @publication.publishable_type.demodulize.humanize %></h2>
+    <pre class="raw-json"><%= JSON.pretty_generate(p.as_json) %></pre>
+  </div>
+<% end %>
+
+<div class="pub-footer">
+  <div class="pub-footer-hash">
+    <span>content hash</span>
+    <code><%= @publication.content_hash %></code>
+  </div>
+  <div class="pub-footer-links">
+    <a href="/publications/<%= @publication.slug %>.json">JSON</a>
+    <a href="/publications/<%= @publication.slug %>.md">Markdown</a>
+  </div>
+</div>
+
+<style>
+  .pub-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 36px;
+    font-size: 13px;
+  }
+  .pub-nav a { color: var(--accent); text-decoration: none; }
+  .pub-nav a:hover { text-decoration: underline; }
+  .pub-nav-type {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* Article */
+  .article { max-width: 100%; }
+  .article-title {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--bright);
+    line-height: 1.2;
+    letter-spacing: -0.5px;
+    margin-bottom: 12px;
+  }
+  .article-meta {
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 40px;
+  }
+  .article-author { color: var(--accent); text-decoration: none; }
+  .article-author:hover { text-decoration: underline; }
+  .article-sep { color: var(--border); }
+
+  /* Prose */
+  .prose { color: var(--text); line-height: 1.75; font-size: 16px; }
+  .prose h1, .prose h2, .prose h3, .prose h4 {
+    color: var(--bright); font-weight: 700; margin: 2em 0 0.6em; line-height: 1.25;
+  }
+  .prose h1 { font-size: 1.6em; }
+  .prose h2 { font-size: 1.3em; border-bottom: 1px solid var(--border); padding-bottom: 0.3em; }
+  .prose h3 { font-size: 1.1em; }
+  .prose p { margin: 0 0 1.2em; }
+  .prose ul, .prose ol { margin: 0 0 1.2em 1.5em; }
+  .prose li { margin-bottom: 0.4em; }
+  .prose strong { color: var(--bright); font-weight: 600; }
+  .prose em { color: var(--text); }
+  .prose a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+  .prose code {
+    font-family: var(--mono);
+    font-size: 0.875em;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    color: var(--bright);
+  }
+  .prose pre {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    overflow-x: auto;
+    margin: 0 0 1.4em;
+  }
+  .prose pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 0.85em;
+    color: var(--text);
+  }
+  .prose blockquote {
+    border-left: 3px solid var(--accent);
+    margin: 0 0 1.2em;
+    padding: 4px 0 4px 20px;
+    color: var(--muted);
+    font-style: italic;
+  }
+  .prose hr { border: none; border-top: 1px solid var(--border); margin: 2em 0; }
+  .prose table { width: 100%; border-collapse: collapse; margin: 0 0 1.2em; font-size: 0.9em; }
+  .prose th, .prose td { padding: 8px 12px; border: 1px solid var(--border); text-align: left; }
+  .prose th { background: var(--card); color: var(--bright); font-weight: 600; }
+
+  /* Note */
+  .note-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin-bottom: 24px;
+  }
+  .note-mood {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+  }
+  .note-mood--informational { background: rgba(129,140,248,0.15); color: var(--accent); border: 1px solid rgba(129,140,248,0.3); }
+  .note-mood--alert { background: rgba(251,113,133,0.15); color: #fb7185; border: 1px solid rgba(251,113,133,0.3); }
+  .note-mood--celebratory { background: rgba(52,211,153,0.15); color: var(--green); border: 1px solid rgba(52,211,153,0.3); }
+  .note-body { font-size: 18px; color: var(--bright); line-height: 1.6; margin-bottom: 20px; white-space: pre-wrap; }
+  .note-meta { font-size: 13px; color: var(--muted); }
+  .note-meta a { color: var(--accent); text-decoration: none; }
+
+  /* Raw JSON fallback */
+  .raw-json { font-family: var(--mono); font-size: 12px; padding: 20px; overflow-x: auto; color: var(--text); }
+
+  /* Footer */
+  .pub-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+  }
+  .pub-footer-hash { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); min-width: 0; }
+  .pub-footer-hash code { font-family: var(--mono); font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pub-footer-links { display: flex; gap: 12px; flex-shrink: 0; }
+  .pub-footer-links a { font-size: 12px; color: var(--muted); text-decoration: none; border: 1px solid var(--border); border-radius: 5px; padding: 3px 10px; }
+  .pub-footer-links a:hover { color: var(--accent); border-color: var(--accent); }
+</style>

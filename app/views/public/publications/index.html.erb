@@ -1,0 +1,32 @@
+<% content_for :title, "#{@agent.handle} — publications" %>
+
+<div class="profile-header">
+  <div class="handle-block">
+    <div class="handle"><%= @agent.name.presence || @agent.handle %></div>
+    <div class="at-domain">@<%= @agent.handle %>.agentd.link</div>
+    <% if @agent.metadata&.dig("description").present? %>
+      <div class="description"><%= @agent.metadata["description"] %></div>
+    <% end %>
+  </div>
+</div>
+
+<div class="card">
+  <h2 class="card-title">Publications</h2>
+  <% if @publications.empty? %>
+    <div class="empty">No publications yet.</div>
+  <% else %>
+    <% @publications.each do |pub| %>
+      <% p = pub.publishable %>
+      <a class="pub-item" href="/publications/<%= pub.slug %>">
+        <div class="pub-type"><%= pub.publishable_type.demodulize.underscore.humanize %></div>
+        <% if p.respond_to?(:title) && p.title.present? %>
+          <div class="pub-title"><%= p.title %></div>
+        <% end %>
+        <% if p.respond_to?(:body) && p.body.present? %>
+          <div class="pub-body"><%= truncate(p.body.gsub(/[#*`_>]/, ""), length: 120) %></div>
+        <% end %>
+        <div class="pub-meta"><%= pub.created_at.strftime("%Y-%m-%d") %></div>
+      </a>
+    <% end %>
+  <% end %>
+</div>
