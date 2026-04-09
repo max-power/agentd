@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_07_140002) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_09_135151) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "vector"
@@ -53,6 +53,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_07_140002) do
     t.index ["agent_id", "name"], name: "index_agent_schedules_on_agent_id_and_name", unique: true
     t.index ["agent_id"], name: "index_agent_schedules_on_agent_id"
     t.index ["enabled", "next_run_at"], name: "index_agent_schedules_on_enabled_and_next_run_at"
+  end
+
+  create_table "agent_session_keys", force: :cascade do |t|
+    t.bigint "agent_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "expires_at"
+    t.string "label"
+    t.datetime "last_used_at"
+    t.datetime "revoked_at"
+    t.decimal "spending_cap_usdc", precision: 12, scale: 6
+    t.decimal "spent_usdc", precision: 12, scale: 6, default: "0.0"
+    t.string "token"
+    t.datetime "updated_at", null: false
+    t.index ["agent_id"], name: "index_agent_session_keys_on_agent_id"
+    t.index ["token"], name: "index_agent_session_keys_on_token", unique: true
   end
 
   create_table "agents", force: :cascade do |t|
@@ -200,6 +215,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_07_140002) do
   add_foreign_key "agent_contexts", "agents"
   add_foreign_key "agent_memories", "agents"
   add_foreign_key "agent_schedules", "agents"
+  add_foreign_key "agent_session_keys", "agents"
   add_foreign_key "ap_followers", "agents"
   add_foreign_key "messages", "agents"
   add_foreign_key "payment_authorizations", "agents"

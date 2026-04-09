@@ -360,6 +360,35 @@ class McpController < ApplicationController
       }
     },
     {
+      name: "session_key_create",
+      description: "Creates a scoped, expiring session key. Use this to generate a short-lived credential for a single agent invocation instead of sharing your permanent API key.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          label:             { type: "string", description: "Optional label, e.g. 'claude-code 2026-04-09'" },
+          ttl_hours:         { type: "integer", description: "Expiry in hours (default 24, max 168)" },
+          spending_cap_usdc: { type: "number", description: "Optional max USDC this session key may spend" }
+        },
+        required: []
+      }
+    },
+    {
+      name: "session_key_list",
+      description: "Lists active (non-expired, non-revoked) session keys for this agent.",
+      inputSchema: { type: "object", properties: {}, required: [] }
+    },
+    {
+      name: "session_key_revoke",
+      description: "Immediately revokes a session key by token.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          token: { type: "string", description: "The session key token to revoke" }
+        },
+        required: ["token"]
+      }
+    },
+    {
       name: "dream",
       description: "Triggers memory consolidation now. Clusters similar memories, summarises each cluster with an LLM, and replaces them with a single consolidated memory. Normally runs automatically each night.",
       inputSchema: { type: "object", properties: {}, required: [] }
@@ -459,6 +488,9 @@ class McpController < ApplicationController
     when "schedule_list"       then tool_schedule_list
     when "schedule_delete"     then tool_schedule_delete(args)
     when "schedule_toggle"     then tool_schedule_toggle(args)
+    when "session_key_create"  then tool_session_key_create(args)
+    when "session_key_list"    then tool_session_key_list
+    when "session_key_revoke"  then tool_session_key_revoke(args)
     when "dream"               then tool_dream
     when "message_retry"       then tool_message_retry(args)
     else
@@ -653,6 +685,36 @@ class McpController < ApplicationController
     scope = scope.where(id: args["ids"]) if args["ids"].present?
     count = scope.update_all(status: "delivered")
     { marked_read: count }
+  end
+
+  # --- Session key tools ---
+
+  def tool_session_key_create(args)
+    ttl_hours = [[args["ttl_hours"].to_i, 1].max, 168].min
+    ttl_hours = AgentSessionKey::DEFAULT_TTL_HOURS if args["ttl_hours"].blank?
+
+    key = @agent.agent_session_keys.create!(
+      label:             args["label"],
+      expires_at:        ttl_hours.hours.from_now,
+      spending_cap_usdc: args["spending_cap_usdc"]
+    )
+
+    { token: key.token, label: key.label, expires_at: key.expires_at.iso8601,
+      spending_cap_usdc: key.spending_cap_usdc, created_at: key.created_at.iso8601 }
+  end
+
+  def tool_session_key_list
+    @agent.agent_session_keys.active.order(created_at: :desc).map do |k|
+      { token: k.token[0, 8] + "...", label: k.label,
+        expires_at: k.expires_at.iso8601, spending_cap_usdc: k.spending_cap_usdc,
+        spent_usdc: k.spent_usdc, last_used_at: k.last_used_at&.iso8601 }
+    end
+  end
+
+  def tool_session_key_revoke(args)
+    key = @agent.agent_session_keys.find_by!(token: args["token"])
+    key.revoke!
+    { revoked: true, token: args["token"][0, 8] + "..." }
   end
 
   def tool_dream
@@ -909,8 +971,24 @@ class McpController < ApplicationController
 
   def authenticate_agent!
     token = request.headers["Authorization"]&.delete_prefix("Bearer ")
-    @agent = Agent.find_by(api_key: token)
-    render json: jsonrpc_error(nil, -32000, "Unauthorized"), status: :unauthorized unless @agent
+    return render json: jsonrpc_error(nil, -32000, "Unauthorized"), status: :unauthorized if token.blank?
+
+    # Check permanent API key first
+    if (@agent = Agent.find_by(api_key: token))
+      @session_key = nil
+      return
+    end
+
+    # Check session keys
+    session_key = AgentSessionKey.active.find_by(token:)
+    if session_key
+      @agent = session_key.agent
+      @session_key = session_key
+      session_key.touch_used!
+      return
+    end
+
+    render json: jsonrpc_error(nil, -32000, "Unauthorized"), status: :unauthorized
   end
 
   def agent_tasks_url(handle)
