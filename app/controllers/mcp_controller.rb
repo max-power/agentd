@@ -1,5 +1,5 @@
 class McpController < ApplicationController
-  before_action :authenticate_agent!, unless: -> { request.get? }
+  before_action :authenticate_agent!
 
   MCP_VERSION = "2024-11-05"
 
