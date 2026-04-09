@@ -52,9 +52,10 @@ class Channels::InboundController < ApplicationController
   end
 
   def extract_handle_from_payload
-    # Some channels embed the recipient handle in their payload
-    inbound_params["to"]&.split("@")&.first ||
-      inbound_params.dig("ToFull", 0, "Email")&.split("@")&.first
+    # Resend: { "data": { "to": ["claude@agentd.link"] } }
+    to = inbound_params.dig("data", "to") || inbound_params["to"]
+    to = Array(to).first
+    to&.split("@")&.first
   end
 
   def inbound_params

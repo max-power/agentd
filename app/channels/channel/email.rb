@@ -19,21 +19,24 @@ class Channel::Email < Channel::Base
   end
 
   def self.parse_inbound(params, agent:)
+    # Resend wraps payload in a "data" key for email.received events
+    data = params["data"] || params
+
+    to = Array(data["to"]).first || agent.email
     [{
       channel:     "email",
       direction:   "inbound",
-      recipient:   params["ToFull"]&.first&.dig("Email") || agent.email,
-      subject:     params["Subject"],
-      body:        params["TextBody"] || params["StrippedTextReply"] || params["HtmlBody"],
-      external_id: params["MessageID"],
+      recipient:   to,
+      subject:     data["subject"],
+      body:        data["text"] || data["html"],
+      external_id: data["email_id"],
       metadata: {
-        from:         params["From"],
-        from_name:    params["FromName"],
-        reply_to:     params["ReplyTo"],
-        cc:           params["CcFull"],
-        message_id:   params["MessageID"],
-        raw_headers:  params["Headers"]
-      }
+        from:        data["from"],
+        reply_to:    data["reply_to"],
+        cc:          data["cc"],
+        message_id:  data["email_id"],
+        raw_headers: data["headers"]
+      }.compact
     }]
   end
 
