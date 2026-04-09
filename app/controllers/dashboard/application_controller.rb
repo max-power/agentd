@@ -6,7 +6,7 @@ class Dashboard::ApplicationController < ActionController::Base
 
   def require_agent_session
     unless session[:agent_id].present?
-      redirect_to dashboard_login_path
+      redirect_to dashboard_login_url(subdomain: false)
     end
   end
 

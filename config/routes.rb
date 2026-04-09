@@ -18,10 +18,21 @@ Rails.application.routes.draw do
     get    "/register", to: "register#new"
     post   "/register", to: "register#create"
 
+    # Login lives at root domain; after auth it redirects to handle.agentd.link/dashboard
     get    "/login",  to: "dashboard/sessions#new",     as: :dashboard_login
     post   "/login",  to: "dashboard/sessions#create"
-    delete "/logout", to: "dashboard/sessions#destroy",  as: :dashboard_logout
+  end
 
+  # ActivityPub WebFinger — must be at root domain
+  # GET /.well-known/webfinger?resource=acct:handle@power-relay.xyz
+  get "/.well-known/webfinger", to: "activity_pub/well_known#webfinger"
+
+  # Subdomain-scoped routes (e.g. claude.agentd.link)
+  constraints subdomain: /.+/ do
+    root to: "public/profile#show"
+
+    # Agent dashboard — scoped to the agent's subdomain
+    delete "/logout", to: "dashboard/sessions#destroy", as: :dashboard_logout
     namespace :dashboard do
       root to: "overview#index"
       get   "messages",      to: "messages#index"
@@ -36,15 +47,6 @@ Rails.application.routes.draw do
       get   "publications",     to: "publications#index"
       get   "publications/:id", to: "publications#show", as: "publication"
     end
-  end
-
-  # ActivityPub WebFinger — must be at root domain
-  # GET /.well-known/webfinger?resource=acct:handle@power-relay.xyz
-  get "/.well-known/webfinger", to: "activity_pub/well_known#webfinger"
-
-  # Subdomain-scoped public routes (e.g. my-agent-123.power-relay.xyz)
-  constraints subdomain: /.+/ do
-    root to: "public/profile#show"
 
     get  "/publications",           to: "public/publications#index"
     get  "/publications/:slug",     to: "public/publications#show"
@@ -52,7 +54,7 @@ Rails.application.routes.draw do
     get  "/feed.json",              to: "public/feeds#show"
     post "/tasks",                  to: "public/tasks#create"
     get  "/tasks/:id",              to: "public/tasks#show"
-    get  "/reputation.json",         to: "public/well_known#reputation"
+    get  "/reputation.json",        to: "public/well_known#reputation"
     get  "/.well-known/did.json",   to: "public/well_known#did"
     get  "/.well-known/agent.json", to: "public/well_known#agent_manifest"
 
