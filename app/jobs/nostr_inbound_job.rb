@@ -61,30 +61,45 @@ class NostrInboundJob < ApplicationJob
           t.with_timeout(RELAY_TIMEOUT) do
             endpoint = Async::HTTP::Endpoint.parse(relay_url)
             Async::WebSocket::Client.connect(endpoint) do |ws|
-              ws.write(Protocol::WebSocket::TextMessage.generate(JSON.parse(req)))
-              ws.flush
+              # NIP-42: some relays send AUTH before we even send REQ.
+              # Peek at first message — if it's AUTH, authenticate then send REQ.
+              # Otherwise send REQ immediately and handle AUTH inline if it arrives later.
+              authenticated = false
+              req_sent      = false
+
+              send_req = lambda do
+                ws.write(Protocol::WebSocket::TextMessage.generate(JSON.parse(req)))
+                ws.flush
+                req_sent = true
+              end
+
+              # Send REQ straight away; relay may or may not challenge us first.
+              send_req.call
 
               while (msg = ws.read)
                 data = JSON.parse(msg.to_s) rescue next
 
                 case data[0]
                 when "EVENT"
-                  if data[1] == sub_id
-                    events << data[2]
-                    count += 1
-                  end
+                  events << data[2] if data[1] == sub_id && count += 1
                 when "EOSE"
                   Rails.logger.info "[NostrInboundJob] #{relay_url}: EOSE, #{count} events"
                   ws.write(Protocol::WebSocket::TextMessage.generate(["CLOSE", sub_id]))
                   ws.flush
                   break
                 when "AUTH"
-                  # NIP-42: relay requires authentication to serve DMs
                   challenge = data[1]
-                  Rails.logger.info "[NostrInboundJob] #{relay_url}: AUTH challenge received, signing..."
+                  Rails.logger.info "[NostrInboundJob] #{relay_url}: AUTH challenge, signing..."
                   auth_event = build_auth_event(keypair, challenge, relay_url)
                   ws.write(Protocol::WebSocket::TextMessage.generate(["AUTH", auth_event]))
                   ws.flush
+                  authenticated = true
+                  # Re-send REQ with a new sub_id so the relay re-evaluates with auth
+                  sub_id = SecureRandom.hex(8)
+                  req    = ["REQ", sub_id, filter].to_json
+                  send_req.call
+                when "OK"
+                  Rails.logger.info "[NostrInboundJob] #{relay_url}: OK #{data[1..].inspect}"
                 when "NOTICE"
                   Rails.logger.info "[NostrInboundJob] #{relay_url}: NOTICE: #{data[1]}"
                 end
