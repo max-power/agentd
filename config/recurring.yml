@@ -4,6 +4,11 @@ default: &default
     queue: default
     schedule: every minute
 
+  dreaming:
+    class: DreamingJob
+    queue: default
+    schedule: every day at 3am
+
 production:
   <<: *default
   clear_solid_queue_finished_jobs:

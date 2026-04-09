@@ -360,6 +360,11 @@ class McpController < ApplicationController
       }
     },
     {
+      name: "dream",
+      description: "Triggers memory consolidation now. Clusters similar memories, summarises each cluster with an LLM, and replaces them with a single consolidated memory. Normally runs automatically each night.",
+      inputSchema: { type: "object", properties: {}, required: [] }
+    },
+    {
       name: "message_retry",
       description: "Re-queues failed outbound messages for delivery. Pass an array of message IDs, or omit to retry all failed outbound messages.",
       inputSchema: {
@@ -454,6 +459,7 @@ class McpController < ApplicationController
     when "schedule_list"       then tool_schedule_list
     when "schedule_delete"     then tool_schedule_delete(args)
     when "schedule_toggle"     then tool_schedule_toggle(args)
+    when "dream"               then tool_dream
     when "message_retry"       then tool_message_retry(args)
     else
       return jsonrpc_error(id, -32601, "Unknown tool: #{tool_name}")
@@ -647,6 +653,11 @@ class McpController < ApplicationController
     scope = scope.where(id: args["ids"]) if args["ids"].present?
     count = scope.update_all(status: "delivered")
     { marked_read: count }
+  end
+
+  def tool_dream
+    DreamingJob.perform_later(@agent.id)
+    { queued: true, message: "Memory consolidation queued. Check your memories in a minute." }
   end
 
   def tool_message_retry(args)
