@@ -59,7 +59,7 @@ class NostrInboundJob < ApplicationJob
           count  = 0
 
           t.with_timeout(RELAY_TIMEOUT) do
-            endpoint = Async::HTTP::Endpoint.parse(relay_url)
+            endpoint = Async::HTTP::Endpoint.parse(relay_url, alpn_protocols: ["http/1.1"])
             Async::WebSocket::Client.connect(endpoint) do |ws|
               # NIP-42: some relays send AUTH before we even send REQ.
               # Peek at first message — if it's AUTH, authenticate then send REQ.

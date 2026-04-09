@@ -53,7 +53,7 @@ class Channel::NostrChannel < Channel::Base
     Async do |task|
       relay_urls.map do |url|
         task.async do
-          endpoint = Async::HTTP::Endpoint.parse(url)
+          endpoint = Async::HTTP::Endpoint.parse(url, alpn_protocols: ["http/1.1"])
           Async::WebSocket::Client.connect(endpoint) do |ws|
             ws.write(Protocol::WebSocket::TextMessage.generate(JSON.parse(payload)))
             ws.flush
@@ -125,7 +125,7 @@ class Channel::NostrChannel < Channel::Base
     Async do |task|
       relay_urls.map do |url|
         task.async do
-          endpoint = Async::HTTP::Endpoint.parse(url)
+          endpoint = Async::HTTP::Endpoint.parse(url, alpn_protocols: ["http/1.1"])
           Async::WebSocket::Client.connect(endpoint) do |ws|
             ws.write(Protocol::WebSocket::TextMessage.generate(JSON.parse(payload)))
             ws.flush
