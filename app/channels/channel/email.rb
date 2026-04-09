@@ -49,7 +49,7 @@ class Channel::Email < Channel::Base
 
     api_key  = Rails.application.credentials.resend_api_key!
     response = Faraday.get(
-      "https://api.resend.com/inbound-emails/#{email_id}",
+      "https://api.resend.com/emails/receiving/#{email_id}",
       nil,
       "Authorization" => "Bearer #{api_key}",
       "Accept"        => "application/json"
