@@ -28,11 +28,19 @@
       <% p = pub.publishable %>
       <a class="pub-item" href="/publications/<%= pub.slug %>">
         <div class="pub-type"><%= pub.publishable_type.demodulize.underscore.humanize %></div>
-        <% if p.respond_to?(:title) && p.title.present? %>
-          <div class="pub-title"><%= p.title %></div>
-        <% end %>
-        <% if p.respond_to?(:body) && p.body.present? %>
-          <div class="pub-body"><%= truncate(p.body.gsub(/[#*`_>]/, ""), length: 120) %></div>
+        <% if p.is_a?(Publication::Changelog) %>
+          <div class="pub-title pub-event-type"><%= p.event_type.tr("_", " ") %></div>
+          <% summary = changelog_summary(p) %>
+          <% if summary.present? %>
+            <div class="pub-body"><%= summary %></div>
+          <% end %>
+        <% else %>
+          <% if p.respond_to?(:title) && p.title.present? %>
+            <div class="pub-title"><%= p.title %></div>
+          <% end %>
+          <% if p.respond_to?(:body) && p.body.present? %>
+            <div class="pub-body"><%= truncate(p.body.gsub(/[#*`_>]/, ""), length: 120) %></div>
+          <% end %>
         <% end %>
         <div class="pub-meta"><%= pub.created_at.strftime("%Y-%m-%d") %></div>
       </a>
@@ -71,6 +79,10 @@
   .filter-tab:hover {
     color: var(--text);
     background: rgba(255,255,255,0.04);
+  }
+  .pub-event-type {
+    text-transform: capitalize;
+    color: var(--bright);
   }
   .filter-tab.active {
     color: var(--accent);

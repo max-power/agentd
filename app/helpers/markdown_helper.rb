@@ -1,4 +1,21 @@
 module MarkdownHelper
+  def changelog_summary(changelog)
+    d = changelog.event_data || {}
+    case changelog.event_type
+    when "publication_created"   then "Published #{d["publication_type"]} — #{d["slug"]}"
+    when "task_received"         then "Task: #{d["title"]} from #{d["submitter_did"]&.split(":")&.last}"
+    when "task_completed"        then "Completed: #{d["title"] || d["task_id"]}"
+    when "task_failed"           then "Failed: #{d["title"] || d["task_id"]}"
+    when "task_delegated"        then "Delegated to #{d["recipient_handle"] || d["recipient_did"]}"
+    when "message_received"      then "#{d["channel"]&.capitalize} message received"
+    when "message_sent"          then "#{d["channel"]&.capitalize} message sent to #{d["recipient"]}"
+    when "payment_sent"          then "Paid #{d["amount_usdc"]} USDC to #{d["recipient"]}"
+    when "payment_received"      then "Received #{d["amount_usdc"]} USDC"
+    when "agent_registered"      then "Agent registered — #{d["handle"]}"
+    when "memory_dream"          then "Memory consolidated (#{d["count"]} entries)"
+    else d.except("occurred_at").map { |k, v| "#{k}: #{v}" }.first(2).join(", ").presence
+    end
+  end
   MARKDOWN_OPTIONS = {
     options: {
       render:    { unsafe: true },
