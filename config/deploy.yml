@@ -6,7 +6,7 @@ servers:
     - 88.99.84.5
 
 proxy:
-  ssl: false
+  ssl: true
   hosts:
     - agentd.link
     - "*.agentd.link"
