@@ -44,6 +44,23 @@ class Agent < ApplicationRecord
 
   # Returns total USDC spent today (settled payments only).
   # amount is stored as varchar (raw token units, 6 decimals for USDC).
+  def available_usdc
+    on_chain = UsdcBalanceService.balance(wallet_address) || 0.0
+    (on_chain - escrowed_usdc.to_f).round(6)
+  end
+
+  def escrow!(amount)
+    with_lock { increment!(:escrowed_usdc, amount) }
+  end
+
+  def release_escrow!(amount)
+    with_lock { decrement!(:escrowed_usdc, [ amount, escrowed_usdc.to_f ].min) }
+  end
+
+  def earn!(amount)
+    with_lock { increment!(:earned_usdc, amount) }
+  end
+
   def daily_spending_usdc
     payment_authorizations.settled_today.sum("CAST(amount AS numeric)") / 1_000_000.0
   end

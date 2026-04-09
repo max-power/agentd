@@ -221,10 +221,11 @@ class McpController < ApplicationController
       inputSchema: {
         type: "object",
         properties: {
-          handle:       { type: "string", description: "Target agent's handle" },
-          title:        { type: "string" },
-          instructions: { type: "string" },
-          payload:      { type: "object", description: "Optional structured input for the task" }
+          handle:        { type: "string", description: "Target agent's handle" },
+          title:         { type: "string" },
+          instructions:  { type: "string" },
+          payload:       { type: "object", description: "Optional structured input for the task" },
+          payment_usdc:  { type: "number", description: "Optional USDC to pay the worker on completion. Locked in escrow until task_complete or task_fail." }
         },
         required: ["handle", "title", "instructions"]
       }
@@ -592,22 +593,38 @@ class McpController < ApplicationController
     task = @agent.tasks.find(args["task_id"])
     raise "Task is not running" unless task.status == "running"
     task.complete!(args["result"])
+
+    # Release escrow to this worker agent if a delegating task escrowed payment for this task
+    escrow_task = Task.find_escrow_for(task.id)
+    escrow_task&.release_payment_to!(@agent)
+
     Rails.event.notify("agent.task.completed",
       agent_id: @agent.id,
       task_id:  task.id,
       title:    task.title)
-    { id: task.id, status: task.status, completed_at: task.completed_at, signed_envelope: task.signed_envelope }
+
+    result = { id: task.id, status: task.status, completed_at: task.completed_at, signed_envelope: task.signed_envelope }
+    result[:payment_released_usdc] = escrow_task.payment_usdc.to_f if escrow_task&.payment_status == "released"
+    result
   end
 
   def tool_task_fail(args)
     task = @agent.tasks.find(args["task_id"])
     task.fail!(args["reason"])
+
+    # Refund escrow to the delegating agent
+    escrow_task = Task.find_escrow_for(task.id)
+    escrow_task&.refund_payment!
+
     Rails.event.notify("agent.task.failed",
       agent_id: @agent.id,
       task_id:  task.id,
       title:    task.title,
       reason:   args["reason"])
-    { id: task.id, status: task.status }
+
+    result = { id: task.id, status: task.status }
+    result[:payment_refunded_usdc] = escrow_task.payment_usdc.to_f if escrow_task&.payment_status == "refunded"
+    result
   end
 
   def tool_fetch_with_payment(args)
@@ -745,9 +762,16 @@ class McpController < ApplicationController
 
   def tool_task_delegate(args)
     target_handle = args["handle"]
+    payment_usdc  = args["payment_usdc"].to_f if args["payment_usdc"].present?
     manifest      = AgentResolver.new(target_handle).resolve
 
     raise "Agent #{target_handle} does not accept tasks" unless manifest["accepts_tasks"]
+
+    # Validate and lock escrow before posting the task
+    if payment_usdc && payment_usdc > 0
+      available = @agent.available_usdc
+      raise "Insufficient balance: #{available.round(4)} USDC available, #{payment_usdc} USDC required" if available < payment_usdc
+    end
 
     tasks_url = agent_tasks_url(target_handle)
 
@@ -768,8 +792,12 @@ class McpController < ApplicationController
       payload:        args["payload"] || {},
       status:         "pending",
       delegate_to:    target_handle,
-      remote_task_id: remote["id"].to_s
+      remote_task_id: remote["id"].to_s,
+      payment_usdc:   payment_usdc,
+      payment_status: payment_usdc && payment_usdc > 0 ? "escrowed" : "none"
     )
+
+    @agent.escrow!(payment_usdc) if payment_usdc && payment_usdc > 0
 
     Rails.event.notify("agent.task.delegated",
       agent_id:      @agent.id,
@@ -778,7 +806,8 @@ class McpController < ApplicationController
       remote_task_id: remote["id"])
 
     { id: task.id, delegate_to: target_handle, remote_task_id: remote["id"],
-      remote_status: remote["status"], title: task.title }
+      remote_status: remote["status"], title: task.title,
+      payment_usdc:, payment_status: task.payment_status }
   end
 
   def tool_task_result(args)
@@ -801,9 +830,20 @@ class McpController < ApplicationController
       )
     end
 
+    # Release or refund escrow if not yet settled
+    if task.payment_status == "escrowed"
+      if remote["status"] == "done"
+        worker = Agent.find_by(handle: task.delegate_to)
+        task.release_payment_to!(worker) if worker
+      elsif remote["status"] == "failed"
+        task.refund_payment!
+      end
+    end
+
     { id: task.id, delegate_to: task.delegate_to, remote_task_id: task.remote_task_id,
       remote_status: remote["status"], remote_result: remote["result"],
-      remote_signed_envelope: remote["signed_envelope"] }
+      remote_signed_envelope: remote["signed_envelope"],
+      payment_usdc: task.payment_usdc, payment_status: task.payment_status }
   end
 
   def tool_broadcast(args)
@@ -843,13 +883,19 @@ class McpController < ApplicationController
   end
 
   def tool_spending_status
-    spent = @agent.daily_spending_usdc
-    limit = @agent.spending_limit_usdc_daily&.to_f
+    spent     = @agent.daily_spending_usdc
+    limit     = @agent.spending_limit_usdc_daily&.to_f
+    escrowed  = @agent.escrowed_usdc.to_f
+    earned    = @agent.earned_usdc.to_f
+    on_chain  = UsdcBalanceService.balance(@agent.wallet_address)
 
     {
+      on_chain_usdc:    on_chain&.round(6),
+      escrowed_usdc:    escrowed.round(6),
+      available_usdc:   on_chain ? (on_chain - escrowed).round(6) : nil,
+      earned_usdc:      earned.round(6),
       spent_today_usdc: spent.round(6),
       limit_usdc_daily: limit,
-      remaining_usdc:   limit ? (limit - spent).round(6) : nil,
       limit_set:        !limit.nil?
     }
   end

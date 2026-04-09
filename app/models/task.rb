@@ -3,7 +3,8 @@ class Task < ApplicationRecord
 
   belongs_to :agent
 
-  STATUSES = %w[pending running done failed].freeze
+  STATUSES         = %w[pending running done failed].freeze
+  PAYMENT_STATUSES = %w[none escrowed released refunded].freeze
 
   validates :title, :instructions, presence: true
   validates :status, inclusion: { in: STATUSES }
@@ -32,6 +33,27 @@ class Task < ApplicationRecord
       result: { error: reason },
       completed_at: Time.current
     )
+  end
+
+  # Find the delegating side's escrowed tracking task by remote_task_id
+  def self.find_escrow_for(remote_task_id)
+    where(remote_task_id: remote_task_id.to_s, payment_status: "escrowed").first
+  end
+
+  def release_payment_to!(worker_agent)
+    return unless payment_status == "escrowed" && payment_usdc.to_f > 0
+
+    amount = payment_usdc.to_f
+    agent.release_escrow!(amount)
+    worker_agent.earn!(amount)
+    update!(payment_status: "released")
+  end
+
+  def refund_payment!
+    return unless payment_status == "escrowed" && payment_usdc.to_f > 0
+
+    agent.release_escrow!(payment_usdc.to_f)
+    update!(payment_status: "refunded")
   end
 
   private
