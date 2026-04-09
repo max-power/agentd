@@ -51,11 +51,11 @@ class NostrInboundJob < ApplicationJob
 
     Async do |task|
       relay_urls.map do |relay_url|
-        task.async do
+        task.async do |t|
           sub_id = SecureRandom.hex(8)
           req    = ["REQ", sub_id, filter].to_json
 
-          task.with_timeout(RELAY_TIMEOUT) do
+          t.with_timeout(RELAY_TIMEOUT) do
             endpoint = Async::HTTP::Endpoint.parse(relay_url)
             Async::WebSocket::Client.connect(endpoint) do |ws|
               ws.write(Protocol::WebSocket::TextMessage.generate(JSON.parse(req)))
