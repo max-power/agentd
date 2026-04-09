@@ -105,7 +105,8 @@ class Channel::NostrChannel < Channel::Base
 
   def resolve_pubkey(recipient)
     return recipient unless recipient.start_with?("npub")
-    ::Bech32::Nostr::BareEntity.from_bech32(recipient).hex_value
+    _hrp, data = Bech32.decode(recipient)
+    Bech32.convert_bits(data, 5, 8, false).pack("C*").unpack1("H*")
   end
 
   def publish_to_relays(event)
