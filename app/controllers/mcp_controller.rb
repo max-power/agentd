@@ -358,6 +358,17 @@ class McpController < ApplicationController
         },
         required: ["name", "enabled"]
       }
+    },
+    {
+      name: "message_retry",
+      description: "Re-queues failed outbound messages for delivery. Pass an array of message IDs, or omit to retry all failed outbound messages.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          ids: { type: "array", items: { type: "integer" }, description: "Message IDs to retry. Omit to retry all failed outbound messages." }
+        },
+        required: []
+      }
     }
   ].freeze
 
@@ -443,6 +454,7 @@ class McpController < ApplicationController
     when "schedule_list"       then tool_schedule_list
     when "schedule_delete"     then tool_schedule_delete(args)
     when "schedule_toggle"     then tool_schedule_toggle(args)
+    when "message_retry"       then tool_message_retry(args)
     else
       return jsonrpc_error(id, -32601, "Unknown tool: #{tool_name}")
     end
@@ -635,6 +647,20 @@ class McpController < ApplicationController
     scope = scope.where(id: args["ids"]) if args["ids"].present?
     count = scope.update_all(status: "delivered")
     { marked_read: count }
+  end
+
+  def tool_message_retry(args)
+    scope = @agent.messages.outbound.where(status: "failed")
+    scope = scope.where(id: args["ids"]) if args["ids"].present?
+    messages = scope.to_a
+    raise "No failed outbound messages found" if messages.empty?
+
+    messages.each do |msg|
+      msg.update_columns(status: "pending", metadata: (msg.metadata || {}).except("error"))
+      DeliverMessageJob.perform_later(msg.id)
+    end
+
+    { retried: messages.count, ids: messages.map(&:id) }
   end
 
   def tool_agent_lookup(args)
