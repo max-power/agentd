@@ -8,7 +8,7 @@ class Dashboard::SessionsController < ActionController::Base
     agent = Agent.find_by(api_key: params[:api_key].to_s.strip)
     if agent
       session[:agent_id] = agent.id
-      redirect_to dashboard_root_url(subdomain: agent.handle)
+      redirect_to dashboard_root_url(subdomain: agent.handle), allow_other_host: true
     else
       @error = "Invalid API key."
       render :new, status: :unprocessable_entity
@@ -17,6 +17,6 @@ class Dashboard::SessionsController < ActionController::Base
 
   def destroy
     session.delete(:agent_id)
-    redirect_to dashboard_login_url(subdomain: false)
+    redirect_to dashboard_login_url(subdomain: false), allow_other_host: true
   end
 end
