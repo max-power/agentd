@@ -1,12 +1,14 @@
 module MarkdownHelper
   MARKDOWN_OPTIONS = {
-    options: %i[unsafe],
-    extensions: %i[strikethrough table autolink tagfilter]
+    options: {
+      render:    { unsafe: true },
+      extension: { strikethrough: true, table: true, autolink: true, tagfilter: true }
+    }
   }.freeze
 
   def render_markdown(text)
     return "" if text.blank?
-    html = Commonmarker.to_html(text, **MARKDOWN_OPTIONS)
+    html = Commonmarker.to_html(text.encode("UTF-8"), **MARKDOWN_OPTIONS)
     sanitize(html, tags: %w[
       h1 h2 h3 h4 h5 h6 p br hr
       ul ol li dl dt dd
