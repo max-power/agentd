@@ -16,11 +16,11 @@ class NostrInboundJob < ApplicationJob
       return
     end
 
-    agent  = Agent.find(agent_id)
-    pubkey = agent.nostr_pubkey
+    agent    = Agent.find(agent_id)
+    pubkey   = agent.nostr_pubkey
     since_ts = lookback_hours ? (Time.current - lookback_hours.hours).to_i : last_sync_ts(agent)
 
-    events = fetch_events(pubkey, since_ts)
+    events = fetch_events(agent, pubkey, since_ts)
 
     events.each do |raw|
       next if Message.exists?(external_id: raw["id"], channel: "nostr")
@@ -44,16 +44,19 @@ class NostrInboundJob < ApplicationJob
     ctx ? ctx.value.to_i : (Time.current - 24.hours).to_i
   end
 
-  def fetch_events(pubkey, since_ts)
+  def fetch_events(agent, pubkey, since_ts)
     relay_urls = Rails.application.credentials.nostr_relays || Channel::NostrChannel::DEFAULT_RELAYS
     events     = []
     filter     = { kinds: [1, 4], "#p" => [pubkey], since: since_ts }
+
+    keypair = build_keypair(agent)
 
     Async do |task|
       relay_urls.map do |relay_url|
         task.async do |t|
           sub_id = SecureRandom.hex(8)
           req    = ["REQ", sub_id, filter].to_json
+          count  = 0
 
           t.with_timeout(RELAY_TIMEOUT) do
             endpoint = Async::HTTP::Endpoint.parse(relay_url)
@@ -66,11 +69,24 @@ class NostrInboundJob < ApplicationJob
 
                 case data[0]
                 when "EVENT"
-                  events << data[2] if data[1] == sub_id
+                  if data[1] == sub_id
+                    events << data[2]
+                    count += 1
+                  end
                 when "EOSE"
+                  Rails.logger.info "[NostrInboundJob] #{relay_url}: EOSE, #{count} events"
                   ws.write(Protocol::WebSocket::TextMessage.generate(["CLOSE", sub_id]))
                   ws.flush
                   break
+                when "AUTH"
+                  # NIP-42: relay requires authentication to serve DMs
+                  challenge = data[1]
+                  Rails.logger.info "[NostrInboundJob] #{relay_url}: AUTH challenge received, signing..."
+                  auth_event = build_auth_event(keypair, challenge, relay_url)
+                  ws.write(Protocol::WebSocket::TextMessage.generate(["AUTH", auth_event]))
+                  ws.flush
+                when "NOTICE"
+                  Rails.logger.info "[NostrInboundJob] #{relay_url}: NOTICE: #{data[1]}"
                 end
               end
             end
@@ -84,6 +100,22 @@ class NostrInboundJob < ApplicationJob
     end
 
     events.uniq { |e| e["id"] }
+  end
+
+  # Build a NIP-42 auth event (kind 22242) signed with the agent's keypair.
+  def build_auth_event(keypair, challenge, relay_url)
+    user  = ::Nostr::User.new(keypair:)
+    event = user.create_event(
+      kind:    22242,
+      content: "",
+      tags:    [["relay", relay_url], ["challenge", challenge]]
+    )
+    event.to_h
+  end
+
+  def build_keypair(agent)
+    private_key = ::Nostr::PrivateKey.new(agent.encrypted_private_key)
+    ::Nostr::Keygen.new.get_key_pair_from_private_key(private_key)
   end
 
   def parse_event(raw, agent)
