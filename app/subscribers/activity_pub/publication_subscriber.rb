@@ -10,7 +10,7 @@ module ActivityPub
       agent     = publication.agent
       return unless agent.ap_followers.exists?
 
-      root      = ENV.fetch("ROOT_DOMAIN", "power-relay.xyz")
+      root      = ENV.fetch("ROOT_DOMAIN", "agentd.link")
       actor_url = "https://#{agent.handle}.#{root}/actor"
       note_url  = "https://#{agent.handle}.#{root}/publications/#{publication.slug}"
 

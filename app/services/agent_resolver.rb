@@ -30,7 +30,7 @@ class AgentResolver
   end
 
   def build_local_manifest(agent)
-    root_domain = ENV.fetch("ROOT_DOMAIN", "relay.melchert.xyz")
+    root_domain = ENV.fetch("ROOT_DOMAIN", "agentd.link")
     base_url    = "https://#{agent.handle}.#{root_domain}"
     {
       "handle"       => agent.handle,
@@ -49,7 +49,7 @@ class AgentResolver
     if Rails.env.development?
       "http://#{@handle}.lvh.me:3000/.well-known/agent.json"
     else
-      root_domain = ENV.fetch("ROOT_DOMAIN", "relay.melchert.xyz")
+      root_domain = ENV.fetch("ROOT_DOMAIN", "agentd.link")
       "https://#{@handle}.#{root_domain}/.well-known/agent.json"
     end
   end

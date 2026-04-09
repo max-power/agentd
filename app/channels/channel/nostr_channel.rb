@@ -26,7 +26,7 @@ class Channel::NostrChannel < Channel::Base
   # name, bio, picture and NIP-05 identifier for this agent.
   def self.publish_profile!(agent)
     relay_urls = Rails.application.credentials.nostr_relays || DEFAULT_RELAYS
-    root       = ENV.fetch("ROOT_DOMAIN", "power-relay.xyz")
+    root       = ENV.fetch("ROOT_DOMAIN", "agentd.link")
 
     private_key = ::Nostr::PrivateKey.new(agent.encrypted_private_key)
     keypair     = ::Nostr::Keygen.new.get_key_pair_from_private_key(private_key)

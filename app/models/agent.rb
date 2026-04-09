@@ -20,11 +20,11 @@ class Agent < ApplicationRecord
   before_validation :set_email, on: :create
 
   def email_domain
-    ENV.fetch("AGENT_EMAIL_DOMAIN", "power-relay.xyz")
+    ENV.fetch("AGENT_EMAIL_DOMAIN", "agentd.link")
   end
 
   def subdomain_host
-    "#{handle}.#{ENV.fetch("ROOT_DOMAIN", "power-relay.xyz")}"
+    "#{handle}.#{ENV.fetch("ROOT_DOMAIN", "agentd.link")}"
   end
 
   def avatar_url

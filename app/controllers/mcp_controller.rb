@@ -880,10 +880,10 @@ class McpController < ApplicationController
       "http://#{handle}.lvh.me:3000/tasks"
     elsif Agent.exists?(handle:)
       # Local agent — use internal URL to avoid wildcard SSL issues
-      root_domain = ENV.fetch("ROOT_DOMAIN", "relay.melchert.xyz")
+      root_domain = ENV.fetch("ROOT_DOMAIN", "agentd.link")
       "http://#{handle}.#{root_domain}/tasks"
     else
-      "https://#{handle}.#{ENV.fetch("ROOT_DOMAIN", "relay.melchert.xyz")}/tasks"
+      "https://#{handle}.#{ENV.fetch("ROOT_DOMAIN", "agentd.link")}/tasks"
     end
   end
 

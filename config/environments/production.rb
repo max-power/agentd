@@ -22,18 +22,18 @@ Rails.application.configure do
   # force_ssl is disabled because Cloudflare enforces HTTPS externally.
   config.assume_ssl = true
 
-  # Allow relay.melchert.xyz and all agent subdomains.
+  # Allow agentd.link and all agent subdomains.
   config.hosts = [
-    "relay.melchert.xyz",
-    /\A.+\.relay\.melchert\.xyz\z/
+    "agentd.link",
+    /\A.+\.agentd\.link\z/
   ]
 
   # Allow the internal Docker health check to bypass host authorization.
   config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
 
-  # relay.melchert.xyz has 3 domain parts — needed for correct subdomain parsing.
-  # claude.relay.melchert.xyz → subdomain: "claude", domain: "relay.melchert.xyz"
-  config.action_dispatch.tld_length = 2
+  # agentd.link has 2 domain parts — needed for correct subdomain parsing.
+  # claude.agentd.link → subdomain: "claude", domain: "agentd.link"
+  config.action_dispatch.tld_length = 1
 
   # Log to STDOUT with the current request id as a default log tag.
   config.log_tags = [ :request_id ]

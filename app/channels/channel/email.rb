@@ -52,7 +52,7 @@ class Channel::Email < Channel::Base
   end
 
   def agent_did_url
-    domain = ENV.fetch("ROOT_DOMAIN", "power-relay.xyz")
+    domain = ENV.fetch("ROOT_DOMAIN", "agentd.link")
     "https://#{message.agent.handle}.#{domain}/.well-known/did.json"
   end
 

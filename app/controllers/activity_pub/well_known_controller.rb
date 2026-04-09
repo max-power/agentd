@@ -1,5 +1,5 @@
 class ActivityPub::WellKnownController < ApplicationController
-  # GET /.well-known/webfinger?resource=acct:handle@power-relay.xyz
+  # GET /.well-known/webfinger?resource=acct:handle@agentd.link
   def webfinger
     resource = params[:resource].to_s
     handle   = resource.delete_prefix("acct:").split("@").first
@@ -7,7 +7,7 @@ class ActivityPub::WellKnownController < ApplicationController
     agent = Agent.find_by(handle:)
     return render json: { error: "Not found" }, status: :not_found unless agent
 
-    root = ENV.fetch("ROOT_DOMAIN", "power-relay.xyz")
+    root = ENV.fetch("ROOT_DOMAIN", "agentd.link")
     actor_url = "https://#{handle}.#{root}/actor"
 
     render json: {

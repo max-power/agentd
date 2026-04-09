@@ -1,7 +1,7 @@
 class ActivityPub::InboxController < ApplicationController
   before_action :set_agent
 
-  # POST handle.power-relay.xyz/actor/inbox
+  # POST handle.agentd.link/actor/inbox
   def create
     body     = request.body.read
     activity = JSON.parse(body)
@@ -86,7 +86,7 @@ class ActivityPub::InboxController < ApplicationController
   end
 
   def build_accept(follow_activity, follower_actor_url)
-    root      = ENV.fetch("ROOT_DOMAIN", "power-relay.xyz")
+    root      = ENV.fetch("ROOT_DOMAIN", "agentd.link")
     actor_url = "https://#{@agent.handle}.#{root}/actor"
 
     {

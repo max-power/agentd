@@ -1,9 +1,9 @@
 class ActivityPub::OutboxController < ApplicationController
   before_action :set_agent
 
-  # GET handle.power-relay.xyz/actor/outbox
+  # GET handle.agentd.link/actor/outbox
   def index
-    root      = ENV.fetch("ROOT_DOMAIN", "power-relay.xyz")
+    root      = ENV.fetch("ROOT_DOMAIN", "agentd.link")
     actor_url = "https://#{@agent.handle}.#{root}/actor"
 
     pubs = @agent.publications.publicly_visible.recent.limit(20)

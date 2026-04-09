@@ -2,7 +2,7 @@ class Public::TasksController < ApplicationController
   before_action :set_agent
   before_action :set_task, only: :show
 
-  # POST my-agent-123.power-relay.xyz/tasks
+  # POST my-agent-123.agentd.link/tasks
   def create
     task = @agent.tasks.create!(task_params)
 
@@ -17,7 +17,7 @@ class Public::TasksController < ApplicationController
     render json: { errors: e.record.errors.full_messages }, status: :unprocessable_entity
   end
 
-  # GET my-agent-123.power-relay.xyz/tasks/:id
+  # GET my-agent-123.agentd.link/tasks/:id
   def show
     render json: task_json(@task)
   end

@@ -15,7 +15,7 @@ class Public::WellKnownController < ApplicationController
       "service": [{
         "id":              "#{@agent.did}#mcp",
         "type":            "AgentEndpoint",
-        "serviceEndpoint": "#{request.scheme}://#{ENV.fetch("ROOT_DOMAIN", "power-relay.xyz")}/mcp"
+        "serviceEndpoint": "#{request.scheme}://#{ENV.fetch("ROOT_DOMAIN", "agentd.link")}/mcp"
       }]
     }
   end
@@ -27,7 +27,7 @@ class Public::WellKnownController < ApplicationController
       name:            @agent.name || @agent.handle,
       email:           @agent.email,
       nostr_npub:      @agent.nostr_npub,
-      mcp_endpoint:    "#{request.scheme}://#{ENV.fetch("ROOT_DOMAIN", "power-relay.xyz")}/mcp",
+      mcp_endpoint:    "#{request.scheme}://#{ENV.fetch("ROOT_DOMAIN", "agentd.link")}/mcp",
       capabilities:    @agent.metadata&.dig("capabilities") || [],
       model:           @agent.metadata&.dig("model"),
       accepts_tasks:   true,

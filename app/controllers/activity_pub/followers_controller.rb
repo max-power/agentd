@@ -1,9 +1,9 @@
 class ActivityPub::FollowersController < ApplicationController
   before_action :set_agent
 
-  # GET handle.power-relay.xyz/actor/followers
+  # GET handle.agentd.link/actor/followers
   def index
-    root      = ENV.fetch("ROOT_DOMAIN", "power-relay.xyz")
+    root      = ENV.fetch("ROOT_DOMAIN", "agentd.link")
     actor_url = "https://#{@agent.handle}.#{root}/actor"
 
     render json: {

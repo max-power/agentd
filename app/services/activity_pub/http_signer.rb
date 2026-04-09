@@ -51,7 +51,7 @@ module ActivityPub
     end
 
     def actor_url(agent)
-      root = ENV.fetch("ROOT_DOMAIN", "power-relay.xyz")
+      root = ENV.fetch("ROOT_DOMAIN", "agentd.link")
       "https://#{agent.handle}.#{root}/actor"
     end
   end

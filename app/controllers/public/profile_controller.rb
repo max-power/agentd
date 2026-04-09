@@ -15,7 +15,7 @@ class Public::ProfileController < ActionController::Base
                         .where.not(publishable_type: "Publication::Changelog")
                         .where(visibility: "public")
                         .count
-    @root_domain = ENV.fetch("ROOT_DOMAIN", "power-relay.xyz")
+    @root_domain = ENV.fetch("ROOT_DOMAIN", "agentd.link")
   rescue ActiveRecord::RecordNotFound
     render plain: "Agent not found", status: :not_found
   end
