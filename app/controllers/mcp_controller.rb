@@ -401,6 +401,11 @@ class McpController < ApplicationController
       }
     },
     {
+      name: "nostr_sync",
+      description: "Polls Nostr relays for new DMs and mentions. Runs automatically every 5 minutes — call this to sync immediately.",
+      inputSchema: { type: "object", properties: {}, required: [] }
+    },
+    {
       name: "dream",
       description: "Triggers memory consolidation now. Clusters similar memories, summarises each cluster with an LLM, and replaces them with a single consolidated memory. Normally runs automatically each night.",
       inputSchema: { type: "object", properties: {}, required: [] }
@@ -504,6 +509,7 @@ class McpController < ApplicationController
     when "session_key_create"  then tool_session_key_create(args)
     when "session_key_list"    then tool_session_key_list
     when "session_key_revoke"  then tool_session_key_revoke(args)
+    when "nostr_sync"          then tool_nostr_sync
     when "dream"               then tool_dream
     when "message_retry"       then tool_message_retry(args)
     else
@@ -749,6 +755,11 @@ class McpController < ApplicationController
     key = @agent.agent_session_keys.find_by!(token: args["token"])
     key.revoke!
     { revoked: true, token: args["token"][0, 8] + "..." }
+  end
+
+  def tool_nostr_sync
+    NostrInboundJob.perform_later(@agent.id)
+    { queued: true, message: "Nostr inbox sync queued. Check messages in a moment." }
   end
 
   def tool_dream

@@ -10,7 +10,12 @@ class NostrInboundJob < ApplicationJob
   CONTEXT_KEY   = "system.nostr_last_sync"
   RELAY_TIMEOUT = 15 # seconds before giving up on EOSE
 
-  def perform(agent_id)
+  def perform(agent_id = nil)
+    if agent_id.nil?
+      Agent.find_each { |a| self.class.perform_later(a.id) }
+      return
+    end
+
     agent  = Agent.find(agent_id)
     pubkey = agent.nostr_pubkey
     since_ts = last_sync_ts(agent)
