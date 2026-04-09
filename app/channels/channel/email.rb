@@ -19,25 +19,49 @@ class Channel::Email < Channel::Base
   end
 
   def self.parse_inbound(params, agent:)
-    # Resend wraps payload in a "data" key for email.received events
-    data = params["data"] || params
+    # Resend email.received webhook — body is NOT in the webhook payload.
+    # Must fetch full email via API using email_id.
+    data     = params["data"] || params
+    email_id = data["email_id"]
+    to       = Array(data["to"]).first || agent.email
 
-    to = Array(data["to"]).first || agent.email
+    # Fetch full email body from Resend API
+    body = fetch_email_body(email_id)
+
     [{
       channel:     "email",
       direction:   "inbound",
       recipient:   to,
       subject:     data["subject"],
-      body:        data["text"] || data["html"],
-      external_id: data["email_id"],
+      body:        body,
+      external_id: email_id,
       metadata: {
-        from:        data["from"],
-        reply_to:    data["reply_to"],
-        cc:          data["cc"],
-        message_id:  data["email_id"],
-        raw_headers: data["headers"]
+        from:       data["from"],
+        reply_to:   data["reply_to"],
+        cc:         data["cc"],
+        message_id: data["message_id"]
       }.compact
     }]
+  end
+
+  def self.fetch_email_body(email_id)
+    return "(no body)" if email_id.blank?
+
+    api_key  = Rails.application.credentials.resend_api_key!
+    response = Faraday.get(
+      "https://api.resend.com/inbound-emails/#{email_id}",
+      nil,
+      "Authorization" => "Bearer #{api_key}",
+      "Accept"        => "application/json"
+    )
+
+    return "(body unavailable)" unless response.success?
+
+    full = JSON.parse(response.body)
+    full["text"] || full["html"] || "(no body)"
+  rescue => e
+    Rails.logger.error "Resend fetch_email_body error: #{e.message}"
+    "(body fetch failed)"
   end
 
   private
