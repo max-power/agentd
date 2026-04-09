@@ -420,6 +420,18 @@ class McpController < ApplicationController
       inputSchema: { type: "object", properties: {}, required: [] }
     },
     {
+      name: "update_agent",
+      description: "Update the agent's own profile fields: name, handle, metadata (merged, not replaced). Use metadata to store channel-specific config like telegram_bot_token, telegram_bot_username.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          name:     { type: "string", description: "Display name" },
+          metadata: { type: "object", description: "Key-value pairs to merge into agent metadata" }
+        },
+        required: []
+      }
+    },
+    {
       name: "message_retry",
       description: "Re-queues failed outbound messages for delivery. Pass an array of message IDs, or omit to retry all failed outbound messages.",
       inputSchema: {
@@ -520,6 +532,7 @@ class McpController < ApplicationController
     when "session_key_revoke"  then tool_session_key_revoke(args)
     when "nostr_sync"          then tool_nostr_sync(args)
     when "dream"               then tool_dream
+    when "update_agent"        then tool_update_agent(args)
     when "message_retry"       then tool_message_retry(args)
     else
       return jsonrpc_error(id, -32601, "Unknown tool: #{tool_name}")
@@ -771,6 +784,17 @@ class McpController < ApplicationController
     NostrInboundJob.perform_later(@agent.id, lookback_hours)
     msg = lookback_hours ? "Nostr inbox sync queued (looking back #{lookback_hours}h). Check messages in a moment." : "Nostr inbox sync queued. Check messages in a moment."
     { queued: true, message: msg }
+  end
+
+  def tool_update_agent(args)
+    attrs = {}
+    attrs[:name] = args["name"] if args["name"].present?
+    if args["metadata"].present?
+      attrs[:metadata] = (@agent.metadata || {}).merge(args["metadata"])
+    end
+    return { updated: false, message: "Nothing to update" } if attrs.empty?
+    @agent.update!(attrs)
+    { updated: true, agent: { name: @agent.name, metadata: @agent.metadata } }
   end
 
   def tool_dream
