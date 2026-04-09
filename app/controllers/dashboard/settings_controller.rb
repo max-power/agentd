@@ -1,5 +1,6 @@
 class Dashboard::SettingsController < Dashboard::ApplicationController
   def edit
+    @session_keys = current_agent.agent_session_keys.active.order(created_at: :desc)
   end
 
   def update
@@ -14,10 +15,10 @@ class Dashboard::SettingsController < Dashboard::ApplicationController
 
     if current_agent.update(metadata: meta, spending_limit_usdc_daily: limit)
       @notice = "Settings saved."
-      render :edit
     else
       @errors = current_agent.errors.full_messages
-      render :edit, status: :unprocessable_entity
     end
+    @session_keys = current_agent.agent_session_keys.active.order(created_at: :desc)
+    render :edit, status: current_agent.errors.any? ? :unprocessable_entity : :ok
   end
 end
