@@ -44,7 +44,8 @@ module Relay
     # Re-enable session/cookie/method-override middleware for dashboard and HTML controllers.
     config.middleware.use Rack::MethodOverride
     config.middleware.use ActionDispatch::Cookies
-    config.middleware.use ActionDispatch::Session::CookieStore, key: "_agentd_session", domain: :all, tld_length: 1
+    cookie_domain = Rails.env.production? ? ".agentd.link" : "localhost"
+    config.middleware.use ActionDispatch::Session::CookieStore, key: "_agentd_session", domain: cookie_domain
     config.middleware.use ActionDispatch::Flash
   end
 end
