@@ -445,6 +445,12 @@ class McpController < ApplicationController
   ].freeze
 
   def endpoint
+    # GET probe from mcp-remote / capability discovery
+    if request.get?
+      response.headers["MCP-Version"] = MCP_VERSION
+      return render json: { server: "agentd", version: MCP_VERSION, transport: "http" }
+    end
+
     body = JSON.parse(request.body.read)
 
     # Handle batch requests
@@ -1080,7 +1086,10 @@ class McpController < ApplicationController
 
   def authenticate_agent!
     token = request.headers["Authorization"]&.delete_prefix("Bearer ")
-    return render json: jsonrpc_error(nil, -32000, "Unauthorized"), status: :unauthorized if token.blank?
+    if token.blank?
+      response.headers["WWW-Authenticate"] = 'Bearer realm="agentd"'
+      return render json: jsonrpc_error(nil, -32000, "Unauthorized"), status: :unauthorized
+    end
 
     # Check permanent API key first
     if (@agent = Agent.find_by(api_key: token))

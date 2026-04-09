@@ -1,6 +1,6 @@
 Rails.application.routes.draw do
   # MCP endpoint — agents call in here with Bearer token
-  post "/mcp", to: "mcp#endpoint"
+  match "/mcp", to: "mcp#endpoint", via: %i[get post]
 
   # Agent provisioning
   resources :agents, only: %i[create update]
