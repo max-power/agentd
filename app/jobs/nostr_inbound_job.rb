@@ -10,7 +10,7 @@ class NostrInboundJob < ApplicationJob
   CONTEXT_KEY   = "system.nostr_last_sync"
   RELAY_TIMEOUT = 15 # seconds before giving up on EOSE
 
-  def perform(agent_id = nil)
+  def perform(agent_id = nil, lookback_hours = nil)
     if agent_id.nil?
       Agent.find_each { |a| self.class.perform_later(a.id) }
       return
@@ -18,10 +18,9 @@ class NostrInboundJob < ApplicationJob
 
     agent  = Agent.find(agent_id)
     pubkey = agent.nostr_pubkey
-    since_ts = last_sync_ts(agent)
+    since_ts = lookback_hours ? (Time.current - lookback_hours.hours).to_i : last_sync_ts(agent)
 
     events = fetch_events(pubkey, since_ts)
-    return if events.empty?
 
     events.each do |raw|
       next if Message.exists?(external_id: raw["id"], channel: "nostr")
@@ -46,38 +45,41 @@ class NostrInboundJob < ApplicationJob
   end
 
   def fetch_events(pubkey, since_ts)
-    relay_url = (Rails.application.credentials.nostr_relays || Channel::NostrChannel::DEFAULT_RELAYS).first
-    events    = []
-    sub_id    = SecureRandom.hex(8)
-    filter    = { kinds: [1, 4], "#p" => [pubkey], since: since_ts }
-    req       = ["REQ", sub_id, filter].to_json
+    relay_urls = Rails.application.credentials.nostr_relays || Channel::NostrChannel::DEFAULT_RELAYS
+    events     = []
+    filter     = { kinds: [1, 4], "#p" => [pubkey], since: since_ts }
 
-    Async do
-      endpoint = Async::HTTP::Endpoint.parse(relay_url)
+    Async do |task|
+      relay_urls.map do |relay_url|
+        task.async do
+          sub_id = SecureRandom.hex(8)
+          req    = ["REQ", sub_id, filter].to_json
 
-      Async::WebSocket::Client.connect(endpoint) do |ws|
-        ws.write(Protocol::WebSocket::TextMessage.generate(JSON.parse(req)))
-        ws.flush
-
-        while (msg = ws.read)
-          data = JSON.parse(msg.to_s) rescue next
-
-          case data[0]
-          when "EVENT"
-            events << data[2] if data[1] == sub_id
-          when "EOSE"
-            ws.write(Protocol::WebSocket::TextMessage.generate(["CLOSE", sub_id]))
+          endpoint = Async::HTTP::Endpoint.parse(relay_url)
+          Async::WebSocket::Client.connect(endpoint) do |ws|
+            ws.write(Protocol::WebSocket::TextMessage.generate(JSON.parse(req)))
             ws.flush
-            break
+
+            while (msg = ws.read)
+              data = JSON.parse(msg.to_s) rescue next
+
+              case data[0]
+              when "EVENT"
+                events << data[2] if data[1] == sub_id
+              when "EOSE"
+                ws.write(Protocol::WebSocket::TextMessage.generate(["CLOSE", sub_id]))
+                ws.flush
+                break
+              end
+            end
           end
+        rescue => e
+          Rails.logger.warn "[NostrInboundJob] #{relay_url}: #{e.class}: #{e.message}"
         end
-      end
+      end.each(&:wait)
     end
 
-    events
-  rescue => e
-    Rails.logger.error "[NostrInboundJob] #{e.class}: #{e.message}"
-    []
+    events.uniq { |e| e["id"] }
   end
 
   def parse_event(raw, agent)

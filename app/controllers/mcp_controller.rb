@@ -403,7 +403,16 @@ class McpController < ApplicationController
     {
       name: "nostr_sync",
       description: "Polls Nostr relays for new DMs and mentions. Runs automatically every 5 minutes — call this to sync immediately.",
-      inputSchema: { type: "object", properties: {}, required: [] }
+      inputSchema: {
+        type: "object",
+        properties: {
+          lookback_hours: {
+            type: "integer",
+            description: "How many hours back to look for messages (default: uses last sync timestamp). Use 24 or 48 to recover missed messages."
+          }
+        },
+        required: []
+      }
     },
     {
       name: "dream",
@@ -509,7 +518,7 @@ class McpController < ApplicationController
     when "session_key_create"  then tool_session_key_create(args)
     when "session_key_list"    then tool_session_key_list
     when "session_key_revoke"  then tool_session_key_revoke(args)
-    when "nostr_sync"          then tool_nostr_sync
+    when "nostr_sync"          then tool_nostr_sync(args)
     when "dream"               then tool_dream
     when "message_retry"       then tool_message_retry(args)
     else
@@ -757,9 +766,11 @@ class McpController < ApplicationController
     { revoked: true, token: args["token"][0, 8] + "..." }
   end
 
-  def tool_nostr_sync
-    NostrInboundJob.perform_later(@agent.id)
-    { queued: true, message: "Nostr inbox sync queued. Check messages in a moment." }
+  def tool_nostr_sync(args)
+    lookback_hours = args["lookback_hours"]&.to_i
+    NostrInboundJob.perform_later(@agent.id, lookback_hours)
+    msg = lookback_hours ? "Nostr inbox sync queued (looking back #{lookback_hours}h). Check messages in a moment." : "Nostr inbox sync queued. Check messages in a moment."
+    { queued: true, message: msg }
   end
 
   def tool_dream
