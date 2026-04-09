@@ -12,7 +12,6 @@ class Channels::InboundController < ApplicationController
   skip_before_action :verify_authenticity_token, raise: false
 
   def receive
-    Rails.logger.info "INBOUND PAYLOAD: #{inbound_params.to_json}"
     adapter    = Channel.adapter_for(params[:channel])
     attributes = adapter.parse_inbound(inbound_params, agent: @agent)
 
