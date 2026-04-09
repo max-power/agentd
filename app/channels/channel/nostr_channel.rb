@@ -79,10 +79,16 @@ class Channel::NostrChannel < Channel::Base
 
   def build_event(user)
     if dm?
+      recipient_pubkey = resolve_pubkey(message.recipient)
+      encrypted_content = ::Nostr::Crypto.new.encrypt_text(
+        user.keypair.private_key,
+        ::Nostr::PublicKey.new(recipient_pubkey),
+        message.body
+      )
       user.create_event(
         kind:    ::Nostr::EventKind::ENCRYPTED_DIRECT_MESSAGE,
-        content: message.body,
-        tags:    [["p", resolve_pubkey(message.recipient)]]
+        content: encrypted_content,
+        tags:    [["p", recipient_pubkey]]
       )
     else
       user.create_event(
