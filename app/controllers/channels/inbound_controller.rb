@@ -8,6 +8,9 @@ class Channels::InboundController < ApplicationController
   before_action :verify_inbound_token!
   before_action :set_agent!
 
+  # Rails CSRF protection doesn't apply to webhooks
+  skip_before_action :verify_authenticity_token, raise: false
+
   def receive
     adapter    = Channel.adapter_for(params[:channel])
     attributes = adapter.parse_inbound(inbound_params, agent: @agent)
@@ -40,14 +43,45 @@ class Channels::InboundController < ApplicationController
   end
 
   def verify_inbound_token!
+    # Resend/Svix webhook signing
+    svix_secret = Rails.application.credentials.resend_webhook_secret
+    if svix_secret.present?
+      return verify_svix_signature!(svix_secret)
+    end
+
+    # Fallback: simple token in header or query param
     token    = request.headers[CHANNEL_TOKEN_HEADER] || params[:token]
     expected = Rails.application.credentials.inbound_webhook_token
-
-    # Skip verification in development if no token configured
     return if expected.blank? && Rails.env.development?
 
     unless ActiveSupport::SecurityUtils.secure_compare(token.to_s, expected.to_s)
       render json: { error: "Unauthorized" }, status: :unauthorized
+    end
+  end
+
+  def verify_svix_signature!(secret)
+    msg_id        = request.headers["svix-id"]
+    msg_timestamp = request.headers["svix-timestamp"]
+    msg_signature = request.headers["svix-signature"]
+
+    return render json: { error: "Missing Svix headers" }, status: :unauthorized unless msg_id && msg_timestamp && msg_signature
+
+    # Verify timestamp is within 5 minutes
+    ts = msg_timestamp.to_i
+    if (Time.current.to_i - ts).abs > 300
+      return render json: { error: "Timestamp too old" }, status: :unauthorized
+    end
+
+    # Compute expected signature: HMAC-SHA256 of "msg_id.timestamp.body"
+    body          = request.raw_post
+    signed_content = "#{msg_id}.#{msg_timestamp}.#{body}"
+    key           = Base64.decode64(secret.delete_prefix("whsec_"))
+    expected_sig  = Base64.strict_encode64(OpenSSL::HMAC.digest("SHA256", key, signed_content))
+
+    # Svix sends comma-separated list of "v1,<sig>" pairs
+    signatures = msg_signature.split(" ").map { |s| s.split(",", 2).last }
+    unless signatures.any? { |s| ActiveSupport::SecurityUtils.secure_compare(s, expected_sig) }
+      render json: { error: "Invalid signature" }, status: :unauthorized
     end
   end
 
