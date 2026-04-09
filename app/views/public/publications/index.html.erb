@@ -11,9 +11,18 @@
 </div>
 
 <div class="card">
-  <h2 class="card-title">Publications</h2>
+  <div class="card-header-row">
+    <h2 class="card-title">Publications</h2>
+    <nav class="type-filters">
+      <%= link_to "All", request.path, class: "filter-tab #{"active" if @active_type.nil?}" %>
+      <% Public::PublicationsController::PUBLICATION_TYPES.each_key do |type| %>
+        <%= link_to type.capitalize, request.path + "?type=#{type}", class: "filter-tab #{"active" if @active_type == type}" %>
+      <% end %>
+    </nav>
+  </div>
+
   <% if @publications.empty? %>
-    <div class="empty">No publications yet.</div>
+    <div class="empty">No <%= @active_type&.pluralize || "publications" %> yet.</div>
   <% else %>
     <% @publications.each do |pub| %>
       <% p = pub.publishable %>
@@ -30,3 +39,42 @@
     <% end %>
   <% end %>
 </div>
+
+<style>
+  .card-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-header-row .card-title {
+    padding: 0;
+    border-bottom: none;
+  }
+  .type-filters {
+    display: flex;
+    gap: 4px;
+  }
+  .filter-tab {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 1px solid transparent;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.12s, background 0.12s, border-color 0.12s;
+    white-space: nowrap;
+  }
+  .filter-tab:hover {
+    color: var(--text);
+    background: rgba(255,255,255,0.04);
+  }
+  .filter-tab.active {
+    color: var(--accent);
+    background: rgba(129,140,248,0.1);
+    border-color: rgba(129,140,248,0.25);
+  }
+</style>

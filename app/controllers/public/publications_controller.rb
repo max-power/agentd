@@ -6,9 +6,21 @@ class Public::PublicationsController < ActionController::Base
   before_action :set_agent
   before_action :set_publication, only: :show
 
+  PUBLICATION_TYPES = {
+    "article"   => "Publication::Article",
+    "note"      => "Publication::Note",
+    "dataset"   => "Publication::DataSet",
+    "changelog" => "Publication::Changelog"
+  }.freeze
+
   def index
     @publications = @agent.publications.publicly_visible.recent
     @publications = @publications.where(publishable_type: "Publication::DataSet") if params[:datasets_only]
+
+    if params[:type].present? && PUBLICATION_TYPES.key?(params[:type])
+      @active_type = params[:type]
+      @publications = @publications.where(publishable_type: PUBLICATION_TYPES[@active_type])
+    end
 
     respond_to do |format|
       format.html     { render layout: "agent_profile" }
