@@ -142,11 +142,17 @@ class NostrInboundJob < ApplicationJob
   end
 
   def parse_event(raw, agent)
+    body = raw["content"]
+
+    if raw["kind"] == 4
+      body = decrypt_dm(body, raw["pubkey"], agent) rescue body
+    end
+
     {
       channel:     "nostr",
       direction:   "inbound",
       recipient:   agent.nostr_pubkey,
-      body:        raw["content"],
+      body:        body,
       external_id: raw["id"],
       metadata: {
         kind:        raw["kind"],
@@ -155,5 +161,11 @@ class NostrInboundJob < ApplicationJob
         created_at:  raw["created_at"]
       }
     }
+  end
+
+  def decrypt_dm(content, sender_pubkey, agent)
+    keypair      = build_keypair(agent)
+    sender_pub   = ::Nostr::PublicKey.new(sender_pubkey)
+    ::Nostr::Crypto.new.decrypt_text(keypair.private_key, sender_pub, content)
   end
 end
