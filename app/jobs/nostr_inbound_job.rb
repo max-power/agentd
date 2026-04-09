@@ -81,15 +81,21 @@ class NostrInboundJob < ApplicationJob
 
                 case data[0]
                 when "EVENT"
-                  events << data[2] if data[1] == sub_id && count += 1
+                  if data[1] == sub_id
+                    count += 1
+                    events << data[2]
+                    Rails.logger.warn "[NostrInboundJob] #{relay_url}: EVENT kind=#{data[2]&.dig('kind')} from=#{data[2]&.dig('pubkey')&.first(12)}"
+                  else
+                    Rails.logger.warn "[NostrInboundJob] #{relay_url}: EVENT wrong sub #{data[1]} (expected #{sub_id})"
+                  end
                 when "EOSE"
-                  Rails.logger.info "[NostrInboundJob] #{relay_url}: EOSE, #{count} events"
+                  Rails.logger.warn "[NostrInboundJob] #{relay_url}: EOSE, #{count} events (sub=#{sub_id})"
                   ws.write(Protocol::WebSocket::TextMessage.generate(["CLOSE", sub_id]))
                   ws.flush
                   break
                 when "AUTH"
                   challenge = data[1]
-                  Rails.logger.info "[NostrInboundJob] #{relay_url}: AUTH challenge, signing..."
+                  Rails.logger.warn "[NostrInboundJob] #{relay_url}: AUTH challenge, signing..."
                   auth_event = build_auth_event(keypair, challenge, relay_url)
                   ws.write(Protocol::WebSocket::TextMessage.generate(["AUTH", auth_event]))
                   ws.flush
@@ -99,9 +105,9 @@ class NostrInboundJob < ApplicationJob
                   req    = ["REQ", sub_id, filter].to_json
                   send_req.call
                 when "OK"
-                  Rails.logger.info "[NostrInboundJob] #{relay_url}: OK #{data[1..].inspect}"
+                  Rails.logger.warn "[NostrInboundJob] #{relay_url}: OK #{data[1..].inspect}"
                 when "NOTICE"
-                  Rails.logger.info "[NostrInboundJob] #{relay_url}: NOTICE: #{data[1]}"
+                  Rails.logger.warn "[NostrInboundJob] #{relay_url}: NOTICE: #{data[1]}"
                 end
               end
             end
