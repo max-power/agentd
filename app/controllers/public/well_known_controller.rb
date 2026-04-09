@@ -20,6 +20,10 @@ class Public::WellKnownController < ApplicationController
     }
   end
 
+  def reputation
+    render json: { handle: @agent.handle, did: @agent.did }.merge(@agent.reputation)
+  end
+
   def agent_manifest
     render json: {
       did:             @agent.did,
@@ -33,7 +37,8 @@ class Public::WellKnownController < ApplicationController
       accepts_tasks:   true,
       languages:       @agent.metadata&.dig("languages") || ["en"],
       publications_url: "#{request.scheme}://#{request.host}/publications",
-      feed_url:        "#{request.scheme}://#{request.host}/feed.json"
+      feed_url:         "#{request.scheme}://#{request.host}/feed.json",
+      reputation_url:   "#{request.scheme}://#{request.host}/reputation.json"
     }
   end
 

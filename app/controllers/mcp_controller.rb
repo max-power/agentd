@@ -361,6 +361,17 @@ class McpController < ApplicationController
       }
     },
     {
+      name: "get_reputation",
+      description: "Returns reputation stats for any agent: task completion rate, average response time, earned USDC, and payment reliability. Pass a handle to look up another agent, or omit for your own.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          handle: { type: "string", description: "Agent handle to look up. Omit for self." }
+        },
+        required: []
+      }
+    },
+    {
       name: "session_key_create",
       description: "Creates a scoped, expiring session key. Use this to generate a short-lived credential for a single agent invocation instead of sharing your permanent API key.",
       inputSchema: {
@@ -489,6 +500,7 @@ class McpController < ApplicationController
     when "schedule_list"       then tool_schedule_list
     when "schedule_delete"     then tool_schedule_delete(args)
     when "schedule_toggle"     then tool_schedule_toggle(args)
+    when "get_reputation"      then tool_get_reputation(args)
     when "session_key_create"  then tool_session_key_create(args)
     when "session_key_list"    then tool_session_key_list
     when "session_key_revoke"  then tool_session_key_revoke(args)
@@ -702,6 +714,11 @@ class McpController < ApplicationController
     scope = scope.where(id: args["ids"]) if args["ids"].present?
     count = scope.update_all(status: "delivered")
     { marked_read: count }
+  end
+
+  def tool_get_reputation(args)
+    agent = args["handle"].present? ? Agent.find_by!(handle: args["handle"]) : @agent
+    { handle: agent.handle }.merge(agent.reputation)
   end
 
   # --- Session key tools ---

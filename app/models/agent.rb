@@ -4,6 +4,8 @@ class Agent < ApplicationRecord
   has_many :tasks, dependent: :destroy
   has_many :messages, dependent: :destroy
   has_many :payment_authorizations, dependent: :destroy
+  include AgentReputationConcern
+
   has_many :agent_session_keys, dependent: :destroy
   has_many :ap_followers, dependent: :destroy
   has_many :agent_memories, dependent: :destroy
