@@ -174,6 +174,23 @@
         <% end %>
       </div>
 
+      <% if @escrowed_usdc > 0 || @earned_usdc > 0 %>
+        <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:20px; font-size:13px;">
+          <% if @escrowed_usdc > 0 %>
+            <div style="display:flex; justify-content:space-between; padding:8px 12px; background:rgba(251,191,36,0.08); border:1px solid rgba(251,191,36,0.2); border-radius:8px;">
+              <span style="color:var(--muted)">🔒 In escrow</span>
+              <span style="color:var(--yellow); font-weight:700;"><%= @escrowed_usdc.round(4) %> USDC</span>
+            </div>
+          <% end %>
+          <% if @earned_usdc > 0 %>
+            <div style="display:flex; justify-content:space-between; padding:8px 12px; background:rgba(52,211,153,0.08); border:1px solid rgba(52,211,153,0.2); border-radius:8px;">
+              <span style="color:var(--muted)">✅ Earned (pending settlement)</span>
+              <span style="color:var(--accent2); font-weight:700;"><%= @earned_usdc.round(4) %> USDC</span>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+
       <% if @onramp_url %>
         <%= link_to "💳 Top up with card", @onramp_url, target: "_blank", class: "onramp-btn" %>
       <% else %>
@@ -223,6 +240,52 @@
     <% end %>
   </div>
 </section>
+
+<% escrowed_tasks = current_agent.tasks.where(payment_status: "escrowed").order(created_at: :desc) %>
+<% if escrowed_tasks.any? %>
+<section class="card">
+  <header><h2>Active Escrows</h2></header>
+  <table>
+    <thead>
+      <tr><th>Task</th><th>Worker</th><th>Amount</th><th>Status</th><th>Created</th></tr>
+    </thead>
+    <tbody>
+      <% escrowed_tasks.each do |t| %>
+        <tr>
+          <td><%= t.title %></td>
+          <td class="mono" style="font-size:12px"><%= t.delegate_to %></td>
+          <td style="color:var(--yellow); font-weight:700;"><%= t.payment_usdc.to_f.round(4) %> USDC</td>
+          <td><span class="badge badge-pending">escrowed</span></td>
+          <td class="mono"><%= fmt_time(t.created_at) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>
+<% end %>
+
+<% settled_tasks = current_agent.tasks.where(payment_status: %w[released refunded]).order(updated_at: :desc).limit(10) %>
+<% if settled_tasks.any? %>
+<section class="card">
+  <header><h2>Settled Task Payments</h2></header>
+  <table>
+    <thead>
+      <tr><th>Task</th><th>Worker</th><th>Amount</th><th>Status</th><th>Settled</th></tr>
+    </thead>
+    <tbody>
+      <% settled_tasks.each do |t| %>
+        <tr>
+          <td><%= t.title %></td>
+          <td class="mono" style="font-size:12px"><%= t.delegate_to %></td>
+          <td style="color:<%= t.payment_status == 'released' ? 'var(--accent2)' : 'var(--muted)' %>; font-weight:700;"><%= t.payment_usdc.to_f.round(4) %> USDC</td>
+          <td><span class="badge badge-<%= t.payment_status == 'released' ? 'sent' : 'failed' %>"><%= t.payment_status %></span></td>
+          <td class="mono"><%= fmt_time(t.updated_at) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>
+<% end %>
 
 <section class="card">
   <header><h2>Recent Payments</h2></header>
