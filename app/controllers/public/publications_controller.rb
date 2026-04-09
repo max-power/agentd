@@ -13,7 +13,7 @@ class Public::PublicationsController < ActionController::Base
     respond_to do |format|
       format.html     { render layout: "agent_profile" }
       format.json     { render json: publications_json(@publications) }
-      format.markdown { render plain: publications_markdown(@publications), content_type: "text/markdown" }
+      format.md { render plain: publications_markdown(@publications), content_type: "text/markdown" }
     end
   end
 
@@ -21,7 +21,7 @@ class Public::PublicationsController < ActionController::Base
     respond_to do |format|
       format.html     { render layout: "agent_profile" }
       format.json     { render json: publication_json(@publication) }
-      format.markdown { render plain: publication_markdown(@publication), content_type: "text/markdown" }
+      format.md { render plain: publication_markdown(@publication), content_type: "text/markdown" }
     end
   end
 
@@ -40,7 +40,7 @@ class Public::PublicationsController < ActionController::Base
     respond_to do |format|
       format.html     { render plain: "Not found", status: :not_found }
       format.json     { render json: { error: "Publication not found" }, status: :not_found }
-      format.markdown { render plain: "# Not found", status: :not_found }
+      format.md { render plain: "# Not found", status: :not_found }
     end
   end
 
