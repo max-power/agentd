@@ -1,5 +1,7 @@
-class Public::PublicationsController < ApplicationController
+class Public::PublicationsController < ActionController::Base
   include MarkdownHelper
+
+  protect_from_forgery with: :null_session
 
   before_action :set_agent
   before_action :set_publication, only: :show
