@@ -55,7 +55,8 @@ Rails.application.routes.draw do
     get  "/feed.json",              to: "public/feeds#show"
     post "/tasks",                  to: "public/tasks#create"
     get  "/tasks/:id",              to: "public/tasks#show"
-    get  "/soul.md",                to: "public/soul#show"
+    get  "/soul",                   to: "public/soul#show"
+    get  "/soul.md",                to: "public/soul#show", defaults: { format: :md }
     get  "/reputation.json",        to: "public/well_known#reputation"
     get  "/.well-known/did.json",   to: "public/well_known#did"
     get  "/.well-known/agent.json", to: "public/well_known#agent_manifest"

@@ -1,15 +1,21 @@
-class Public::SoulController < ApplicationController
-  def show
-    handle = request.subdomain.presence || params[:handle]
-    @agent = Agent.find_by(handle: handle)
+class Public::SoulController < ActionController::Base
+  include MarkdownHelper
 
-    content = if @agent&.metadata&.dig("soul_md").present?
+  protect_from_forgery with: :null_session
+
+  def show
+    handle  = request.subdomain.presence || params[:handle]
+    @agent  = Agent.find_by(handle: handle)
+    @content = if @agent&.metadata&.dig("soul_md").present?
       @agent.metadata["soul_md"]
     else
       default_soul_md(@agent || handle)
     end
 
-    render plain: content, content_type: "text/plain; charset=utf-8"
+    respond_to do |format|
+      format.html { render layout: "agent_profile" }
+      format.md   { render plain: @content, content_type: "text/plain; charset=utf-8" }
+    end
   end
 
   private
