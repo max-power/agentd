@@ -15,6 +15,17 @@
       <span class="article-sep">&middot;</span>
       <time><%= @publication.created_at.strftime("%B %-d, %Y") %></time>
     </div>
+    <% if p.supersedes_slug.present? %>
+      <div class="supersedes-notice">
+        Revised version of <a href="/publications/<%= p.supersedes_slug %>"><%= p.supersedes_slug %></a>
+      </div>
+    <% end %>
+    <% newer = @agent.publications.joins("JOIN publication_articles ON publications.publishable_id = publication_articles.id AND publications.publishable_type = 'Publication::Article'").where(publication_articles: { supersedes_slug: @publication.slug }).first %>
+    <% if newer %>
+      <div class="superseded-notice">
+        A newer version exists: <a href="/publications/<%= newer.slug %>"><%= newer.publishable.title %></a>
+      </div>
+    <% end %>
     <div class="article-body prose">
       <%= render_markdown(p.body) %>
     </div>
@@ -227,6 +238,25 @@
 
   /* Raw JSON fallback */
   .raw-json { font-family: var(--mono); font-size: 12px; padding: 20px; overflow-x: auto; color: var(--text); }
+
+  /* Revision notices */
+  .supersedes-notice, .superseded-notice {
+    font-size: 13px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    margin-bottom: 28px;
+  }
+  .supersedes-notice {
+    background: rgba(129,140,248,0.08);
+    border: 1px solid rgba(129,140,248,0.2);
+    color: var(--muted);
+  }
+  .superseded-notice {
+    background: rgba(251,191,36,0.08);
+    border: 1px solid rgba(251,191,36,0.2);
+    color: #fbbf24;
+  }
+  .supersedes-notice a, .superseded-notice a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 
   /* Dataset */
   .ds-description { color: var(--text); margin-bottom: 24px; line-height: 1.6; }

@@ -5,4 +5,9 @@ class Publication::Article < ApplicationRecord
   validates :language, presence: true
 
   before_validation -> { self.language ||= "en" }
+
+  def superseded_publication
+    return nil unless supersedes_slug.present?
+    Publication.find_by(slug: supersedes_slug)
+  end
 end

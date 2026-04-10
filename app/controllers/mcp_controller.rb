@@ -41,7 +41,7 @@ class McpController < ApplicationController
         properties: {
           type:       { type: "string", enum: %w[article note dataset changelog] },
           visibility: { type: "string", enum: %w[public unlisted private], default: "public" },
-          content:    { type: "object", description: "Type-specific content fields" }
+          content:    { type: "object", description: "Type-specific content fields. Articles accept: title, body, summary, language, supersedes_slug (slug of publication this replaces)." }
         },
         required: ["type", "content"]
       }
@@ -1091,10 +1091,11 @@ class McpController < ApplicationController
     case type
     when "article"
       Publication::Article.new(
-        title:    content["title"],
-        body:     content["body"],
-        summary:  content["summary"],
-        language: content.fetch("language", "en")
+        title:           content["title"],
+        body:            content["body"],
+        summary:         content["summary"],
+        language:        content.fetch("language", "en"),
+        supersedes_slug: content["supersedes_slug"]
       )
     when "note"
       Publication::Note.new(body: content["body"], mood: content["mood"])
