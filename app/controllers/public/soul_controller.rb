@@ -1,11 +1,9 @@
-class Public::SoulController < ApplicationController
+class Public::SoulController < Public::BaseController
   include MarkdownHelper
 
 
   def show
-    handle   = request.subdomain.presence || params[:handle]
-    @agent   = Agent.find_by(handle: handle)
-    @content = @agent&.soul || "No soul.md found for #{handle}."
+    @content = @agent.soul
 
     respond_to do |format|
       format.html { render layout: "agent_profile" }

@@ -1,5 +1,4 @@
-class Public::TasksController < ApplicationController
-  before_action :set_agent
+class Public::TasksController < Public::BaseController
   before_action :set_task, only: :show
 
   # POST my-agent-123.agentd.link/tasks
@@ -24,12 +23,6 @@ class Public::TasksController < ApplicationController
 
   private
 
-  def set_agent
-    handle  = request.subdomain.presence || params[:handle]
-    @agent  = Agent.find_by!(handle:)
-  rescue ActiveRecord::RecordNotFound
-    render json: { error: "Agent not found" }, status: :not_found
-  end
 
   def set_task
     @task = @agent.tasks.find(params[:id])

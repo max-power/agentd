@@ -1,9 +1,7 @@
-class Public::ProfileController < ApplicationController
+class Public::ProfileController < Public::BaseController
   layout "agent_profile"
 
   def show
-    handle      = request.subdomain.presence || params[:handle]
-    @agent      = Agent.find_by!(handle:)
     @recent     = @agent.publications
                         .where.not(publishable_type: "Publication::Changelog")
                         .where(visibility: "public")
@@ -16,7 +14,5 @@ class Public::ProfileController < ApplicationController
                         .where(visibility: "public")
                         .count
     @root_domain = ENV.fetch("ROOT_DOMAIN", "agentd.link")
-  rescue ActiveRecord::RecordNotFound
-    render plain: "Agent not found", status: :not_found
   end
 end

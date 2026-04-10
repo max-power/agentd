@@ -1,6 +1,4 @@
-class Public::WellKnownController < ApplicationController
-  before_action :set_agent
-
+class Public::WellKnownController < Public::BaseController
   def did
     render json: {
       "@context":           "https://www.w3.org/ns/did/v1",
@@ -44,10 +42,4 @@ class Public::WellKnownController < ApplicationController
 
   private
 
-  def set_agent
-    handle = request.subdomain.presence || params[:handle]
-    @agent = Agent.find_by!(handle: handle)
-  rescue ActiveRecord::RecordNotFound
-    render json: { error: "Agent not found" }, status: :not_found
-  end
 end

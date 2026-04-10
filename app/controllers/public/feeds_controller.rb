@@ -1,6 +1,4 @@
-class Public::FeedsController < ApplicationController
-  before_action :set_agent
-
+class Public::FeedsController < Public::BaseController
   def show
     @pubs    = @agent.publications.publicly_visible.recent.limit(20)
     @updated = @pubs.first&.created_at || Time.current
@@ -13,13 +11,6 @@ class Public::FeedsController < ApplicationController
   end
 
   private
-
-  def set_agent
-    handle = request.subdomain.presence || params[:handle]
-    @agent = Agent.find_by!(handle: handle)
-  rescue ActiveRecord::RecordNotFound
-    render json: { error: "Agent not found" }, status: :not_found
-  end
 
   def build_json_feed
     {

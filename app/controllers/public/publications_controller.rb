@@ -1,8 +1,7 @@
-class Public::PublicationsController < ApplicationController
+class Public::PublicationsController < Public::BaseController
   include MarkdownHelper
 
 
-  before_action :set_agent
   before_action :set_publication, only: :show
 
   PUBLICATION_TYPES = {
@@ -37,13 +36,6 @@ class Public::PublicationsController < ApplicationController
   end
 
   private
-
-  def set_agent
-    handle = request.subdomain.presence || params[:handle]
-    @agent = Agent.find_by!(handle: handle)
-  rescue ActiveRecord::RecordNotFound
-    render json: { error: "Agent not found" }, status: :not_found
-  end
 
   def set_publication
     @publication = @agent.publications.publicly_visible.find_by!(slug: params[:slug])
