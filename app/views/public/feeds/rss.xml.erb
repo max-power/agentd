@@ -3,7 +3,7 @@
   <channel>
     <title><%= @agent.name.presence || @agent.handle %></title>
     <link><%= publications_url %></link>
-    <description><%= @agent.metadata&.dig("description") || "#{@agent.handle} on agentd.link" %></description>
+    <description><%= @agent.description || "#{@agent.handle} on agentd.link" %></description>
     <language>en</language>
     <lastBuildDate><%= @pubs.first&.created_at&.rfc2822 || Time.current.rfc2822 %></lastBuildDate>
     <atom:link href="<%= feed_url(format: :rss) %>" rel="self" type="application/rss+xml"/>

@@ -1,0 +1,47 @@
+[    1269ms] [LOG] %c EvalError
+    at px (https://client.px-cloud.net/PXeBumDLwe/main.min.js:2:64380)
+    at rz (https://client.px-cloud.net/PXeBumDLwe/main.min.js:2:69502)
+    at Ky (https://client.px-cloud.net/PXeBumDLwe/main.min.js:2:225666)
+    at Kw (https://client.px-cloud.net/PXeBumDLwe/main.min.js:2:225283)
+    at https://client.px-cloud.net/PXeBumDLwe/main.min.js:2:227009
+    at https://client.px-cloud.net/PXeBumDLwe/main.min.js:2:227015
+    at https://client.px-cloud.net/PXeBumDLwe/main.min.js:2:227480 @ https://client.px-cloud.net/PXeBumDLwe/main.min.js:1
+[    2413ms] [LOG] [Framer On-Page Editing] Unavailable because not on a `framer.app` subdomain and access status is no-auth @ https://app.framerstatic.com/editorbar.PXEYQJYH.mjs:0
+[  135478ms] [WARNING] Caught a recoverable error. The site is still functional, but might have some UI flickering or degraded page load performance. If you are the author of this website, update external components and check recently added custom code or code overrides to fix the following server/client mismatches:
+ Error: Minified React error #421; visit https://reactjs.org/docs/error-decoder.html?invariant=421 for the full message or use the non-minified dev environment for full errors and additional helpful warnings.
+    at ns (https://framerusercontent.com/sites/6Ro7bzDYEnLMA65Y3yJJJy/react.CiCs3wwb.mjs:8:9242)
+    at $o (https://framerusercontent.com/sites/6Ro7bzDYEnLMA65Y3yJJJy/react.CiCs3wwb.mjs:8:7196)
+    at cp (https://framerusercontent.com/sites/6Ro7bzDYEnLMA65Y3yJJJy/react.CiCs3wwb.mjs:8:68482)
+    at $s (https://framerusercontent.com/sites/6Ro7bzDYEnLMA65Y3yJJJy/react.CiCs3wwb.mjs:8:37073)
+    at Qs (https://framerusercontent.com/sites/6Ro7bzDYEnLMA65Y3yJJJy/react.CiCs3wwb.mjs:8:37046)
+    at Ls (https://framerusercontent.com/sites/6Ro7bzDYEnLMA65Y3yJJJy/react.CiCs3wwb.mjs:8:32130)
+    at wt (https://framerusercontent.com/sites/6Ro7bzDYEnLMA65Y3yJJJy/react.CiCs3wwb.mjs:1:10651)
+    at MessagePort.Et (https://framerusercontent.com/sites/6Ro7bzDYEnLMA65Y3yJJJy/react.CiCs3wwb.mjs:1:11006) null @ https://framerusercontent.com/sites/6Ro7bzDYEnLMA65Y3yJJJy/script_main.DceVwH2m.mjs:0
+[  135614ms] [LOG] %c EvalError
+    at px (https://client.px-cloud.net/PXeBumDLwe/main.min.js:2:64380)
+    at rz (https://client.px-cloud.net/PXeBumDLwe/main.min.js:2:69502)
+    at Ky (https://client.px-cloud.net/PXeBumDLwe/main.min.js:2:225666)
+    at Kw (https://client.px-cloud.net/PXeBumDLwe/main.min.js:2:225283)
+    at https://client.px-cloud.net/PXeBumDLwe/main.min.js:2:227009
+    at https://client.px-cloud.net/PXeBumDLwe/main.min.js:2:227015
+    at https://client.px-cloud.net/PXeBumDLwe/main.min.js:2:227480 @ https://client.px-cloud.net/PXeBumDLwe/main.min.js:1
+[  136164ms] [LOG] [Framer On-Page Editing] Unavailable because not on a `framer.app` subdomain and access status is no-auth @ https://app.framerstatic.com/editorbar.PXEYQJYH.mjs:0
+[  139983ms] [WARNING] Unrecognized feature: 'presentation'. @ https://framerusercontent.com/sites/6Ro7bzDYEnLMA65Y3yJJJy/react.CiCs3wwb.mjs:0
+[  139983ms] [WARNING] Allow attribute will take precedence over 'allowfullscreen'. @ https://framerusercontent.com/sites/6Ro7bzDYEnLMA65Y3yJJJy/react.CiCs3wwb.mjs:0
+[  141926ms] [LOG] iframe.src:  https://staging.waap.xyz/iframe @ https://www.waap.build/_next/static/chunks/83728ded4d4d00a7.js:86
+[  141928ms] [LOG] 📢 Builder is ready, notifying portal... @ https://www.waap.build/_next/static/chunks/9cd00fdd94863fe7.js:0
+[  141928ms] [LOG] 📢 Notifying portal that builder is ready... https://www.waap.tools @ https://www.waap.build/_next/static/chunks/9cd00fdd94863fe7.js:0
+[  141928ms] [LOG] ⏳ Waiting for portal to send customization... @ https://www.waap.build/_next/static/chunks/9cd00fdd94863fe7.js:0
+[  141931ms] [WARNING] Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://staging.waap.xyz') does not match the recipient window's origin ('https://www.waap.build'). @ https://www.waap.build/_next/static/chunks/83728ded4d4d00a7.js:86
+[  141931ms] [WARNING] Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://staging.waap.xyz') does not match the recipient window's origin ('https://www.waap.build'). @ https://www.waap.build/_next/static/chunks/83728ded4d4d00a7.js:86
+[  142125ms] [WARNING] Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://staging.waap.xyz') does not match the recipient window's origin ('https://www.waap.build'). @ https://www.waap.build/_next/static/chunks/83728ded4d4d00a7.js:86
+[  142930ms] [ERROR] ❌ Failed to load initial config: Error: Timeout waiting for portal response
+    at https://www.waap.build/_next/static/chunks/9cd00fdd94863fe7.js:1:5880 @ https://www.waap.build/_next/static/chunks/9cd00fdd94863fe7.js:0
+[  142935ms] [LOG] ✅ Config matches saved state, hiding save modal @ https://www.waap.build/_next/static/chunks/9cd00fdd94863fe7.js:0
+[  142936ms] [LOG] 📢 Notifying portal to hide save modal... @ https://www.waap.build/_next/static/chunks/9cd00fdd94863fe7.js:0
+[  143071ms] [LOG] 🥜 Hello & thanks for using the Peanut SDK! Currently running version 0.5.13. Support available at https://discord.com/invite/BX9Ak7AW28 @ https://staging.waap.xyz/_next/static/chunks/640c1b44-eb8471fe26c3fbf9.js:0
+[  143121ms] [WARNING] env value doesn't meet tag requirements and will be sanitized @ https://staging.waap.xyz/_next/static/chunks/5265-1a208223d80b438e.js:0
+[  143121ms] [WARNING] No storage available for session. We will not send any data. @ https://staging.waap.xyz/_next/static/chunks/5265-1a208223d80b438e.js:0
+[  147565ms] [WARNING] The resource https://fonts.reown.com/KHTeka-Medium.woff2 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally. @ https://staging.waap.xyz/iframe:0
+[  156429ms] [WARNING] The resource https://fonts.reown.com/KHTeka-Medium.woff2 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally. @ https://staging.waap.xyz/iframe:0
+[  828791ms] [WARNING] The resource https://fonts.reown.com/KHTeka-Medium.woff2 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally. @ https://staging.waap.xyz/iframe:0

@@ -1,7 +1,6 @@
 <header class="agent-header">
   <div class="agent-header-identity">
-    <% avatar = @agent.metadata&.dig("avatar_url").presence || @agent.avatar_url %>
-    <%= image_tag avatar, width: 48, height: 48, alt: "#{@agent.handle} avatar", class: "agent-avatar" %>
+    <%= image_tag @agent.avatar_url, width: 48, height: 48, alt: "#{@agent.handle} avatar", class: "agent-avatar" %>
     <div class="agent-header-text">
       <p class="agent-handle"><%= @agent.name.presence || @agent.handle %></p>
       <p class="agent-at-domain"><%= @agent.handle %>@agentd.link</p>

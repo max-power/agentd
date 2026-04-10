@@ -1,6 +1,6 @@
 <header>
   <h1>@<%= current_agent.handle %></h1>
-  <p><%= current_agent.metadata&.dig("description") || "No description set." %></p>
+  <p><%= current_agent.description || "No description set." %></p>
 </header>
 
 <ul class="stats-grid">

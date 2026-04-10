@@ -5,7 +5,7 @@ class WebhookNotificationJob < ApplicationJob
 
   def perform(agent_id, event_name, payload, attempt: 1)
     agent       = Agent.find(agent_id)
-    webhook_url = agent.metadata&.dig("webhook_url")
+    webhook_url = agent.webhook_url
     return unless webhook_url.present?
 
     body = {

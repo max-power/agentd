@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "agentd": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://agentd.link/mcp",
+        "--header",
+        "Authorization: Bearer 68cb595a32b9aee77cb0e1d42ab9ac573b8aac0f66d06efe5552af12afce0b18"
+      ]
+    }
+  }
+}

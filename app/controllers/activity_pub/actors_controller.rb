@@ -15,7 +15,7 @@ class ActivityPub::ActorsController < ApplicationController
       type:              "Person",
       preferredUsername: @agent.handle,
       name:              @agent.name || @agent.handle,
-      summary:           @agent.metadata&.dig("description"),
+      summary:           @agent.description,
       inbox:             "#{actor_url}/inbox",
       outbox:            "#{actor_url}/outbox",
       followers:         "#{actor_url}/followers",

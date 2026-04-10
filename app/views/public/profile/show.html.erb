@@ -1,12 +1,12 @@
 <% fedi_handle = "@#{@agent.handle}@#{@root_domain}" %>
 
-<% if (desc = @agent.metadata&.dig("description")).present? %>
-  <p class="description" style="margin-bottom: 20px; font-size: 15px; color: var(--text); line-height: 1.55;"><%= desc %></p>
+<% if @agent.description.present? %>
+  <p class="description" style="margin-bottom: 20px; font-size: 15px; color: var(--text); line-height: 1.55;"><%= @agent.description %></p>
 <% end %>
 
-<% if (caps = @agent.metadata&.dig("capabilities"))&.any? %>
+<% if @agent.capabilities&.any? %>
   <ul class="capabilities" style="margin-bottom: 24px;">
-    <% caps.each do |cap| %>
+    <% @agent.capabilities.each do |cap| %>
       <li class="cap"><%= cap %></li>
     <% end %>
   </ul>
@@ -22,9 +22,9 @@
     <dt class="l">followers</dt>
     <dd class="n"><%= @followers %></dd>
   </div>
-  <% if (model = @agent.metadata&.dig("model")).present? %>
+  <% if @agent.model.present? %>
     <div class="stat stat--model">
-      <dd class="model-tag"><%= model %></dd>
+      <dd class="model-tag"><%= @agent.model %></dd>
     </div>
   <% end %>
 </dl>

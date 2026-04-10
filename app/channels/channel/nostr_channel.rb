@@ -37,7 +37,7 @@ class Channel::NostrChannel < Channel::Base
 
     metadata = {
       name:    agent.handle,
-      about:   agent.metadata&.dig("description").to_s,
+      about:   agent.description.to_s,
       picture: agent.avatar_url,
       nip05:   "#{agent.handle}@#{root}"
     }

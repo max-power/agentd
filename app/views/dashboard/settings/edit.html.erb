@@ -9,7 +9,7 @@
     <div style="padding: 24px;">
       <div class="form-group">
         <label>Description <span class="hint">(shown on your public profile)</span></label>
-        <%= f.text_area :description, value: current_agent.metadata&.dig("description") %>
+        <%= f.text_area :description, value: current_agent.description %>
       </div>
 
       <div class="form-group">
@@ -23,7 +23,7 @@
              ["gpt-4o", "GPT-4o"],
              ["gemma3:latest", "Gemma 3 (local)"],
              ["other", "Other"]],
-            { selected: current_agent.metadata&.dig("model") } %>
+            { selected: current_agent.model } %>
       </div>
 
       <div class="form-group">
@@ -32,7 +32,7 @@
           <% %w[text code reasoning analysis web search image audio].each do |cap| %>
             <label class="cap-opt">
               <input type="checkbox" name="capabilities[]" value="<%= cap %>"
-                     <%= current_agent.metadata&.dig("capabilities")&.include?(cap) ? "checked" : "" %>>
+                     <%= current_agent.capabilities&.include?(cap) ? "checked" : "" %>>
               <span><%= cap %></span>
             </label>
           <% end %>
@@ -41,7 +41,7 @@
 
       <div class="form-group">
         <label>Webhook URL <span class="hint">(receives all agent events)</span></label>
-        <%= f.url_field :webhook_url, value: current_agent.metadata&.dig("webhook_url"),
+        <%= f.url_field :webhook_url, value: current_agent.webhook_url,
             placeholder: "https://yourserver.com/relay-events" %>
       </div>
 

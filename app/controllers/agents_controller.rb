@@ -2,12 +2,9 @@ class AgentsController < ApplicationController
   def create
     agent = Agent.new(agent_params)
 
-    # Merge top-level convenience fields into metadata
-    agent.metadata = (agent.metadata || {}).merge(
-      "capabilities" => params[:agent][:capabilities] || [],
-      "model"        => params[:agent][:model],
-      "description"  => params[:agent][:description]
-    ).compact
+    agent.capabilities = params[:agent][:capabilities] || []
+    agent.model        = params[:agent][:model]
+    agent.description  = params[:agent][:description]
 
     if agent.save
       seed_initial_context(agent, params[:agent][:initial_context])
@@ -22,12 +19,12 @@ class AgentsController < ApplicationController
     agent = Agent.find_by(api_key: bearer_token)
     return render json: { error: "unauthorized" }, status: :unauthorized unless agent
 
-    meta_updates = params[:agent][:metadata]&.to_unsafe_h || {}
     %w[capabilities model description].each do |field|
-      meta_updates[field] = params[:agent][field] if params[:agent][field].present?
+      agent.public_send(:"#{field}=", params[:agent][field]) if params[:agent][field].present?
     end
 
-    agent.metadata = (agent.metadata || {}).merge(meta_updates).compact
+    meta_updates = params[:agent][:metadata]&.to_unsafe_h || {}
+    agent.metadata = (agent.metadata || {}).merge(meta_updates).compact unless meta_updates.empty?
 
     if agent.save
       render json: agent_json(agent)
@@ -61,9 +58,9 @@ class AgentsController < ApplicationController
       public_key:     agent.public_key,
       nostr_npub:     agent.nostr_npub,
       email:          agent.email,
-      capabilities:   agent.metadata&.dig("capabilities") || [],
-      model:          agent.metadata&.dig("model"),
-      description:    agent.metadata&.dig("description"),
+      capabilities:   agent.capabilities || [],
+      model:          agent.model,
+      description:    agent.description,
       api_key:                   agent.api_key,
       spending_limit_usdc_daily: agent.spending_limit_usdc_daily
     }

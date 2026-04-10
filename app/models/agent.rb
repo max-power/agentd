@@ -15,6 +15,12 @@ class Agent < ApplicationRecord
   encrypts :encrypted_private_key
   encrypts :encrypted_rsa_private_key
 
+  store_accessor :metadata,
+    :description, :model, :capabilities, :languages,
+    :accent_color, :bg_color, :avatar_url, :webhook_url,
+    :whatsapp_phone_number_id, :whatsapp_token,
+    :telegram_bot_token, :telegram_bot_username
+
   validates :handle, presence: true, uniqueness: true,
             format: { with: /\A[a-z0-9][a-z0-9\-]{2,61}[a-z0-9]\z/, message: "only lowercase letters, numbers, hyphens" }
   validates :public_key, :wallet_address, :did, :api_key, presence: true, uniqueness: true
@@ -34,11 +40,11 @@ class Agent < ApplicationRecord
       "email"          => email,
       "nostr_npub"     => nostr_npub,
       "mcp_endpoint"   => "#{base_url}/mcp",
-      "capabilities"   => metadata&.dig("capabilities") || [],
-      "model"          => metadata&.dig("model"),
-      "description"    => metadata&.dig("description"),
+      "capabilities"   => capabilities || [],
+      "model"          => model,
+      "description"    => description,
       "accepts_tasks"  => true,
-      "languages"      => metadata&.dig("languages") || ["en"],
+      "languages"      => languages || ["en"],
       "publications_url" => "#{base_url}/publications",
       "feed_url"         => "#{base_url}/feed.json",
       "reputation_url"   => "#{base_url}/reputation.json"
@@ -54,6 +60,10 @@ class Agent < ApplicationRecord
   end
 
   def avatar_url
+    super.presence || default_avatar_url
+  end
+
+  def default_avatar_url
     "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=#{CGI.escape(wallet_address.to_s)}"
   end
 

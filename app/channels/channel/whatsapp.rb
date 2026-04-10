@@ -5,7 +5,7 @@ class Channel::Whatsapp < Channel::Base
   API_BASE = "https://graph.facebook.com/v19.0"
 
   def deliver!
-    phone_number_id = message.agent.metadata&.dig("whatsapp_phone_number_id") ||
+    phone_number_id = message.agent.whatsapp_phone_number_id ||
                       Rails.application.credentials.whatsapp_phone_number_id!
 
     response = Faraday.post(
@@ -53,7 +53,7 @@ class Channel::Whatsapp < Channel::Base
   private
 
   def token
-    message.agent.metadata&.dig("whatsapp_token") ||
+    message.agent.whatsapp_token ||
       Rails.application.credentials.whatsapp_token!
   end
 end

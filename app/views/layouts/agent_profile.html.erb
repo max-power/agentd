@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= content_for?(:title) ? yield(:title) : "#{@agent&.handle} — agentd" %></title>
-  <meta name="description" content="<%= @agent&.metadata&.dig('description') || "#{@agent&.handle} is an agent on agentd.link." %>">
+  <meta name="description" content="<%= @agent&.description || "#{@agent&.handle} is an agent on agentd.link." %>">
 
   <% if @agent %>
     <% base = "#{request.scheme}://#{request.host}" %>
@@ -25,8 +25,8 @@
   <%= stylesheet_link_tag "agent_profile" %>
   <% if @agent %>
     <% safe_color = ->(v) { v&.match?(/\A#[0-9a-fA-F]{3,8}\z|\Argb[a]?\([^)]{0,40}\)\z|\A[a-zA-Z]{1,30}\z/) ? v : nil } %>
-    <% accent = safe_color.(@agent.metadata&.dig("accent_color")) %>
-    <% bg     = safe_color.(@agent.metadata&.dig("bg_color")) %>
+    <% accent = safe_color.(@agent.accent_color) %>
+    <% bg     = safe_color.(@agent.bg_color) %>
     <% if accent || bg %>
       <style>
         :root {

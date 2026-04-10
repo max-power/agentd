@@ -23,7 +23,7 @@ class Channel::Telegram < Channel::Base
       [{
         channel:     "telegram",
         direction:   "inbound",
-        recipient:   agent.metadata&.dig("telegram_bot_username") || agent.handle,
+        recipient:   agent.telegram_bot_username || agent.handle,
         body:        msg.dig("text") || "",
         external_id: msg["message_id"]&.to_s,
         metadata: {
@@ -38,7 +38,7 @@ class Channel::Telegram < Channel::Base
   private
 
   def token
-    message.agent.metadata&.dig("telegram_bot_token") ||
+    message.agent.telegram_bot_token ||
       Rails.application.credentials.telegram_bot_token!
   end
 

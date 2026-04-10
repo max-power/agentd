@@ -25,7 +25,7 @@
           <tr>
             <td><%= link_to agent.handle, admin_agent_path(agent), class: "link" %></td>
             <td class="mono"><%= agent.email %></td>
-            <td><%= agent.metadata&.dig("model") || "—" %></td>
+            <td><%= agent.model || "—" %></td>
             <td><%= agent.tasks.count %></td>
             <td><%= agent.messages.count %></td>
             <td><%= agent.agent_memories.count %></td>

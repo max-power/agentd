@@ -7,7 +7,7 @@ class Agent::WebhookSubscriber
     return unless agent_id
 
     agent = Agent.find_by(id: agent_id)
-    return unless agent&.metadata&.dig("webhook_url").present?
+    return unless agent&.webhook_url.present?
 
     WebhookNotificationJob.perform_later(agent_id, event[:name], event[:payload])
   rescue => e

@@ -1,0 +1,546 @@
+- generic [ref=e3]:
+  - generic [ref=e8]:
+    - link [ref=e10] [cursor=pointer]:
+      - /url: ./
+    - generic [ref=e12]:
+      - link "Docs Docs" [ref=e15] [cursor=pointer]:
+        - /url: https://docs.human.tech/
+        - generic [ref=e16]:
+          - generic:
+            - paragraph: Docs
+          - generic:
+            - paragraph: Docs
+      - generic [ref=e21] [cursor=pointer]:
+        - generic:
+          - paragraph: For Builders
+        - generic:
+          - paragraph: For Builders
+      - generic [ref=e26] [cursor=pointer]:
+        - generic:
+          - paragraph: For Users
+        - generic:
+          - paragraph: For Users
+      - link "Blog Blog" [ref=e29] [cursor=pointer]:
+        - /url: ./blog
+        - generic [ref=e30]:
+          - generic:
+            - paragraph: Blog
+          - generic:
+            - paragraph: Blog
+      - generic [ref=e35] [cursor=pointer]:
+        - generic:
+          - paragraph: Community
+        - generic:
+          - paragraph: Community
+      - link "$HUMN $HUMN" [ref=e39] [cursor=pointer]:
+        - /url: ./token
+        - generic [ref=e40]:
+          - generic:
+            - paragraph: $HUMN
+          - generic:
+            - paragraph: $HUMN
+    - generic [ref=e43] [cursor=pointer]:
+      - generic:
+        - paragraph: Contact
+  - generic [ref=e44]:
+    - generic [ref=e45]:
+      - generic [ref=e47]:
+        - generic [ref=e48]:
+          - link "The Covenant of Humanistic Technologies is live. Add your signature ➟" [ref=e51] [cursor=pointer]:
+            - /url: https://manifest.human.tech
+            - paragraph [ref=e53]: The Covenant of Humanistic Technologies is live. Add your signature ➟
+          - heading "A Protocol for Human Flourishing" [level=1] [ref=e55]
+          - heading "Securing Human Freedom in the Digital Economy with Privacy and Self-Custody" [level=3] [ref=e57]
+        - generic [ref=e58]:
+          - link "Documentation" [ref=e61] [cursor=pointer]:
+            - /url: https://docs.human.tech/
+            - generic:
+              - paragraph: Documentation
+          - link "Features" [ref=e64] [cursor=pointer]:
+            - /url: ./waap
+            - generic:
+              - paragraph: Features
+      - paragraph [ref=e81] [cursor=pointer]: Play video
+    - generic [ref=e83]:
+      - generic [ref=e84]:
+        - paragraph [ref=e89]: Built different
+        - heading "Embedded digital rights with Wallet-as-a-Protocol" [level=1] [ref=e91]
+        - heading "An open framework for identity, dignity, and trust online" [level=5] [ref=e94]
+      - generic [ref=e98]:
+        - generic [ref=e100]:
+          - paragraph [ref=e105]: Security
+          - generic [ref=e106]:
+            - paragraph [ref=e108]: Decentralized policies for security with AI transaction simulation to eliminate blind signing, fraud, and scams
+            - link "Learn more" [ref=e110] [cursor=pointer]:
+              - /url: https://human.tech/waap
+              - generic:
+                - paragraph: Learn more
+        - generic [ref=e112]:
+          - paragraph [ref=e117]: Authentication
+          - generic [ref=e119]:
+            - paragraph [ref=e121]: Create Human Keys from Human Attributes
+            - link "Learn more" [ref=e123] [cursor=pointer]:
+              - /url: https://network.hu.mn
+              - generic:
+                - paragraph: Learn more
+        - generic [ref=e125]:
+          - paragraph [ref=e130]: UX
+          - generic [ref=e134] [cursor=pointer]:
+            - paragraph [ref=e136]: Embed identity and wallets anywhere, in your own brand.
+            - link "Learn more" [ref=e138]:
+              - /url: https://waap.xyz
+              - generic:
+                - paragraph: Learn more
+    - generic [ref=e140]:
+      - generic [ref=e141]:
+        - paragraph [ref=e146]: Plug-ins
+        - heading "A wallet protocol with powerful plug-ins" [level=1] [ref=e148]
+      - generic [ref=e152]:
+        - generic [ref=e155] [cursor=pointer]:
+          - heading "Embedded Humanity Verification" [level=4] [ref=e157]
+          - paragraph [ref=e159]: Embeddable proof-of-human for a human-aligned internet.
+        - generic [ref=e164] [cursor=pointer]:
+          - heading "Bridge for Private Payments" [level=4] [ref=e166]
+          - paragraph [ref=e168]: Private transactions are here. Protect your users with our private bridge.
+        - generic [ref=e173] [cursor=pointer]:
+          - heading "Clean Hands" [level=4] [ref=e175]
+          - paragraph [ref=e177]: Privacy with accountability. Embed ZK KYC & AML into your onboarding.
+        - generic [ref=e182] [cursor=pointer]:
+          - heading "Earn Yield with Embedded DeFi" [level=4] [ref=e184]
+          - paragraph [ref=e186]: Embedded finance with protected self-custody is here. Users earn yield directly in your app.
+        - generic [ref=e191] [cursor=pointer]:
+          - heading "zk-ID Proofs" [level=4] [ref=e193]
+          - paragraph [ref=e195]: Embed private identity anywhere with zero knowledge.
+    - generic [ref=e203]:
+      - generic [ref=e204]:
+        - paragraph [ref=e209]: Token
+        - generic [ref=e210]:
+          - generic [ref=e211]:
+            - generic [ref=e215]:
+              - generic [ref=e216]:
+                - generic [ref=e217]: P
+                - generic [ref=e218]: o
+                - generic [ref=e219]: w
+                - generic [ref=e220]: e
+                - generic [ref=e221]: r
+                - generic [ref=e222]: e
+                - generic [ref=e223]: d
+              - generic [ref=e225]:
+                - generic [ref=e226]: b
+                - generic [ref=e227]: "y"
+              - generic [ref=e230]: a
+              - generic [ref=e232]:
+                - generic [ref=e233]: h
+                - generic [ref=e234]: u
+                - generic [ref=e235]: m
+                - generic [ref=e236]: a
+                - generic [ref=e237]: "n"
+              - generic [ref=e239]:
+                - generic [ref=e240]: t
+                - generic [ref=e241]: o
+                - generic [ref=e242]: k
+                - generic [ref=e243]: e
+                - generic [ref=e244]: "n"
+                - generic [ref=e245]: .
+                - generic [ref=e246]: .
+                - generic [ref=e247]: .
+            - generic [ref=e251]:
+              - generic [ref=e252]:
+                - generic [ref=e253]: P
+                - generic [ref=e254]: o
+                - generic [ref=e255]: w
+                - generic [ref=e256]: e
+                - generic [ref=e257]: r
+                - generic [ref=e258]: e
+                - generic [ref=e259]: d
+              - generic [ref=e261]:
+                - generic [ref=e262]: b
+                - generic [ref=e263]: "y"
+              - generic [ref=e266]: a
+              - generic [ref=e268]:
+                - generic [ref=e269]: h
+                - generic [ref=e270]: u
+                - generic [ref=e271]: m
+                - generic [ref=e272]: a
+                - generic [ref=e273]: "n"
+              - generic [ref=e275]:
+                - generic [ref=e276]: t
+                - generic [ref=e277]: o
+                - generic [ref=e278]: k
+                - generic [ref=e279]: e
+                - generic [ref=e280]: "n"
+                - generic [ref=e281]: .
+                - generic [ref=e282]: .
+                - generic [ref=e283]: .
+          - generic [ref=e285]:
+            - generic [ref=e288]:
+              - generic [ref=e290]:
+                - generic [ref=e291]: $
+                - generic [ref=e292]: H
+                - generic [ref=e293]: U
+                - generic [ref=e294]: M
+                - generic [ref=e295]: "N"
+              - generic [ref=e296]:
+                - generic [ref=e297]:
+                  - generic [ref=e298]: E
+                  - generic [ref=e299]: a
+                  - generic [ref=e300]: r
+                  - generic [ref=e301]: "n"
+                - generic [ref=e303]:
+                  - generic [ref=e304]: i
+                  - generic [ref=e305]: t
+                  - generic [ref=e306]: .
+                - generic [ref=e308]:
+                  - generic [ref=e309]: S
+                  - generic [ref=e310]: i
+                  - generic [ref=e311]: g
+                  - generic [ref=e312]: "n"
+                - generic [ref=e314]:
+                  - generic [ref=e315]: f
+                  - generic [ref=e316]: o
+                  - generic [ref=e317]: r
+                - generic [ref=e319]:
+                  - generic [ref=e320]: i
+                  - generic [ref=e321]: t
+                  - generic [ref=e322]: .
+                - generic [ref=e324]:
+                  - generic [ref=e325]: B
+                  - generic [ref=e326]: u
+                  - generic [ref=e327]: i
+                  - generic [ref=e328]: l
+                  - generic [ref=e329]: d
+                - generic [ref=e331]:
+                  - generic [ref=e332]: w
+                  - generic [ref=e333]: i
+                  - generic [ref=e334]: t
+                  - generic [ref=e335]: h
+                - generic [ref=e337]:
+                  - generic [ref=e338]: i
+                  - generic [ref=e339]: t
+                  - generic [ref=e340]: .
+            - generic [ref=e343]:
+              - generic [ref=e345]:
+                - generic [ref=e346]: $
+                - generic [ref=e347]: H
+                - generic [ref=e348]: U
+                - generic [ref=e349]: M
+                - generic [ref=e350]: "N"
+              - generic [ref=e352]:
+                - generic [ref=e353]:
+                  - generic [ref=e354]: E
+                  - generic [ref=e355]: a
+                  - generic [ref=e356]: r
+                  - generic [ref=e357]: "n"
+                - generic [ref=e359]:
+                  - generic [ref=e360]: i
+                  - generic [ref=e361]: t
+                  - generic [ref=e362]: .
+                - generic [ref=e364]:
+                  - generic [ref=e365]: S
+                  - generic [ref=e366]: i
+                  - generic [ref=e367]: g
+                  - generic [ref=e368]: "n"
+                - generic [ref=e370]:
+                  - generic [ref=e371]: f
+                  - generic [ref=e372]: o
+                  - generic [ref=e373]: r
+                - generic [ref=e375]:
+                  - generic [ref=e376]: i
+                  - generic [ref=e377]: t
+                  - generic [ref=e378]: .
+                - generic [ref=e380]:
+                  - generic [ref=e381]: B
+                  - generic [ref=e382]: u
+                  - generic [ref=e383]: i
+                  - generic [ref=e384]: l
+                  - generic [ref=e385]: d
+                - generic [ref=e387]:
+                  - generic [ref=e388]: w
+                  - generic [ref=e389]: i
+                  - generic [ref=e390]: t
+                  - generic [ref=e391]: h
+                - generic [ref=e393]:
+                  - generic [ref=e394]: i
+                  - generic [ref=e395]: t
+                  - generic [ref=e396]: .
+      - generic [ref=e397]:
+        - generic [ref=e402]:
+          - generic [ref=e403]:
+            - generic [ref=e404]:
+              - generic [ref=e405]:
+                - heading "HUMN" [level=1] [ref=e406]
+                - heading "onchain" [level=1] [ref=e407]
+                - heading "SUMR" [level=1] [ref=e408]
+              - heading "Bring humanity onchain this summer" [level=3] [ref=e410]
+            - paragraph [ref=e412]:
+              - text: We’re launching
+              - strong [ref=e413]: HUMN onchain SUMR
+              - text: ", our first community campaign to recognize and reward those who are showing up — with intention, with identity, and with proof."
+          - link "Learn more" [ref=e415] [cursor=pointer]:
+            - /url: https://passport.human.tech/blog/humn-onchain-sumr-season-1-is-around-the-corner
+            - generic:
+              - paragraph: Learn more
+        - generic [ref=e417]:
+          - generic [ref=e418]:
+            - heading "Join our community" [level=3] [ref=e424]
+            - paragraph [ref=e426]: Join creators, thinkers, artists, and builders manifesting a more human internet. Make your unique mark on the movement and sign with your proof of humanity.
+          - generic [ref=e427]:
+            - link "Sign" [ref=e430] [cursor=pointer]:
+              - /url: https://manifest.human.tech
+              - generic:
+                - paragraph: Sign
+            - link "Contribute" [ref=e433] [cursor=pointer]:
+              - /url: https://manifest.human.tech
+              - generic:
+                - paragraph: Contribute
+    - generic [ref=e434]:
+      - generic [ref=e436]:
+        - paragraph [ref=e441]: Tools
+        - heading "Tools built for humans. Powered by values. Protected by design." [level=1] [ref=e443]:
+          - text: Tools built for humans.
+          - text: Powered by values.
+          - text: Protected by design.
+      - generic "Carousel" [ref=e445]:
+        - generic [ref=e446]:
+          - generic [ref=e451]:
+            - generic [ref=e452]:
+              - heading "CipherLend" [level=6] [ref=e454]
+              - paragraph [ref=e456]: Decentralized P2P Lending Platform
+            - link "Learn more" [ref=e458] [cursor=pointer]:
+              - /url: https://github.com/malawadd/cipherLend
+              - generic:
+                - paragraph: Learn more
+          - generic [ref=e463]:
+            - generic [ref=e464]:
+              - heading "Lido" [level=6] [ref=e466]
+              - paragraph [ref=e468]: Privacy-Preserving Proof of Humanity for Community Stakers
+            - link "Learn more" [ref=e470] [cursor=pointer]:
+              - /url: https://app.passport.xyz/#/lido_csm/dashboard
+              - generic:
+                - paragraph: Learn more
+          - generic [ref=e475]:
+            - generic [ref=e476]:
+              - heading "Relay ID" [level=6] [ref=e478]
+              - paragraph [ref=e480]: Decentralized ID empowering refugees with data control and resource access.
+            - link "Learn more" [ref=e482] [cursor=pointer]:
+              - /url: https://refunite.org/relayid/
+              - generic:
+                - paragraph: Learn more
+          - generic [ref=e487]:
+            - generic [ref=e488]:
+              - heading "The Covenant of Humanistic Technologies" [level=6] [ref=e490]
+              - paragraph [ref=e492]: Embedded sign by Humans flow
+            - link "Let's begin" [ref=e494] [cursor=pointer]:
+              - /url: https://manifest.human.tech
+              - generic:
+                - paragraph: Let's begin
+          - generic [ref=e499]:
+            - generic [ref=e500]:
+              - heading "Story Protocol" [level=6] [ref=e502]
+              - paragraph [ref=e504]: Protecting Airdrop from Sybil Attacks
+            - link "Learn more" [ref=e506] [cursor=pointer]:
+              - /url: https://passport.human.tech/blog/case-study-how-human-passport-protected-story-protocol-s-airdrop-from-sybil-attacks
+              - generic:
+                - paragraph: Learn more
+          - generic [ref=e511]:
+            - generic [ref=e512]:
+              - heading "CipherLend" [level=6] [ref=e514]
+              - paragraph [ref=e516]: Decentralized P2P Lending Platform
+            - link "Learn more" [ref=e518] [cursor=pointer]:
+              - /url: https://github.com/malawadd/cipherLend
+              - generic:
+                - paragraph: Learn more
+          - generic [ref=e523]:
+            - generic [ref=e524]:
+              - heading "Lido" [level=6] [ref=e526]
+              - paragraph [ref=e528]: Privacy-Preserving Proof of Humanity for Community Stakers
+            - link "Learn more" [ref=e530] [cursor=pointer]:
+              - /url: https://app.passport.xyz/#/lido_csm/dashboard
+              - generic:
+                - paragraph: Learn more
+          - generic [ref=e535]:
+            - generic [ref=e536]:
+              - heading "Relay ID" [level=6] [ref=e538]
+              - paragraph [ref=e540]: Decentralized ID empowering refugees with data control and resource access.
+            - link "Learn more" [ref=e542] [cursor=pointer]:
+              - /url: https://refunite.org/relayid/
+              - generic:
+                - paragraph: Learn more
+          - generic [ref=e547]:
+            - generic [ref=e548]:
+              - heading "The Covenant of Humanistic Technologies" [level=6] [ref=e550]
+              - paragraph [ref=e552]: Embedded sign by Humans flow
+            - link "Let's begin" [ref=e554] [cursor=pointer]:
+              - /url: https://manifest.human.tech
+              - generic:
+                - paragraph: Let's begin
+          - generic [ref=e559]:
+            - generic [ref=e560]:
+              - heading "Story Protocol" [level=6] [ref=e562]
+              - paragraph [ref=e564]: Protecting Airdrop from Sybil Attacks
+            - link "Learn more" [ref=e566] [cursor=pointer]:
+              - /url: https://passport.human.tech/blog/case-study-how-human-passport-protected-story-protocol-s-airdrop-from-sybil-attacks
+              - generic:
+                - paragraph: Learn more
+          - generic [ref=e571]:
+            - generic [ref=e572]:
+              - heading "CipherLend" [level=6] [ref=e574]
+              - paragraph [ref=e576]: Decentralized P2P Lending Platform
+            - link "Learn more" [ref=e578] [cursor=pointer]:
+              - /url: https://github.com/malawadd/cipherLend
+              - generic:
+                - paragraph: Learn more
+    - generic [ref=e586]:
+      - heading "Latest from our blog" [level=1] [ref=e590]
+      - generic [ref=e594]:
+        - generic [ref=e595]:
+          - generic [ref=e596]:
+            - paragraph [ref=e600] [cursor=pointer]: Latest posts
+            - paragraph [ref=e604] [cursor=pointer]: General
+            - paragraph [ref=e608] [cursor=pointer]: Wallet
+            - paragraph [ref=e612] [cursor=pointer]: Passport
+            - paragraph [ref=e616] [cursor=pointer]: Network
+            - paragraph [ref=e620] [cursor=pointer]: Tools
+          - link "View all posts" [ref=e622] [cursor=pointer]:
+            - /url: ./blog
+            - generic:
+              - paragraph: View all posts
+        - generic [ref=e624]:
+          - link "Proof of Personhood and Agent Wallets Explained | human.tech at Frontier Mar 12, 2026" [ref=e626] [cursor=pointer]:
+            - /url: ./blog/proof-of-personhood-and-agent-wallets-explained-human-tech-at-frontier
+            - generic [ref=e629]:
+              - heading "Proof of Personhood and Agent Wallets Explained | human.tech at Frontier" [level=3] [ref=e631]
+              - paragraph [ref=e633]: Mar 12, 2026
+          - link "Would You Trust an AI Agent With Your Private Key? Mar 10, 2026" [ref=e635] [cursor=pointer]:
+            - /url: ./blog/would-you-trust-an-ai-agent-with-your-private-key
+            - generic [ref=e638]:
+              - heading "Would You Trust an AI Agent With Your Private Key?" [level=3] [ref=e640]
+              - paragraph [ref=e642]: Mar 10, 2026
+          - 'link "Proof of Personhood Explained: How It Works, Who''s Building It, and Why It Matters Now Feb 26, 2026" [ref=e644] [cursor=pointer]':
+            - /url: ./blog/proof-of-personhood-explained-how-it-works-who-s-building-it-and-why-it-matters-now
+            - generic [ref=e647]:
+              - 'heading "Proof of Personhood Explained: How It Works, Who''s Building It, and Why It Matters Now" [level=3] [ref=e649]'
+              - paragraph [ref=e651]: Feb 26, 2026
+    - generic [ref=e653]:
+      - generic [ref=e654]:
+        - paragraph [ref=e659]: FAQ
+        - generic [ref=e660]:
+          - heading "Questions," [level=1] [ref=e661]
+          - heading "Answered by Humans" [level=1] [ref=e662]
+      - generic [ref=e665]:
+        - heading "What is human.tech?" [level=3] [ref=e671] [cursor=pointer]
+        - heading "How does human.tech's technology work?" [level=3] [ref=e680] [cursor=pointer]
+        - heading "What chains or ecosystems does human.tech support?" [level=3] [ref=e689] [cursor=pointer]
+        - heading "What is the $HUMN token?" [level=3] [ref=e698] [cursor=pointer]
+        - heading "How does human.tech solve access to finance?" [level=3] [ref=e707] [cursor=pointer]
+        - heading "How does human.tech help people without digital identities?" [level=3] [ref=e716] [cursor=pointer]
+        - heading "How does human.tech solve crypto custody UX?" [level=3] [ref=e725] [cursor=pointer]
+        - heading "What’s the difference between human.tech and Worldcoin?" [level=3] [ref=e734] [cursor=pointer]
+        - heading "How does human.tech keep my data private and secure?" [level=3] [ref=e743] [cursor=pointer]
+        - heading "Do I need a Human Wallet to use human.tech tools?" [level=3] [ref=e752] [cursor=pointer]
+  - generic [ref=e760]:
+    - generic [ref=e761]:
+      - link [ref=e762] [cursor=pointer]:
+        - /url: ./
+        - img [ref=e765]
+      - iframe [ref=e769]:
+        - generic [ref=f1e3]:
+          - generic [ref=f1e4]:
+            - generic [ref=f1e5]: Email
+            - textbox "Enter your email" [ref=f1e6]
+          - button "Subscribe" [ref=f1e8] [cursor=pointer]
+    - generic [ref=e770]:
+      - generic [ref=e771]:
+        - generic [ref=e772]:
+          - paragraph [ref=e775]: Users
+          - generic [ref=e776]:
+            - link "Human ID" [ref=e778] [cursor=pointer]:
+              - /url: https://id.human.tech
+              - paragraph [ref=e780]: Human ID
+            - link "Passport" [ref=e782] [cursor=pointer]:
+              - /url: https://app.passport.xyz
+              - paragraph [ref=e784]: Passport
+            - link "Identity Staking" [ref=e786] [cursor=pointer]:
+              - /url: https://stake.passport.xyz
+              - paragraph [ref=e788]: Identity Staking
+            - link "Wallet" [ref=e790] [cursor=pointer]:
+              - /url: https://humansignon.com
+              - paragraph [ref=e792]: Wallet
+        - generic [ref=e793]:
+          - paragraph [ref=e796]: Devs
+          - generic [ref=e797]:
+            - link "Human ID Docs" [ref=e799] [cursor=pointer]:
+              - /url: https://docs.human.tech/tech/human-id
+              - paragraph [ref=e801]: Human ID Docs
+            - link "Human Passport Docs" [ref=e803] [cursor=pointer]:
+              - /url: https://docs.passport.xyz/
+              - paragraph [ref=e805]: Human Passport Docs
+            - link "Human Passport APIs" [ref=e807] [cursor=pointer]:
+              - /url: https://developer.passport.xyz/
+              - paragraph [ref=e809]: Human Passport APIs
+            - link "Wallet Developer Portal" [ref=e811] [cursor=pointer]:
+              - /url: https://silk-dev-portal-vercel-holonymid-holonym.vercel.app/
+              - paragraph [ref=e813]: Wallet Developer Portal
+            - link "Human Network Docs" [ref=e815] [cursor=pointer]:
+              - /url: https://docs.network.human.tech/
+              - paragraph [ref=e817]: Human Network Docs
+        - generic [ref=e818]:
+          - generic [ref=e819]:
+            - paragraph [ref=e822]: $HUMN
+            - generic [ref=e823]:
+              - link "Points Program" [ref=e825] [cursor=pointer]:
+                - /url: https://passport.human.tech/blog/humn-onchain-sumr-season-1-is-around-the-corner
+                - paragraph [ref=e827]: Points Program
+              - link "Human Key Dashboard" [ref=e829] [cursor=pointer]:
+                - /url: https://network.hu.mn
+                - paragraph [ref=e831]: Human Key Dashboard
+              - link "Manifest" [ref=e833] [cursor=pointer]:
+                - /url: https://manifest.human.tech
+                - paragraph [ref=e835]: Manifest
+          - generic [ref=e836]:
+            - paragraph [ref=e839]: Whitepapers
+            - generic [ref=e840]:
+              - link "Human Network Whitepaper" [ref=e842] [cursor=pointer]:
+                - /url: https://drive.google.com/file/d/1TALP8sGn1n7VZgexq6ihSuw7wSOwc65J/view
+                - paragraph [ref=e844]: Human Network Whitepaper
+              - link "View All Whitepapers" [ref=e846] [cursor=pointer]:
+                - /url: https://holonym.notion.site/Whitepapers-23fabe540a8f80f1b903c0939ab6f2cf?pvs=73
+                - paragraph [ref=e848]: View All Whitepapers
+        - generic [ref=e849]:
+          - paragraph [ref=e852]: Company
+          - generic [ref=e853]:
+            - link "Brand & Press Kit" [ref=e855] [cursor=pointer]:
+              - /url: https://holonym.notion.site/human-tech-Media-Brand-Guidelines-18babe540a8f809f869ef817713db597
+              - paragraph [ref=e857]: Brand & Press Kit
+            - link "Blog" [ref=e859] [cursor=pointer]:
+              - /url: ./blog
+              - paragraph [ref=e861]: Blog
+            - paragraph [ref=e865] [cursor=pointer]: Contact
+            - link "Audits" [ref=e867] [cursor=pointer]:
+              - /url: https://holonym.notion.site/Audits-23fabe540a8f8090a400ed12cc8e855d?pvs=73
+              - paragraph [ref=e869]: Audits
+            - link "Passport Github" [ref=e871] [cursor=pointer]:
+              - /url: https://github.com/passportxyz
+              - paragraph [ref=e873]: Passport Github
+            - link "Holonym Foundation Github" [ref=e875] [cursor=pointer]:
+              - /url: https://github.com/holonym-foundation
+              - paragraph [ref=e877]: Holonym Foundation Github
+      - generic [ref=e878]:
+        - generic [ref=e879]:
+          - link "Privacy Policy" [ref=e881] [cursor=pointer]:
+            - /url: ./policy
+            - paragraph [ref=e883]: Privacy Policy
+          - link "Terms of Use" [ref=e885] [cursor=pointer]:
+            - /url: ./terms
+            - paragraph [ref=e887]: Terms of Use
+        - generic [ref=e889]:
+          - link [ref=e891] [cursor=pointer]:
+            - /url: http://x.com/humntech
+          - link [ref=e894] [cursor=pointer]:
+            - /url: https://www.linkedin.com/company/holonym
+          - link [ref=e897] [cursor=pointer]:
+            - /url: https://www.youtube.com/channel/UCHxAfIjbgcWzYUepyvBdUZQ
+          - link [ref=e900] [cursor=pointer]:
+            - /url: https://discord.com/invite/zfGqjA5pxU
+          - link [ref=e903] [cursor=pointer]:
+            - /url: https://t.me/humantechofficial

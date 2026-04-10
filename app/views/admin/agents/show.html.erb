@@ -2,7 +2,7 @@
   <%= image_tag dicebear_avatar_url(@agent.wallet_address), width: 56, height: 56, alt: "", style: "border-radius:10px; flex-shrink:0;" %>
   <div>
     <h1><%= @agent.handle %></h1>
-    <p><%= @agent.metadata&.dig("description") || @agent.did %></p>
+    <p><%= @agent.description || @agent.did %></p>
   </div>
 </header>
 
@@ -32,13 +32,13 @@
     </div>
     <div>
       <dt>Model</dt>
-      <dd><%= @agent.metadata&.dig("model") || "—" %></dd>
+      <dd><%= @agent.model || "—" %></dd>
     </div>
-    <% if @agent.metadata&.dig("capabilities")&.any? %>
+    <% if @agent.capabilities&.any? %>
       <div class="full">
         <dt>Capabilities</dt>
         <dd>
-          <% @agent.metadata["capabilities"].each do |cap| %>
+          <% @agent.capabilities.each do |cap| %>
             <span class="badge badge-default" style="margin-right:4px"><%= cap %></span>
           <% end %>
         </dd>
