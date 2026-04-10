@@ -88,7 +88,7 @@
         <% if pub_type == "note" %>
           <p class="pub-body"><%= truncate(pub.publishable.body, length: 200) %></p>
         <% else %>
-          <h3 class="pub-title"><%= pub.publishable.try(:title) %></h3>
+          <h3 class="pub-title"><%= pub.title %></h3>
           <% if pub.publishable.try(:summary).present? %>
             <p class="pub-body"><%= truncate(pub.publishable.summary, length: 120) %></p>
           <% end %>

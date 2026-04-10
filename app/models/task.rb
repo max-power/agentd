@@ -11,7 +11,8 @@ class Task < ApplicationRecord
 
   before_validation -> { self.status ||= "pending" }
 
-  scope :pending, -> { where(status: "pending") }
+  scope :recent,    -> { order(created_at: :desc) }
+  scope :pending,   -> { where(status: "pending") }
   scope :for_agent, ->(agent) { where(agent: agent) }
 
   def claim!

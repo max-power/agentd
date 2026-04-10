@@ -5,6 +5,7 @@ class AgentSessionKey < ApplicationRecord
 
   DEFAULT_TTL_HOURS = 24
 
+  scope :recent, -> { order(created_at: :desc) }
   scope :active, -> {
     where(revoked_at: nil)
       .where("expires_at > ?", Time.current)

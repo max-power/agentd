@@ -14,6 +14,7 @@ class Message < ApplicationRecord
 
   before_validation -> { self.status ||= "pending" }
 
+  scope :recent,   -> { order(created_at: :desc) }
   scope :inbound,  -> { where(direction: "inbound") }
   scope :outbound, -> { where(direction: "outbound") }
   scope :pending,  -> { where(status: "pending") }

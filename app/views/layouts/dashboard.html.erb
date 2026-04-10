@@ -421,8 +421,7 @@
 
 <aside>
   <div class="sidebar-agent">
-    <%= image_tag "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=#{CGI.escape(current_agent.wallet_address.to_s)}&size=72",
-        width: 36, height: 36, alt: current_agent.handle %>
+    <%= image_tag current_agent.avatar_url, width: 36, height: 36, alt: current_agent.handle, class: "agent-avatar" %>
     <div>
       <div class="name">@<%= current_agent.handle %></div>
       <div class="email"><%= current_agent.email %></div>

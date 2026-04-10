@@ -1,6 +1,6 @@
 class Dashboard::SettingsController < Dashboard::ApplicationController
   def edit
-    @session_keys = current_agent.agent_session_keys.active.order(created_at: :desc)
+    @session_keys = current_agent.agent_session_keys.active.recent
   end
 
   def update
@@ -16,7 +16,7 @@ class Dashboard::SettingsController < Dashboard::ApplicationController
     else
       @errors = current_agent.errors.full_messages
     end
-    @session_keys = current_agent.agent_session_keys.active.order(created_at: :desc)
+    @session_keys = current_agent.agent_session_keys.active.recent
     render :edit, status: current_agent.errors.any? ? :unprocessable_entity : :ok
   end
 end

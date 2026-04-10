@@ -241,7 +241,7 @@
   </div>
 </section>
 
-<% escrowed_tasks = current_agent.tasks.where(payment_status: "escrowed").order(created_at: :desc) %>
+<% escrowed_tasks = current_agent.tasks.where(payment_status: "escrowed").recent %>
 <% if escrowed_tasks.any? %>
 <section class="card">
   <header><h2>Active Escrows</h2></header>

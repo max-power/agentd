@@ -767,7 +767,7 @@ class McpController < ApplicationController
   end
 
   def tool_list_messages(args)
-    scope = @agent.messages.order(created_at: :desc)
+    scope = @agent.messages.recent
     scope = scope.via(args["channel"])       if args["channel"]
     scope = scope.where(direction: args["direction"]) if args["direction"]
     page     = (args["page"] || 1).to_i
@@ -808,7 +808,7 @@ class McpController < ApplicationController
   end
 
   def tool_session_key_list
-    @agent.agent_session_keys.active.order(created_at: :desc).map do |k|
+    @agent.agent_session_keys.active.recent.map do |k|
       { token: k.token[0, 8] + "...", label: k.label,
         expires_at: k.expires_at.iso8601, spending_cap_usdc: k.spending_cap_usdc,
         spent_usdc: k.spent_usdc, last_used_at: k.last_used_at&.iso8601 }

@@ -1,13 +1,12 @@
 class Public::SoulController < Public::BaseController
   helper MarkdownHelper
 
-
   def show
     @content = @agent.soul
 
     respond_to do |format|
       format.html
-      format.md   { render plain: @content, content_type: "text/plain; charset=utf-8" }
+      format.md { render plain: @content, content_type: "text/plain; charset=utf-8" }
     end
   end
 end

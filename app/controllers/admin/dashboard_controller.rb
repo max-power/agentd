@@ -10,8 +10,8 @@ class Admin::DashboardController < Admin::ApplicationController
       schedules:     AgentSchedule.enabled.count
     }
 
-    @recent_tasks    = Task.includes(:agent).order(created_at: :desc).limit(8)
-    @recent_messages = Message.includes(:agent).order(created_at: :desc).limit(8)
+    @recent_tasks    = Task.includes(:agent).recent.limit(8)
+    @recent_messages = Message.includes(:agent).recent.limit(8)
     @agents          = Agent.order(created_at: :desc).limit(6)
   end
 end

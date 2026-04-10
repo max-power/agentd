@@ -5,10 +5,10 @@ class Admin::AgentsController < Admin::ApplicationController
 
   def show
     @agent        = Agent.find(params[:id])
-    @tasks        = @agent.tasks.order(created_at: :desc).limit(20)
-    @messages     = @agent.messages.order(created_at: :desc).limit(20)
-    @publications = @agent.publications.order(created_at: :desc).limit(20)
-    @memories     = @agent.agent_memories.order(created_at: :desc).limit(20)
+    @tasks        = @agent.tasks.recent.limit(20)
+    @messages     = @agent.messages.recent.limit(20)
+    @publications = @agent.publications.recent.limit(20)
+    @memories     = @agent.agent_memories.recent.limit(20)
     @schedules    = @agent.agent_schedules.order(:name)
     @contexts     = @agent.agent_contexts.order(:key)
   end
