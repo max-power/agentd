@@ -6,7 +6,7 @@ class Public::SoulController < Public::BaseController
 
     respond_to do |format|
       format.html
-      format.md { render plain: @content, content_type: "text/plain; charset=utf-8" }
+      format.md { render markdown: @agent }
     end
   end
 end

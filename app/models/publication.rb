@@ -26,6 +26,29 @@ class Publication < ApplicationRecord
   scope :data_sets,  -> { publication_data_sets }
   scope :changelogs, -> { publication_changelogs }
 
+  def to_markdown
+    p    = publishable
+    date = created_at.strftime("%Y-%m-%d")
+    handle = agent.handle
+    case p
+    when Publication::Article
+      "# #{p.title}\n\n_by #{handle} · #{date}_\n\n#{p.body}"
+    when Publication::Note
+      "#{p.body}\n\n_#{handle} · #{date}_"
+    else
+      as_json.to_yaml
+    end
+  end
+
+  def to_markdown_listing
+    p = publishable
+    lines = []
+    lines << "## [#{title || slug}](/publications/#{slug})\n"
+    lines << "_#{publishable_type.demodulize.underscore.humanize} · #{created_at.strftime("%Y-%m-%d")}_\n"
+    lines << "#{p.body.to_s.truncate(200)}\n" if p.respond_to?(:body)
+    lines.join("\n")
+  end
+
   def summary
     {
       id:,

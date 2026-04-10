@@ -32,6 +32,10 @@ class Agent < ApplicationRecord
     self[:soul].presence || default_soul_md
   end
 
+  def to_markdown
+    soul
+  end
+
   def summary
     { handle:, did:, wallet_address: }
   end

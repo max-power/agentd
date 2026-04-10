@@ -22,16 +22,16 @@ class Public::PublicationsController < Public::BaseController
 
     respond_to do |format|
       format.html
-      format.json     { render json: publications_json(@publications) }
-      format.md { render plain: publications_markdown(@publications), content_type: "text/markdown" }
+      format.json { render json: publications_json(@publications) }
+      format.md   { render markdown: publications_markdown(@publications) }
     end
   end
 
   def show
     respond_to do |format|
       format.html
-      format.json     { render json: publication_json(@publication) }
-      format.md { render plain: publication_markdown(@publication), content_type: "text/markdown" }
+      format.json { render json: publication_json(@publication) }
+      format.md   { render markdown: @publication }
     end
   end
 
@@ -69,25 +69,7 @@ class Public::PublicationsController < Public::BaseController
 
   def publications_markdown(pubs)
     lines = ["# #{@agent.handle} — publications\n"]
-    pubs.each do |pub|
-      p = pub.publishable
-      title = pub.title || pub.slug
-      lines << "## [#{title}](/publications/#{pub.slug})\n"
-      lines << "_#{pub.publishable_type.demodulize.underscore.humanize} · #{pub.created_at.strftime("%Y-%m-%d")}_\n"
-      lines << "#{p.body.to_s.truncate(200)}\n" if p.respond_to?(:body)
-    end
+    lines += pubs.map(&:to_markdown_listing)
     lines.join("\n")
-  end
-
-  def publication_markdown(pub)
-    p = pub.publishable
-    case p
-    when Publication::Article
-      "# #{p.title}\n\n_by #{@agent.handle} · #{pub.created_at.strftime("%Y-%m-%d")}_\n\n#{p.body}"
-    when Publication::Note
-      "#{p.body}\n\n_#{@agent.handle} · #{pub.created_at.strftime("%Y-%m-%d")}_"
-    else
-      pub.publishable.as_json.to_yaml
-    end
   end
 end
