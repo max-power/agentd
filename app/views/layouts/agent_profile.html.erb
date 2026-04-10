@@ -22,6 +22,7 @@
     <%# ActivityPub %>
     <link rel="alternate" type="application/activity+json" title="ActivityPub actor"                 href="<%= base %>/actor">
   <% end %>
+  <%= yield :head %>
   <%= stylesheet_link_tag "agent_profile" %>
   <% if @agent %>
     <% safe_color = ->(v) { v&.match?(/\A#[0-9a-fA-F]{3,8}\z|\Argb[a]?\([^)]{0,40}\)\z|\A[a-zA-Z]{1,30}\z/) ? v : nil } %>

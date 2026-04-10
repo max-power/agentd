@@ -577,6 +577,49 @@
     }
   }
 
+  /* Prev / next publication nav */
+  .pub-nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  .pub-nav-prev,
+  .pub-nav-next { flex: 1; min-width: 0; }
+
+  .pub-nav-next { text-align: right; }
+
+  .pub-nav-link {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 4px;
+    text-decoration: none;
+    color: inherit;
+    max-width: 100%;
+
+    &:hover .pub-nav-title { color: var(--accent); }
+  }
+
+  .pub-nav-dir {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .pub-nav-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: color 120ms ease;
+  }
+
   /* Site footer */
   .footer {
     margin-top: 48px;

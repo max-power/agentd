@@ -39,6 +39,9 @@ class Public::PublicationsController < Public::BaseController
 
   def set_publication
     @publication = @agent.publications.publicly_visible.find_by!(slug: params[:slug])
+    base = @agent.publications.publicly_visible
+    @prev_pub = base.where("created_at < ?", @publication.created_at).recent.first
+    @next_pub = base.where("created_at > ?", @publication.created_at).order(created_at: :asc).first
   rescue ActiveRecord::RecordNotFound
     respond_to do |format|
       format.html     { render plain: "Not found", status: :not_found }

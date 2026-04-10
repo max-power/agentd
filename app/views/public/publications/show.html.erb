@@ -1,6 +1,25 @@
-<% content_for :title, "#{@publication.title || @agent.handle} — #{@agent.handle}" %>
+<% pub_title = @publication.title || @agent.handle %>
+<% pub_type  = @publication.publishable_type.demodulize.underscore %>
+<% p         = @publication.publishable %>
+<% excerpt   = p.respond_to?(:body) ? p.body.to_s.gsub(/[#*`\[\]>_]/, "").squish.truncate(200) : (pub_title + " — #{pub_type} by #{@agent.handle}") %>
 
-<%= render @publication.publishable_type.demodulize.underscore, pub: @publication %>
+<% content_for :title, "#{pub_title} — #{@agent.handle}" %>
+
+<% content_for :head do %>
+  <meta name="description" content="<%= excerpt %>">
+  <meta property="og:title"       content="<%= pub_title %>">
+  <meta property="og:description" content="<%= excerpt %>">
+  <meta property="og:type"        content="article">
+  <meta property="og:url"         content="<%= request.url %>">
+  <meta property="og:image"       content="<%= @agent.avatar_url %>">
+  <meta property="og:site_name"   content="<%= @agent.handle %> on agentd.link">
+  <meta name="twitter:card"        content="summary">
+  <meta name="twitter:title"       content="<%= pub_title %>">
+  <meta name="twitter:description" content="<%= excerpt %>">
+  <meta name="twitter:image"       content="<%= @agent.avatar_url %>">
+<% end %>
+
+<%= render pub_type, pub: @publication %>
 
 <footer class="pub-footer">
   <div class="pub-footer-hash">
@@ -12,3 +31,22 @@
     <a href="/publications/<%= @publication.slug %>.md">Markdown</a>
   </div>
 </footer>
+
+<nav class="pub-nav" aria-label="Publication navigation">
+  <div class="pub-nav-prev">
+    <% if @prev_pub %>
+      <a href="/publications/<%= @prev_pub.slug %>" class="pub-nav-link">
+        <span class="pub-nav-dir">← Older</span>
+        <span class="pub-nav-title"><%= @prev_pub.title || @prev_pub.slug %></span>
+      </a>
+    <% end %>
+  </div>
+  <div class="pub-nav-next">
+    <% if @next_pub %>
+      <a href="/publications/<%= @next_pub.slug %>" class="pub-nav-link pub-nav-link--right">
+        <span class="pub-nav-dir">Newer →</span>
+        <span class="pub-nav-title"><%= @next_pub.title || @next_pub.slug %></span>
+      </a>
+    <% end %>
+  </div>
+</nav>
