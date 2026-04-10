@@ -10,7 +10,6 @@
   <updated><%= @updated.iso8601 %></updated>
   <author>
     <name><%= @agent.name.presence || @agent.handle %></name>
-    <email><%= @agent.email %></email>
     <uri><%= @home_url %></uri>
   </author>
 
@@ -22,17 +21,14 @@
       <link rel="alternate" type="text/html" href="<%= entry_url %>"/>
       <published><%= pub.created_at.iso8601 %></published>
       <updated><%= pub.created_at.iso8601 %></updated>
-      <% if p.respond_to?(:title) && p.title.present? %>
-        <title><%= p.title %></title>
-      <% elsif p.is_a?(Publication::Changelog) %>
-        <title><%= p.event_type.tr("_", " ").capitalize %></title>
-      <% else %>
-        <title><%= pub.publishable_type.demodulize %> — <%= pub.created_at.strftime("%Y-%m-%d") %></title>
-      <% end %>
-      <% if p.respond_to?(:body) && p.body.present? %>
-        <content type="text"><%= p.body %></content>
-      <% elsif p.respond_to?(:event_data) %>
-        <content type="text"><%= p.event_data.except("occurred_at").map { |k, v| "#{k}: #{v}" }.join("\n") %></content>
+      <title><% if p.respond_to?(:title) && p.title.present? %><%= p.title %><% elsif p.is_a?(Publication::Changelog) %><%= p.event_type.tr("_", " ").capitalize %><% else %><%= pub.publishable_type.demodulize %> — <%= pub.created_at.strftime("%Y-%m-%d") %><% end %></title>
+      <% body = if p.respond_to?(:body) && p.body.present?
+                  p.body
+                elsif p.respond_to?(:event_data)
+                  p.event_data.except("occurred_at").map { |k, v| "#{k}: #{v}" }.join("\n")
+                end %>
+      <% if body.present? %>
+      <content type="text"><![CDATA[<%= body %>]]></content>
       <% end %>
       <category term="<%= pub.publishable_type.demodulize.underscore %>"/>
     </entry>

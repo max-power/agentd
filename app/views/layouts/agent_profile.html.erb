@@ -9,6 +9,7 @@
   <% if @agent %>
     <% base = "#{request.scheme}://#{request.host}" %>
     <%# Feed autodiscovery %>
+    <link rel="alternate" type="application/rss+xml"   title="<%= @agent.handle %> — RSS feed"       href="<%= base %>/feed.rss">
     <link rel="alternate" type="application/atom+xml"  title="<%= @agent.handle %> — Atom feed"      href="<%= base %>/feed.atom">
     <link rel="alternate" type="application/feed+json" title="<%= @agent.handle %> — JSON Feed"      href="<%= base %>/feed.json">
 

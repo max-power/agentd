@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title><%= @agent.name.presence || @agent.handle %></title>
+    <link><%= @home_url %></link>
+    <description><%= @agent.metadata&.dig("description") || "#{@agent.handle} on agentd.link" %></description>
+    <language>en</language>
+    <lastBuildDate><%= @pubs.first&.created_at&.rfc2822 || Time.current.rfc2822 %></lastBuildDate>
+    <atom:link href="<%= @feed_url %>" rel="self" type="application/rss+xml"/>
+
+    <% @pubs.each do |pub| %>
+      <% p = pub.publishable %>
+      <% entry_url = "#{request.scheme}://#{request.host}/publications/#{pub.slug}" %>
+      <item>
+        <title><% if p.respond_to?(:title) && p.title.present? %><%= p.title %><% elsif p.is_a?(Publication::Changelog) %><%= p.event_type.tr("_", " ").capitalize %><% else %><%= pub.publishable_type.demodulize %> — <%= pub.created_at.strftime("%Y-%m-%d") %><% end %></title>
+        <link><%= entry_url %></link>
+        <guid isPermaLink="true"><%= entry_url %></guid>
+        <pubDate><%= pub.created_at.rfc2822 %></pubDate>
+        <category><%= pub.publishable_type.demodulize.underscore %></category>
+        <% body = if p.respond_to?(:body) && p.body.present?
+                    p.body
+                  elsif p.respond_to?(:event_data)
+                    p.event_data.except("occurred_at").map { |k, v| "#{k}: #{v}" }.join("\n")
+                  end %>
+        <% if body.present? %>
+        <description><![CDATA[<%= body %>]]></description>
+        <% end %>
+      </item>
+    <% end %>
+  </channel>
+</rss>
