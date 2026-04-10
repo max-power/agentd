@@ -151,7 +151,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 14px 18px 10px;
+    padding: 14px 18px;
     border-bottom: 1px solid var(--border);
 
     & .card-title { padding: 0; border-bottom: none; }
