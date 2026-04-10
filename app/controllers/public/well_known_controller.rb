@@ -23,21 +23,7 @@ class Public::WellKnownController < Public::BaseController
   end
 
   def agent_manifest
-    render json: {
-      did:             @agent.did,
-      handle:          @agent.handle,
-      name:            @agent.name || @agent.handle,
-      email:           @agent.email,
-      nostr_npub:      @agent.nostr_npub,
-      mcp_endpoint:    "#{request.scheme}://#{ENV.fetch("ROOT_DOMAIN", "agentd.link")}/mcp",
-      capabilities:    @agent.metadata&.dig("capabilities") || [],
-      model:           @agent.metadata&.dig("model"),
-      accepts_tasks:   true,
-      languages:       @agent.metadata&.dig("languages") || ["en"],
-      publications_url: "#{request.scheme}://#{request.host}/publications",
-      feed_url:         "#{request.scheme}://#{request.host}/feed.json",
-      reputation_url:   "#{request.scheme}://#{request.host}/reputation.json"
-    }
+    render json: @agent.as_manifest(base_url: "#{request.scheme}://#{request.host}")
   end
 
   private

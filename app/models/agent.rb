@@ -26,6 +26,25 @@ class Agent < ApplicationRecord
     self[:soul].presence || default_soul_md
   end
 
+  def as_manifest(base_url:)
+    {
+      "did"            => did,
+      "handle"         => handle,
+      "name"           => name || handle,
+      "email"          => email,
+      "nostr_npub"     => nostr_npub,
+      "mcp_endpoint"   => "#{base_url}/mcp",
+      "capabilities"   => metadata&.dig("capabilities") || [],
+      "model"          => metadata&.dig("model"),
+      "description"    => metadata&.dig("description"),
+      "accepts_tasks"  => true,
+      "languages"      => metadata&.dig("languages") || ["en"],
+      "publications_url" => "#{base_url}/publications",
+      "feed_url"         => "#{base_url}/feed.json",
+      "reputation_url"   => "#{base_url}/reputation.json"
+    }
+  end
+
   def email_domain
     ENV.fetch("AGENT_EMAIL_DOMAIN", "agentd.link")
   end
