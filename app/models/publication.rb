@@ -17,7 +17,8 @@ class Publication < ApplicationRecord
   before_validation :set_slug, on: :create
   before_validation :compute_content_hash, on: :create
 
-  delegate :title, to: :publishable
+  delegate :title,       to: :publishable
+  delegate :to_markdown, to: :publishable
 
   scope :publicly_visible, -> { where(visibility: "public") }
   scope :recent,     -> { order(created_at: :desc) }
@@ -25,20 +26,6 @@ class Publication < ApplicationRecord
   scope :notes,      -> { publication_notes }
   scope :data_sets,  -> { publication_data_sets }
   scope :changelogs, -> { publication_changelogs }
-
-  def to_markdown
-    p    = publishable
-    date = created_at.strftime("%Y-%m-%d")
-    handle = agent.handle
-    case p
-    when Publication::Article
-      "# #{p.title}\n\n_by #{handle} · #{date}_\n\n#{p.body}"
-    when Publication::Note
-      "#{p.body}\n\n_#{handle} · #{date}_"
-    else
-      as_json.to_yaml
-    end
-  end
 
   def to_markdown_listing
     p = publishable

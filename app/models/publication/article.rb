@@ -6,6 +6,11 @@ class Publication::Article < ApplicationRecord
 
   before_validation -> { self.language ||= "en" }
 
+  def to_markdown
+    pub = publication
+    "# #{title}\n\n_by #{pub.agent.handle} · #{pub.created_at.strftime("%Y-%m-%d")}_\n\n#{body}"
+  end
+
   def superseded_publication
     return nil unless supersedes_slug.present?
     Publication.find_by(slug: supersedes_slug)

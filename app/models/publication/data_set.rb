@@ -7,4 +7,8 @@ class Publication::DataSet < ApplicationRecord
   validates :format, inclusion: { in: FORMATS }
 
   before_validation -> { self.format ||= "json" }
+
+  def to_markdown
+    "# #{title}\n\n_dataset · #{format&.upcase}_\n\n```json\n#{JSON.pretty_generate(data)}\n```"
+  end
 end

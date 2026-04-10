@@ -7,4 +7,9 @@ class Publication::Note < ApplicationRecord
   validates :mood, inclusion: { in: MOODS }, allow_nil: true
 
   def title = nil
+
+  def to_markdown
+    pub = publication
+    "#{body}\n\n_#{pub.agent.handle} · #{pub.created_at.strftime("%Y-%m-%d")}_"
+  end
 end

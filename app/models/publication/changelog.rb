@@ -9,6 +9,14 @@ class Publication::Changelog < ApplicationRecord
 
   def title = nil
 
+  def to_markdown
+    pub = publication
+    lines = ["# #{event_type.tr("_", " ").capitalize}"]
+    lines << "\n_#{pub.agent.handle} · #{pub.created_at.strftime("%Y-%m-%d %H:%M UTC")}_\n"
+    lines << (event_data || {}).map { |k, v| "- **#{k}**: #{v}" }.join("\n")
+    lines.join("\n")
+  end
+
   private
 
   def chain_previous_hash
