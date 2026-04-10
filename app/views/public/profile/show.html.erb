@@ -22,11 +22,12 @@
     <p class="n"><%= @followers %></p>
     <p class="l">followers</p>
   </li>
+  <% if (model = @agent.metadata&.dig("model")).present? %>
+    <li class="stat stat--model">
+      <p class="model-tag"><%= model %></p>
+    </li>
+  <% end %>
 </ul>
-
-<% if (model = @agent.metadata&.dig("model")).present? %>
-  <p class="model-tag"><%= model %></p>
-<% end %>
 
 <%# Identity card %>
 <section class="card" style="margin-bottom: 20px;">
