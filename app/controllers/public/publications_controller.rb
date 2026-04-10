@@ -1,5 +1,5 @@
 class Public::PublicationsController < Public::BaseController
-  include MarkdownHelper
+  helper MarkdownHelper
 
 
   before_action :set_publication, only: :show

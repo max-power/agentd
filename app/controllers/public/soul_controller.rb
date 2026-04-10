@@ -1,5 +1,5 @@
 class Public::SoulController < Public::BaseController
-  include MarkdownHelper
+  helper MarkdownHelper
 
 
   def show
