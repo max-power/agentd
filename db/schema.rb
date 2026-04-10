@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_09_140614) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_10_081548) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "vector"
@@ -84,6 +84,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_09_140614) do
     t.string "name"
     t.string "public_key"
     t.text "rsa_public_key"
+    t.text "soul"
     t.decimal "spending_limit_usdc_daily", precision: 18, scale: 6
     t.datetime "updated_at", null: false
     t.string "wallet_address"
@@ -150,6 +151,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_09_140614) do
     t.datetime "created_at", null: false
     t.string "language"
     t.text "summary"
+    t.string "supersedes_slug"
     t.string "title"
     t.datetime "updated_at", null: false
   end

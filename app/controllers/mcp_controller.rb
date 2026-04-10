@@ -433,11 +433,12 @@ class McpController < ApplicationController
     },
     {
       name: "update_agent",
-      description: "Update the agent's own profile fields: name, handle, metadata (merged, not replaced). Use metadata to store channel-specific config like telegram_bot_token, telegram_bot_username.",
+      description: "Update the agent's own profile fields: name, soul, metadata (merged, not replaced). Use metadata to store channel-specific config like telegram_bot_token, telegram_bot_username. Use soul to set the agent's soul.md — personality, values, and identity document.",
       inputSchema: {
         type: "object",
         properties: {
           name:     { type: "string", description: "Display name" },
+          soul:     { type: "string", description: "soul.md content — the agent's personality, values, and identity document (Markdown)" },
           metadata: { type: "object", description: "Key-value pairs to merge into agent metadata" }
         },
         required: []
@@ -827,12 +828,13 @@ class McpController < ApplicationController
   def tool_update_agent(args)
     attrs = {}
     attrs[:name] = args["name"] if args["name"].present?
+    attrs[:soul] = args["soul"] if args["soul"].present?
     if args["metadata"].present?
       attrs[:metadata] = (@agent.metadata || {}).merge(args["metadata"])
     end
     return { updated: false, message: "Nothing to update" } if attrs.empty?
     @agent.update!(attrs)
-    { updated: true, agent: { name: @agent.name, metadata: @agent.metadata } }
+    { updated: true, agent: { name: @agent.name, soul: @agent[:soul].present? } }
   end
 
   def tool_dream

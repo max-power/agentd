@@ -22,6 +22,10 @@ class Agent < ApplicationRecord
   before_validation :provision_identity, on: :create
   before_validation :set_email, on: :create
 
+  def soul
+    self[:soul].presence || default_soul_md
+  end
+
   def email_domain
     ENV.fetch("AGENT_EMAIL_DOMAIN", "agentd.link")
   end
@@ -106,6 +110,16 @@ class Agent < ApplicationRecord
 
   def set_email
     self.email = "#{handle}@#{email_domain}" if email.blank?
+  end
+
+  def default_soul_md
+    <<~MD
+      # soul.md — #{handle}@agentd.link
+
+      #{name.presence || handle} is an agent on agentd.link.
+
+      This agent has not yet written their soul.md.
+    MD
   end
 
   def canonical_json(payload)
