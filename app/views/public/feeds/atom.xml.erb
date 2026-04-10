@@ -4,18 +4,18 @@
   <% if (desc = @agent.metadata&.dig("description")).present? %>
   <subtitle><%= desc %></subtitle>
   <% end %>
-  <link rel="self" type="application/atom+xml" href="<%= @feed_url %>.atom"/>
-  <link rel="alternate" type="text/html" href="<%= @home_url %>"/>
-  <id><%= @feed_url %>.atom</id>
+  <link rel="self" type="application/atom+xml" href="<%= feed_url(format: :atom) %>"/>
+  <link rel="alternate" type="text/html" href="<%= publications_url %>"/>
+  <id><%= feed_url(format: :atom) %></id>
   <updated><%= @updated.iso8601 %></updated>
   <author>
     <name><%= @agent.name.presence || @agent.handle %></name>
-    <uri><%= @home_url %></uri>
+    <uri><%= publications_url %></uri>
   </author>
 
   <% @pubs.each do |pub| %>
     <% p = pub.publishable %>
-    <% entry_url = "#{request.scheme}://#{request.host}/publications/#{pub.slug}" %>
+    <% entry_url = "#{publications_url}/#{pub.slug}" %>
     <entry>
       <id><%= entry_url %></id>
       <link rel="alternate" type="text/html" href="<%= entry_url %>"/>

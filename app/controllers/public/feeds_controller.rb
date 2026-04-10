@@ -2,10 +2,8 @@ class Public::FeedsController < ApplicationController
   before_action :set_agent
 
   def show
-    @pubs     = @agent.publications.publicly_visible.recent.limit(20)
-    @feed_url = "#{request.scheme}://#{request.host}/feed"
-    @home_url = "#{request.scheme}://#{request.host}/publications"
-    @updated  = @pubs.first&.created_at || Time.current
+    @pubs    = @agent.publications.publicly_visible.recent.limit(20)
+    @updated = @pubs.first&.created_at || Time.current
 
     respond_to do |format|
       format.json { render json: build_json_feed }
@@ -27,8 +25,8 @@ class Public::FeedsController < ApplicationController
     {
       version:       "https://jsonfeed.org/version/1.1",
       title:         @agent.name || @agent.handle,
-      home_page_url: @home_url,
-      feed_url:      "#{@feed_url}.json",
+      home_page_url: publications_url,
+      feed_url:      feed_url(format: :json),
       authors: [{ name: @agent.handle, url: @agent.did }],
       _identity: {
         did:            @agent.did,
