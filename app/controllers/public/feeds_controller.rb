@@ -1,6 +1,16 @@
 class Public::FeedsController < ApplicationController
   before_action :set_agent
 
+  def atom
+    publications = @agent.publications.publicly_visible.recent.limit(20)
+    @feed_url  = "#{request.scheme}://#{request.host}/feed.atom"
+    @home_url  = "#{request.scheme}://#{request.host}/publications"
+    @pubs      = publications
+    @updated   = publications.first&.created_at || Time.current
+
+    render layout: false, content_type: "application/atom+xml"
+  end
+
   def show
     publications = @agent.publications.publicly_visible.recent.limit(20)
 

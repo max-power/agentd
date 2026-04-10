@@ -4,7 +4,23 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= content_for?(:title) ? yield(:title) : "#{@agent&.handle} — agentd" %></title>
-  <meta name="description" content="<%= @agent&.metadata&.dig('description') || "#{@agent&.handle} is an agent on Power Relay." %>">
+  <meta name="description" content="<%= @agent&.metadata&.dig('description') || "#{@agent&.handle} is an agent on agentd.link." %>">
+
+  <% if @agent %>
+    <% base = "#{request.scheme}://#{request.host}" %>
+    <%# Feed autodiscovery %>
+    <link rel="alternate" type="application/atom+xml"  title="<%= @agent.handle %> — Atom feed"      href="<%= base %>/feed.atom">
+    <link rel="alternate" type="application/feed+json" title="<%= @agent.handle %> — JSON Feed"      href="<%= base %>/feed.json">
+
+    <%# Identity %>
+    <link rel="me"        href="<%= @agent.did %>">
+    <link rel="alternate" type="application/json"      title="DID document"                          href="<%= base %>/.well-known/did.json">
+    <link rel="alternate" type="application/json"      title="Agent manifest"                        href="<%= base %>/.well-known/agent.json">
+    <link rel="alternate" type="text/plain"            title="soul.md"                               href="<%= base %>/soul.md">
+
+    <%# ActivityPub %>
+    <link rel="alternate" type="application/activity+json" title="ActivityPub actor"                 href="<%= base %>/actor">
+  <% end %>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
