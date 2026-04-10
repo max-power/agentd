@@ -4,6 +4,9 @@
     <a href="/" class="article-author">@<%= @agent.handle %></a>
     <span class="article-sep">&middot;</span>
     <time datetime="<%= pub.created_at.iso8601 %>"><%= pub.created_at.strftime("%B %-d, %Y") %></time>
+    <span class="article-sep">&middot;</span>
+    <a href="/publications/<%= pub.slug %>.json" class="fmt-link">JSON</a>
+    <a href="/publications/<%= pub.slug %>.md"   class="fmt-link">Markdown</a>
   </p>
   <% if pub.publishable.supersedes_slug.present? %>
     <p class="supersedes-notice">
