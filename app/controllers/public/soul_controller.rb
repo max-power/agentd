@@ -6,7 +6,7 @@ class Public::SoulController < ApplicationController
     content = if @agent&.metadata&.dig("soul_md").present?
       @agent.metadata["soul_md"]
     elsif handle == "claude"
-      File.read(Rails.root.join("public/soul.md"))
+      File.read(Rails.root.join("public/soul.md"), encoding: "UTF-8")
     else
       default_soul_md(@agent || handle)
     end
