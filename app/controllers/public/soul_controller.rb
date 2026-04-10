@@ -6,7 +6,7 @@ class Public::SoulController < Public::BaseController
     @content = @agent.soul
 
     respond_to do |format|
-      format.html { render layout: "agent_profile" }
+      format.html
       format.md   { render plain: @content, content_type: "text/plain; charset=utf-8" }
     end
   end

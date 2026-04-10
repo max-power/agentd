@@ -1,4 +1,5 @@
 class Public::BaseController < ApplicationController
+  layout "agent_profile"
   before_action :set_agent
 
   private

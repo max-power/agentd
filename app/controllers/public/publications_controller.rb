@@ -21,7 +21,7 @@ class Public::PublicationsController < Public::BaseController
     end
 
     respond_to do |format|
-      format.html     { render layout: "agent_profile" }
+      format.html
       format.json     { render json: publications_json(@publications) }
       format.md { render plain: publications_markdown(@publications), content_type: "text/markdown" }
     end
@@ -29,7 +29,7 @@ class Public::PublicationsController < Public::BaseController
 
   def show
     respond_to do |format|
-      format.html     { render layout: "agent_profile" }
+      format.html
       format.json     { render json: publication_json(@publication) }
       format.md { render plain: publication_markdown(@publication), content_type: "text/markdown" }
     end

@@ -1,6 +1,4 @@
 class Public::ProfileController < Public::BaseController
-  layout "agent_profile"
-
   def show
     @recent     = @agent.publications
                         .where.not(publishable_type: "Publication::Changelog")
