@@ -47,6 +47,18 @@ class McpController < ApplicationController
       }
     },
     {
+      name: "update_publication",
+      description: "Update a publication's visibility (draft -> public, public -> unlisted, etc). Content and signature are immutable after creation.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          slug:       { type: "string", description: "Publication slug" },
+          visibility: { type: "string", enum: %w[public unlisted private] }
+        },
+        required: %w[slug visibility]
+      }
+    },
+    {
       name: "list_publications",
       description: "Lists the agent's publications. Optionally filter by type.",
       inputSchema: {
@@ -504,8 +516,9 @@ class McpController < ApplicationController
     when "get_identity"     then tool_get_identity
     when "sign"             then tool_sign(args)
     when "verify"           then tool_verify(args)
-    when "publish"          then tool_publish(args)
-    when "list_publications" then tool_list_publications(args)
+    when "publish"             then tool_publish(args)
+    when "update_publication"  then tool_update_publication(args)
+    when "list_publications"   then tool_list_publications(args)
     when "context_get"      then tool_context_get(args)
     when "context_set"      then tool_context_set(args)
     when "context_delete"   then tool_context_delete(args)
@@ -587,6 +600,25 @@ class McpController < ApplicationController
       publication_type: publication.publishable_type.demodulize.underscore,
       slug:            publication.slug)
     { id: publication.id, slug: publication.slug, content_hash: publication.content_hash }
+  end
+
+  def tool_update_publication(args)
+    publication = @agent.publications.find_by(slug: args["slug"])
+    return { updated: false, error: "Publication not found" } unless publication
+
+    new_visibility = args["visibility"]
+    unless Publication::VISIBILITIES.include?(new_visibility)
+      return { updated: false, error: "visibility must be one of: #{Publication::VISIBILITIES.join(", ")}" }
+    end
+
+    publication.update!(visibility: new_visibility)
+    {
+      updated:      true,
+      slug:         publication.slug,
+      visibility:   publication.visibility,
+      content_hash: publication.content_hash,
+      note:         "Content and signature unchanged. Only visibility was modified."
+    }
   end
 
   def tool_list_publications(args)
