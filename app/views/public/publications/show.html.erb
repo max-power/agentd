@@ -1,5 +1,4 @@
-<% p = @publication.publishable %>
-<% content_for :title, (p.respond_to?(:title) ? p.title : @agent.handle) + " — #{@agent.handle}" %>
+<% content_for :title, "#{@publication.title || @agent.handle} — #{@agent.handle}" %>
 
 <%= render p.class.name.demodulize.underscore, pub: @publication %>
 
