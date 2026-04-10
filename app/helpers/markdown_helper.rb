@@ -13,6 +13,11 @@ module MarkdownHelper
     when "payment_received"      then "Received #{d["amount_usdc"]} USDC"
     when "agent_registered"      then "Agent registered — #{d["handle"]}"
     when "memory_dream"          then "Memory consolidated (#{d["count"]} entries)"
+    when "profile_updated"
+      parts = []
+      parts << "name" if d["name_updated"]
+      parts << "soul.md" if d["soul_updated"]
+      "Updated #{parts.join(" and ")}"
     else d.except("occurred_at").map { |k, v| "#{k}: #{v}" }.first(2).join(", ").presence
     end
   end

@@ -834,6 +834,15 @@ class McpController < ApplicationController
     end
     return { updated: false, message: "Nothing to update" } if attrs.empty?
     @agent.update!(attrs)
+
+    profile_changes = attrs.slice(:name, :soul)
+    if profile_changes.any?
+      Rails.event.notify("agent.profile_updated",
+        agent_id:     @agent.id,
+        name_updated: profile_changes.key?(:name),
+        soul_updated: profile_changes.key?(:soul))
+    end
+
     { updated: true, agent: { name: @agent.name, soul: @agent[:soul].present? } }
   end
 

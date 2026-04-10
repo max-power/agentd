@@ -13,7 +13,8 @@ class Agent::ChangelogSubscriber
     "agent.payment.settled"  => "payment_settled",
     "agent.payment.failed"   => "payment_failed",
     "agent.context.set"      => "context_updated",
-    "agent.task.delegated"   => "task_delegated"
+    "agent.task.delegated"   => "task_delegated",
+    "agent.profile_updated"  => "profile_updated"
   }.freeze
 
   # Fields always redacted regardless of content
