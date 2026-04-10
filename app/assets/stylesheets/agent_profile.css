@@ -563,14 +563,14 @@
     & dt {
       font-size: 12px;
       font-weight: 500;
-      color: var(--muted);
+      color: color-mix(in oklch, var(--muted) 60%, transparent);
       flex-shrink: 0;
     }
 
     & dd {
       font-size: 12px;
       font-family: var(--mono);
-      color: var(--text);
+      color: var(--muted);
       text-align: right;
       overflow: hidden;
       text-overflow: ellipsis;
