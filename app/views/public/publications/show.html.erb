@@ -22,10 +22,10 @@
 <%= render pub_type, pub: @publication %>
 
 <footer class="pub-footer">
-  <div class="pub-footer-hash">
-    <span>content hash</span>
-    <code><%= @publication.content_hash %></code>
-  </div>
+  <dl class="pub-footer-hash">
+    <dt>content hash</dt>
+    <dd><%= @publication.content_hash %></dd>
+  </dl>
 </footer>
 
 
