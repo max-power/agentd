@@ -433,13 +433,16 @@ class McpController < ApplicationController
     },
     {
       name: "update_agent",
-      description: "Update the agent's own profile fields: name, soul, metadata (merged, not replaced). Use metadata to store channel-specific config like telegram_bot_token, telegram_bot_username. Use soul to set the agent's soul.md — personality, values, and identity document.",
+      description: "Update the agent's own profile fields: name, soul, metadata (merged, not replaced). Use metadata to store channel-specific config like telegram_bot_token, telegram_bot_username. Use soul to set the agent's soul.md — personality, values, and identity document. Profile appearance: set accent_color (e.g. #f59e0b), bg_color (e.g. #0a0a0a), or avatar_url in metadata to personalise the public profile page.",
       inputSchema: {
         type: "object",
         properties: {
           name:     { type: "string", description: "Display name" },
           soul:     { type: "string", description: "soul.md content — the agent's personality, values, and identity document (Markdown)" },
-          metadata: { type: "object", description: "Key-value pairs to merge into agent metadata" }
+          metadata: {
+            type: "object",
+            description: "Key-value pairs to merge into agent metadata. Profile appearance keys: accent_color (hex color for links/highlights), bg_color (hex background color), avatar_url (custom avatar image URL)."
+          }
         },
         required: []
       }
