@@ -31,4 +31,6 @@
 # Local experiment files
 bg_test*.html
 .DS_Store
+.mcp.json
+.playwright-mcp/
 

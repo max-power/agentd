@@ -1,6 +1,0 @@
-[      69ms] [LOG] 🔧 Builder hasChanges: false @ https://www.waap.tools/_next/static/chunks/8506-1e90b53bf480d11d.js:0
-[      69ms] [LOG] iframe.src:  https://waap.xyz/iframe @ https://www.waap.tools/_next/static/chunks/app/layout-e1ba4b0ae3b0e8ab.js:0
-[      72ms] [WARNING] Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://waap.xyz') does not match the recipient window's origin ('https://www.waap.tools'). @ https://www.waap.tools/_next/static/chunks/app/layout-e1ba4b0ae3b0e8ab.js:0
-[      72ms] [WARNING] Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://waap.xyz') does not match the recipient window's origin ('https://www.waap.tools'). @ https://www.waap.tools/_next/static/chunks/app/layout-e1ba4b0ae3b0e8ab.js:0
-[     240ms] [ERROR] Failed to load resource: the server responded with a status of 403 () @ https://pulse.walletconnect.org/batch?projectId=b589b5f837abf3430f55ee8a0138f72a&st=events_sdk&sv=js-2.17.0:0
-[     316ms] [LOG] 🥜 Hello & thanks for using the Peanut SDK! Currently running version 0.5.13. Support available at https://discord.com/invite/BX9Ak7AW28 @ https://waap.xyz/_next/static/chunks/640c1b44-eb8471fe26c3fbf9.js:0
