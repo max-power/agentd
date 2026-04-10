@@ -7,22 +7,19 @@ class ActivityPub::WellKnownController < ApplicationController
     agent = Agent.find_by(handle:)
     return render json: { error: "Not found" }, status: :not_found unless agent
 
-    root = ENV.fetch("ROOT_DOMAIN", "agentd.link")
-    actor_url = "https://#{handle}.#{root}/actor"
-
     render json: {
-      subject: "acct:#{handle}@#{root}",
-      aliases: [actor_url],
+      subject: "acct:#{handle}@#{agent.email_domain}",
+      aliases: [agent.actor_url],
       links: [
         {
           rel:  "self",
           type: "application/activity+json",
-          href: actor_url
+          href: agent.actor_url
         },
         {
           rel:  "http://webfinger.net/rel/profile-page",
           type: "text/html",
-          href: "https://#{handle}.#{root}/publications"
+          href: "https://#{agent.subdomain_host}/publications"
         }
       ]
     }, content_type: "application/jrd+json"

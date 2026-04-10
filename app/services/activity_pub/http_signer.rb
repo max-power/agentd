@@ -10,7 +10,7 @@ module ActivityPub
     def initialize(agent)
       @agent      = agent
       @private_key = OpenSSL::PKey::RSA.new(agent.encrypted_rsa_private_key)
-      @key_id     = "#{actor_url(agent)}#main-key"
+      @key_id     = "#{agent.actor_url}#main-key"
     end
 
     # Returns a hash of headers to merge into the outbound request.
@@ -50,9 +50,5 @@ module ActivityPub
       ].join("\n")
     end
 
-    def actor_url(agent)
-      root = ENV.fetch("ROOT_DOMAIN", "agentd.link")
-      "https://#{agent.handle}.#{root}/actor"
-    end
   end
 end

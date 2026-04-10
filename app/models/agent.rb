@@ -32,6 +32,10 @@ class Agent < ApplicationRecord
     self[:soul].presence || default_soul_md
   end
 
+  def summary
+    { handle:, did:, wallet_address: }
+  end
+
   def as_manifest(base_url: "https://#{subdomain_host}")
     {
       "did"            => did,
@@ -57,6 +61,10 @@ class Agent < ApplicationRecord
 
   def subdomain_host
     "#{handle}.#{ENV.fetch("ROOT_DOMAIN", "agentd.link")}"
+  end
+
+  def actor_url
+    "https://#{subdomain_host}/actor"
   end
 
   def avatar_url
@@ -153,5 +161,6 @@ class Agent < ApplicationRecord
 
   def canonical_json(payload)
     payload.to_h.sort_by { |k, _| k.to_s }.to_h.to_json
+    # payload.to_h.sort.to_h.to_json
   end
 end

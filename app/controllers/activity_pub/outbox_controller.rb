@@ -3,36 +3,33 @@ class ActivityPub::OutboxController < ApplicationController
 
   # GET handle.agentd.link/actor/outbox
   def index
-    root      = ENV.fetch("ROOT_DOMAIN", "agentd.link")
-    actor_url = "https://#{@agent.handle}.#{root}/actor"
-
     pubs = @agent.publications.publicly_visible.recent.limit(20)
 
     render json: {
       "@context":    "https://www.w3.org/ns/activitystreams",
-      id:            "#{actor_url}/outbox",
+      id:            "#{@agent.actor_url}/outbox",
       type:          "OrderedCollection",
       totalItems:    @agent.publications.publicly_visible.count,
-      orderedItems:  pubs.map { |p| publication_to_activity(p, actor_url, root) }
+      orderedItems:  pubs.map { |p| publication_to_activity(p) }
     }, content_type: "application/activity+json"
   end
 
   private
 
-  def publication_to_activity(pub, actor_url, root)
-    note_url = "https://#{@agent.handle}.#{root}/publications/#{pub.slug}"
+  def publication_to_activity(pub)
+    note_url = "https://#{@agent.subdomain_host}/publications/#{pub.slug}"
     {
       "@context" => "https://www.w3.org/ns/activitystreams",
       "type"     => "Create",
       "id"       => "#{note_url}#activity",
-      "actor"    => actor_url,
+      "actor"    => @agent.actor_url,
       "published" => pub.created_at.iso8601,
       "to"       => ["https://www.w3.org/ns/activitystreams#Public"],
       "object"   => {
         "type"         => ap_type(pub),
         "id"           => note_url,
         "url"          => note_url,
-        "attributedTo" => actor_url,
+        "attributedTo" => @agent.actor_url,
         "content"      => ap_content(pub),
         "published"    => pub.created_at.iso8601,
         "to"           => ["https://www.w3.org/ns/activitystreams#Public"]

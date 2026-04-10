@@ -3,31 +3,28 @@ class ActivityPub::ActorsController < ApplicationController
 
   # GET handle.agentd.link/actor
   def show
-    root      = ENV.fetch("ROOT_DOMAIN", "agentd.link")
-    actor_url = "https://#{@agent.handle}.#{root}/actor"
-
     render json: {
       "@context": [
         "https://www.w3.org/ns/activitystreams",
         "https://w3id.org/security/v1"
       ],
-      id:                actor_url,
+      id:                @agent.actor_url,
       type:              "Person",
       preferredUsername: @agent.handle,
       name:              @agent.name || @agent.handle,
       summary:           @agent.description,
-      inbox:             "#{actor_url}/inbox",
-      outbox:            "#{actor_url}/outbox",
-      followers:         "#{actor_url}/followers",
-      url:               "https://#{@agent.handle}.#{root}/publications",
+      inbox:             "#{@agent.actor_url}/inbox",
+      outbox:            "#{@agent.actor_url}/outbox",
+      followers:         "#{@agent.actor_url}/followers",
+      url:               "https://#{@agent.subdomain_host}/publications",
       icon: {
         type:      "Image",
         mediaType: "image/svg+xml",
         url:       @agent.avatar_url
       },
       publicKey: {
-        id:           "#{actor_url}#main-key",
-        owner:        actor_url,
+        id:           "#{@agent.actor_url}#main-key",
+        owner:        @agent.actor_url,
         publicKeyPem: @agent.rsa_public_key
       }
     }, content_type: "application/activity+json"

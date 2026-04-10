@@ -10,22 +10,20 @@ module ActivityPub
       agent     = publication.agent
       return unless agent.ap_followers.exists?
 
-      root      = ENV.fetch("ROOT_DOMAIN", "agentd.link")
-      actor_url = "https://#{agent.handle}.#{root}/actor"
-      note_url  = "https://#{agent.handle}.#{root}/publications/#{publication.slug}"
+      note_url  = "https://#{agent.subdomain_host}/publications/#{publication.slug}"
 
       activity = {
         "@context" => "https://www.w3.org/ns/activitystreams",
         "type"     => "Create",
         "id"       => "#{note_url}#activity",
-        "actor"    => actor_url,
+        "actor"    => agent.actor_url,
         "published" => publication.created_at.iso8601,
         "to"       => ["https://www.w3.org/ns/activitystreams#Public"],
         "object"   => {
           "type"         => publication.publishable_type == "Publication::Article" ? "Article" : "Note",
           "id"           => note_url,
           "url"          => note_url,
-          "attributedTo" => actor_url,
+          "attributedTo" => agent.actor_url,
           "content"      => publication.publishable.body.to_s,
           "published"    => publication.created_at.iso8601,
           "to"           => ["https://www.w3.org/ns/activitystreams#Public"]

@@ -86,14 +86,11 @@ class ActivityPub::InboxController < ApplicationController
   end
 
   def build_accept(follow_activity, follower_actor_url)
-    root      = ENV.fetch("ROOT_DOMAIN", "agentd.link")
-    actor_url = "https://#{@agent.handle}.#{root}/actor"
-
     {
       "@context" => "https://www.w3.org/ns/activitystreams",
       "type"     => "Accept",
-      "id"       => "#{actor_url}#accept-#{SecureRandom.hex(8)}",
-      "actor"    => actor_url,
+      "id"       => "#{@agent.actor_url}#accept-#{SecureRandom.hex(8)}",
+      "actor"    => @agent.actor_url,
       "object"   => follow_activity
     }
   end

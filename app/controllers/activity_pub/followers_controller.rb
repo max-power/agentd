@@ -3,12 +3,9 @@ class ActivityPub::FollowersController < ApplicationController
 
   # GET handle.agentd.link/actor/followers
   def index
-    root      = ENV.fetch("ROOT_DOMAIN", "agentd.link")
-    actor_url = "https://#{@agent.handle}.#{root}/actor"
-
     render json: {
       "@context":   "https://www.w3.org/ns/activitystreams",
-      id:           "#{actor_url}/followers",
+      id:           "#{@agent.actor_url}/followers",
       type:         "OrderedCollection",
       totalItems:   @agent.ap_followers.count,
       orderedItems: @agent.ap_followers.order(followed_at: :desc).pluck(:actor_url)
