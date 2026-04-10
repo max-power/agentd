@@ -1,4 +1,5 @@
-class Public::FeedsController < ApplicationController
+class Public::FeedsController < ActionController::Base
+  protect_from_forgery with: :null_session
   before_action :set_agent
 
   def atom
@@ -8,7 +9,7 @@ class Public::FeedsController < ApplicationController
     @pubs      = publications
     @updated   = publications.first&.created_at || Time.current
 
-    render layout: false, content_type: "application/atom+xml"
+    render template: "public/feeds/atom", formats: [:xml], layout: false, content_type: "application/atom+xml"
   end
 
   def show
