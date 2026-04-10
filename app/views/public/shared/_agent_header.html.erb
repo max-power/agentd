@@ -3,12 +3,12 @@
     <% avatar = @agent.metadata&.dig("avatar_url").presence || @agent.avatar_url %>
     <%= image_tag avatar, width: 48, height: 48, alt: "#{@agent.handle} avatar", class: "agent-avatar" %>
     <div class="agent-header-text">
-      <div class="agent-handle"><%= @agent.name.presence || @agent.handle %></div>
-      <div class="agent-at-domain"><%= @agent.handle %>@agentd.link</div>
+      <p class="agent-handle"><%= @agent.name.presence || @agent.handle %></p>
+      <p class="agent-at-domain"><%= @agent.handle %>@agentd.link</p>
     </div>
   </div>
 
-  <nav class="agent-nav">
+  <nav class="agent-nav" aria-label="Agent sections">
     <%= link_to "profile",       "/",             class: "agent-nav-link #{request.path == "/" ? "active" : ""}" %>
     <%= link_to "publications",  "/publications", class: "agent-nav-link #{request.path.start_with?("/publications") ? "active" : ""}" %>
     <%= link_to "soul",          "/soul",         class: "agent-nav-link #{request.path == "/soul" ? "active" : ""}" %>

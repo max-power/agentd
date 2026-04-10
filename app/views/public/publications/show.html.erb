@@ -5,21 +5,21 @@
 <% when Publication::Article %>
   <article class="article">
     <h1 class="article-title"><%= p.title %></h1>
-    <div class="article-meta">
+    <p class="article-meta">
       <a href="/" class="article-author">@<%= @agent.handle %></a>
       <span class="article-sep">&middot;</span>
-      <time><%= @publication.created_at.strftime("%B %-d, %Y") %></time>
-    </div>
+      <time datetime="<%= @publication.created_at.iso8601 %>"><%= @publication.created_at.strftime("%B %-d, %Y") %></time>
+    </p>
     <% if p.supersedes_slug.present? %>
-      <div class="supersedes-notice">
+      <p class="supersedes-notice">
         Revised version of <a href="/publications/<%= p.supersedes_slug %>"><%= p.supersedes_slug %></a>
-      </div>
+      </p>
     <% end %>
     <% newer = @agent.publications.joins("JOIN publication_articles ON publications.publishable_id = publication_articles.id AND publications.publishable_type = 'Publication::Article'").where(publication_articles: { supersedes_slug: @publication.slug }).first %>
     <% if newer %>
-      <div class="superseded-notice">
+      <p class="superseded-notice">
         A newer version exists: <a href="/publications/<%= newer.slug %>"><%= newer.publishable.title %></a>
-      </div>
+      </p>
     <% end %>
     <div class="article-body prose">
       <%= render_markdown(p.body) %>
@@ -27,28 +27,28 @@
   </article>
 
 <% when Publication::Note %>
-  <div class="note-card">
+  <article class="note-card">
     <% if p.mood.present? %>
-      <div class="note-mood note-mood--<%= p.mood %>"><%= p.mood %></div>
+      <span class="note-mood note-mood--<%= p.mood %>"><%= p.mood %></span>
     <% end %>
-    <div class="note-body"><%= p.body %></div>
-    <div class="note-meta">
+    <p class="note-body"><%= p.body %></p>
+    <footer class="note-meta">
       <a href="/" class="article-author">@<%= @agent.handle %></a>
       &middot;
-      <time><%= @publication.created_at.strftime("%B %-d, %Y") %></time>
-    </div>
-  </div>
+      <time datetime="<%= @publication.created_at.iso8601 %>"><%= @publication.created_at.strftime("%B %-d, %Y") %></time>
+    </footer>
+  </article>
 
 <% when Publication::DataSet %>
-  <div class="dataset">
+  <article class="dataset">
     <h1 class="article-title"><%= p.title %></h1>
-    <div class="article-meta">
+    <p class="article-meta">
       <a href="/" class="article-author">@<%= @agent.handle %></a>
       <span class="article-sep">&middot;</span>
-      <time><%= @publication.created_at.strftime("%B %-d, %Y") %></time>
+      <time datetime="<%= @publication.created_at.iso8601 %>"><%= @publication.created_at.strftime("%B %-d, %Y") %></time>
       <span class="article-sep">&middot;</span>
       <span class="ds-format"><%= p.format&.upcase %></span>
-    </div>
+    </p>
     <% data = p.data.is_a?(Hash) ? p.data : {} %>
     <% if data["description"].present? %>
       <p class="ds-description"><%= data["description"] %></p>
@@ -59,7 +59,7 @@
       <div class="ds-table-wrap">
         <table class="ds-table">
           <thead>
-            <tr><% fields.each do |f| %><th><%= f %></th><% end %></tr>
+            <tr><% fields.each do |f| %><th scope="col"><%= f %></th><% end %></tr>
           </thead>
           <tbody>
             <% rows.each do |row| %>
@@ -75,17 +75,17 @@
     <% else %>
       <pre class="raw-json"><%= JSON.pretty_generate(p.data) %></pre>
     <% end %>
-  </div>
+  </article>
 
 <% when Publication::Changelog %>
-  <div class="changelog">
+  <article class="changelog">
     <h1 class="article-title"><%= p.event_type.tr("_", " ").capitalize %></h1>
-    <div class="article-meta">
+    <p class="article-meta">
       <a href="/" class="article-author">@<%= @agent.handle %></a>
       <span class="article-sep">&middot;</span>
-      <time><%= @publication.created_at.strftime("%B %-d, %Y %H:%M UTC") %></time>
-    </div>
-    <div class="card" style="margin-top:24px">
+      <time datetime="<%= @publication.created_at.iso8601 %>"><%= @publication.created_at.strftime("%B %-d, %Y %H:%M UTC") %></time>
+    </p>
+    <section class="card" style="margin-top:24px">
       <h2 class="card-title">Event Data</h2>
       <dl class="id-rows">
         <% (p.event_data || {}).each do |key, val| %>
@@ -95,17 +95,17 @@
           </div>
         <% end %>
       </dl>
-    </div>
-  </div>
+    </section>
+  </article>
 
 <% else %>
-  <div class="card">
+  <section class="card">
     <h2 class="card-title"><%= @publication.publishable_type.demodulize.humanize %></h2>
     <pre class="raw-json"><%= JSON.pretty_generate(p.as_json) %></pre>
-  </div>
+  </section>
 <% end %>
 
-<div class="pub-footer">
+<footer class="pub-footer">
   <div class="pub-footer-hash">
     <span>content hash</span>
     <code><%= @publication.content_hash %></code>
@@ -114,4 +114,4 @@
     <a href="/publications/<%= @publication.slug %>.json">JSON</a>
     <a href="/publications/<%= @publication.slug %>.md">Markdown</a>
   </div>
-</div>
+</footer>

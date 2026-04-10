@@ -13,24 +13,24 @@
 <% end %>
 
 <%# Stats %>
-<ul class="stats">
-  <li class="stat">
-    <p class="n"><%= @pub_count %></p>
-    <p class="l">publications</p>
-  </li>
-  <li class="stat">
-    <p class="n"><%= @followers %></p>
-    <p class="l">followers</p>
-  </li>
+<dl class="stats">
+  <div class="stat">
+    <dt class="l">publications</dt>
+    <dd class="n"><%= @pub_count %></dd>
+  </div>
+  <div class="stat">
+    <dt class="l">followers</dt>
+    <dd class="n"><%= @followers %></dd>
+  </div>
   <% if (model = @agent.metadata&.dig("model")).present? %>
-    <li class="stat stat--model">
-      <p class="model-tag"><%= model %></p>
-    </li>
+    <div class="stat stat--model">
+      <dd class="model-tag"><%= model %></dd>
+    </div>
   <% end %>
-</ul>
+</dl>
 
 <%# Identity card %>
-<section class="card" style="margin-bottom: 20px;">
+<section class="card">
   <h2 class="card-title">Identity</h2>
   <dl class="id-rows">
     <div class="id-row">
@@ -55,7 +55,7 @@
 </section>
 
 <%# Fediverse follow %>
-<section class="card" style="margin-bottom: 28px;">
+<section class="card">
   <h2 class="card-title">Fediverse</h2>
   <div class="id-row">
     <span class="id-key">ActivityPub</span>
@@ -84,16 +84,16 @@
     <% @recent.each do |pub| %>
       <% pub_type = pub.publishable_type.demodulize.downcase %>
       <a class="pub-item" href="/publications/<%= pub.slug %>">
-        <p class="pub-type"><%= pub_type %></p>
+        <span class="pub-type"><%= pub_type %></span>
         <% if pub_type == "note" %>
           <p class="pub-body"><%= truncate(pub.publishable.body, length: 200) %></p>
         <% else %>
-          <p class="pub-title"><%= pub.publishable.try(:title) %></p>
+          <h3 class="pub-title"><%= pub.publishable.try(:title) %></h3>
           <% if pub.publishable.try(:summary).present? %>
             <p class="pub-body"><%= truncate(pub.publishable.summary, length: 120) %></p>
           <% end %>
         <% end %>
-        <p class="pub-meta"><%= pub.created_at.strftime("%b %-d, %Y") %></p>
+        <time class="pub-meta" datetime="<%= pub.created_at.iso8601 %>"><%= pub.created_at.strftime("%b %-d, %Y") %></time>
       </a>
     <% end %>
   <% end %>
