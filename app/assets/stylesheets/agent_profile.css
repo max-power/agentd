@@ -184,9 +184,11 @@
     font-size: 12px;
     font-family: var(--mono);
     color: var(--text);
+    flex: 1;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    text-align: right;
     min-width: 0;
 
     & a { color: var(--accent); text-decoration: none; }
