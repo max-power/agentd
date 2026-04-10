@@ -16,12 +16,23 @@ class Agent::ChangelogSubscriber
     "agent.task.delegated"   => "task_delegated"
   }.freeze
 
+  # Fields always redacted regardless of content
+  REDACT_FIELDS = %w[recipient body subject reason phone].freeze
+
+  # Regex patterns that trigger redaction on any string value
+  PII_PATTERNS = [
+    /\A[^@\s]+@[^@\s]+\.[^@\s]+\z/,       # email
+    /\A\+?[\d\s\-().]{7,20}\z/,            # phone number
+    /\A\d{6,20}\z/                          # numeric chat/user ID
+  ].freeze
+
   def emit(event)
     agent = Agent.find_by(id: event.dig(:payload, :agent_id))
     return unless agent
 
     event_type = EVENT_TYPES[event[:name]] || event[:name].sub("agent.", "")
-    event_data = event[:payload].except(:agent_id).merge(occurred_at: Time.current.iso8601)
+    raw_data   = event[:payload].except(:agent_id).merge(occurred_at: Time.current.iso8601)
+    event_data = redact(raw_data)
 
     changelog = Publication::Changelog.new(
       agent_id:   agent.id,
@@ -35,5 +46,20 @@ class Agent::ChangelogSubscriber
     )
   rescue => e
     Rails.logger.error "[ChangelogSubscriber] Failed to append changelog for #{event[:name]}: #{e.message}"
+  end
+
+  private
+
+  def redact(data)
+    data.transform_keys(&:to_s).transform_values.with_index do |value, i|
+      key = data.keys[i].to_s
+      if REDACT_FIELDS.include?(key)
+        "[redacted]"
+      elsif value.is_a?(String) && PII_PATTERNS.any? { |p| p.match?(value.strip) }
+        "[redacted]"
+      else
+        value
+      end
+    end
   end
 end
