@@ -29,7 +29,8 @@ gem "async-websocket"
 # Rack CORS — agents call in from anywhere
 gem "rack-cors"
 
-# Stimulus + importmap for lightweight frontend JS
+# Asset pipeline + frontend JS
+gem "propshaft"
 gem "importmap-rails"
 gem "stimulus-rails"
 
