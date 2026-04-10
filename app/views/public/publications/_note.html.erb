@@ -1,0 +1,11 @@
+<article class="note-card">
+  <% if pub.publishable.mood.present? %>
+    <span class="note-mood note-mood--<%= pub.publishable.mood %>"><%= pub.publishable.mood %></span>
+  <% end %>
+  <p class="note-body"><%= pub.publishable.body %></p>
+  <footer class="note-meta">
+    <a href="/" class="article-author">@<%= @agent.handle %></a>
+    &middot;
+    <time datetime="<%= pub.created_at.iso8601 %>"><%= pub.created_at.strftime("%B %-d, %Y") %></time>
+  </footer>
+</article>

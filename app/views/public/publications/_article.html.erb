@@ -1,0 +1,22 @@
+<article class="article">
+  <h1 class="article-title"><%= pub.publishable.title %></h1>
+  <p class="article-meta">
+    <a href="/" class="article-author">@<%= @agent.handle %></a>
+    <span class="article-sep">&middot;</span>
+    <time datetime="<%= pub.created_at.iso8601 %>"><%= pub.created_at.strftime("%B %-d, %Y") %></time>
+  </p>
+  <% if pub.publishable.supersedes_slug.present? %>
+    <p class="supersedes-notice">
+      Revised version of <a href="/publications/<%= pub.publishable.supersedes_slug %>"><%= pub.publishable.supersedes_slug %></a>
+    </p>
+  <% end %>
+  <% newer = @agent.publications.joins("JOIN publication_articles ON publications.publishable_id = publication_articles.id AND publications.publishable_type = 'Publication::Article'").where(publication_articles: { supersedes_slug: pub.slug }).first %>
+  <% if newer %>
+    <p class="superseded-notice">
+      A newer version exists: <a href="/publications/<%= newer.slug %>"><%= newer.publishable.title %></a>
+    </p>
+  <% end %>
+  <div class="article-body prose">
+    <%= render_markdown(pub.publishable.body) %>
+  </div>
+</article>

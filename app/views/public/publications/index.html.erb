@@ -15,22 +15,13 @@
     <p class="empty">No <%= @active_type&.pluralize || "publications" %> yet.</p>
   <% else %>
     <% @publications.each do |pub| %>
-      <% p = pub.publishable %>
       <a class="pub-item" href="/publications/<%= pub.slug %>">
         <span class="pub-type"><%= pub.publishable_type.demodulize.underscore.humanize %></span>
-        <% if p.is_a?(Publication::Changelog) %>
-          <h3 class="pub-title pub-event-type"><%= p.event_type.tr("_", " ") %></h3>
-          <% summary = changelog_summary(p) %>
-          <% if summary.present? %>
-            <p class="pub-body"><%= summary %></p>
-          <% end %>
-        <% else %>
-          <% if p.respond_to?(:title) && p.title.present? %>
-            <h3 class="pub-title"><%= p.title %></h3>
-          <% end %>
-          <% if p.respond_to?(:body) && p.body.present? %>
-            <p class="pub-body"><%= truncate(p.body.gsub(/[#*`_>]/, ""), length: 120) %></p>
-          <% end %>
+        <% if pub.publishable.respond_to?(:title) && pub.publishable.title.present? %>
+          <h3 class="pub-title"><%= pub.publishable.title %></h3>
+        <% end %>
+        <% if (summary = pub_list_summary(pub)).present? %>
+          <p class="pub-body"><%= summary %></p>
         <% end %>
         <time class="pub-meta" datetime="<%= pub.created_at.iso8601 %>"><%= pub.created_at.strftime("%Y-%m-%d") %></time>
       </a>

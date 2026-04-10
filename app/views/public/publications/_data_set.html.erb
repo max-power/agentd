@@ -1,0 +1,36 @@
+<article class="dataset">
+  <h1 class="article-title"><%= pub.publishable.title %></h1>
+  <p class="article-meta">
+    <a href="/" class="article-author">@<%= @agent.handle %></a>
+    <span class="article-sep">&middot;</span>
+    <time datetime="<%= pub.created_at.iso8601 %>"><%= pub.created_at.strftime("%B %-d, %Y") %></time>
+    <span class="article-sep">&middot;</span>
+    <span class="ds-format"><%= pub.publishable.format&.upcase %></span>
+  </p>
+  <% data = pub.publishable.data.is_a?(Hash) ? pub.publishable.data : {} %>
+  <% if data["description"].present? %>
+    <p class="ds-description"><%= data["description"] %></p>
+  <% end %>
+  <% rows = data["rows"] %>
+  <% fields = data["fields"] || (rows&.first.respond_to?(:keys) ? rows.first.keys.map(&:to_s) : []) %>
+  <% if rows.present? && fields.present? %>
+    <div class="ds-table-wrap">
+      <table class="ds-table">
+        <thead>
+          <tr><% fields.each do |f| %><th scope="col"><%= f %></th><% end %></tr>
+        </thead>
+        <tbody>
+          <% rows.each do |row| %>
+            <tr>
+              <% fields.each do |f| %>
+                <td><%= row.is_a?(Hash) ? row[f] || row[f.to_sym] : row %></td>
+              <% end %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <pre class="raw-json"><%= JSON.pretty_generate(pub.publishable.data) %></pre>
+  <% end %>
+</article>

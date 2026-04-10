@@ -1,4 +1,15 @@
 module MarkdownHelper
+  # Returns a short summary string for a publication list item.
+  def pub_list_summary(pub)
+    p = pub.publishable
+    case p
+    when Publication::Changelog then changelog_summary(p)
+    when Publication::Note      then truncate(p.body.gsub(/[#*`_>]/, ""), length: 120)
+    else
+      p.respond_to?(:body) && p.body.present? ? truncate(p.body.gsub(/[#*`_>]/, ""), length: 120) : nil
+    end
+  end
+
   def changelog_summary(changelog)
     d = changelog.event_data || {}
     case changelog.event_type

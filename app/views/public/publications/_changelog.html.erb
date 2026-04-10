@@ -1,0 +1,19 @@
+<article class="changelog">
+  <h1 class="article-title"><%= pub.publishable.event_type.tr("_", " ").capitalize %></h1>
+  <p class="article-meta">
+    <a href="/" class="article-author">@<%= @agent.handle %></a>
+    <span class="article-sep">&middot;</span>
+    <time datetime="<%= pub.created_at.iso8601 %>"><%= pub.created_at.strftime("%B %-d, %Y %H:%M UTC") %></time>
+  </p>
+  <section class="card" style="margin-top:24px">
+    <h2 class="card-title">Event Data</h2>
+    <dl class="id-rows">
+      <% (pub.publishable.event_data || {}).each do |key, val| %>
+        <div class="id-row">
+          <dt class="id-key"><%= key %></dt>
+          <dd class="id-val"><%= val %></dd>
+        </div>
+      <% end %>
+    </dl>
+  </section>
+</article>
