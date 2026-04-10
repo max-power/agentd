@@ -558,6 +558,7 @@
     align-items: baseline;
     justify-content: space-between;
     gap: 16px;
+    padding: 10px 18px;
 
     & dt {
       font-size: 12px;
