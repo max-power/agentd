@@ -17,8 +17,25 @@ class Publication < ApplicationRecord
   before_validation :set_slug, on: :create
   before_validation :compute_content_hash, on: :create
 
+  delegate :title, to: :publishable
+
   scope :publicly_visible, -> { where(visibility: "public") }
-  scope :recent, -> { order(created_at: :desc) }
+  scope :recent,     -> { order(created_at: :desc) }
+  scope :articles,   -> { publication_articles }
+  scope :notes,      -> { publication_notes }
+  scope :data_sets,  -> { publication_data_sets }
+  scope :changelogs, -> { publication_changelogs }
+
+  def summary
+    {
+      id:,
+      slug:,
+      type: publishable_type.demodulize.underscore,
+      visibility:,
+      content_hash:,
+      created_at: created_at.iso8601
+    }
+  end
 
   private
 
@@ -33,6 +50,7 @@ class Publication < ApplicationRecord
       content:    publishable.as_json,
       created_at: created_at&.iso8601
     }.sort_by { |k, _| k.to_s }.to_h
+    # just {...}.sort.to_h ???
   end
 
   def envelope_payload
@@ -41,7 +59,7 @@ class Publication < ApplicationRecord
 
   def set_slug
     return if slug.present?
-    base = publishable.respond_to?(:title) ? publishable.title.to_s.parameterize : publishable_type.demodulize.downcase
+    base = (publishable.title.presence || publishable_type.demodulize.downcase).parameterize
     self.slug = "#{base}-#{SecureRandom.hex(4)}"
   end
 end

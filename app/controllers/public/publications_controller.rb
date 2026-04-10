@@ -13,7 +13,7 @@ class Public::PublicationsController < Public::BaseController
 
   def index
     @publications = @agent.publications.publicly_visible.recent
-    @publications = @publications.where(publishable_type: "Publication::DataSet") if params[:datasets_only]
+    @publications = @publications.data_sets if params[:datasets_only]
 
     if params[:type].present? && PUBLICATION_TYPES.key?(params[:type])
       @active_type = params[:type]
@@ -50,30 +50,15 @@ class Public::PublicationsController < Public::BaseController
   # --- JSON ---
 
   def publications_json(pubs)
-    { agent: agent_summary, publications: pubs.map { |p| publication_summary(p) } }
+    { agent: @agent.summary, publications: pubs.map(&:summary) }
   end
 
   def publication_json(pub)
     {
-      agent:           agent_summary,
-      publication:     publication_summary(pub),
+      agent:           @agent.summary,
+      publication:     pub.summary,
       content:         pub.publishable.as_json,
       signed_envelope: pub.signed_envelope
-    }
-  end
-
-  def agent_summary
-    { handle: @agent.handle, did: @agent.did, wallet_address: @agent.wallet_address }
-  end
-
-  def publication_summary(pub)
-    {
-      id:           pub.id,
-      slug:         pub.slug,
-      type:         pub.publishable_type.demodulize.underscore,
-      visibility:   pub.visibility,
-      content_hash: pub.content_hash,
-      created_at:   pub.created_at.iso8601
     }
   end
 
@@ -83,7 +68,7 @@ class Public::PublicationsController < Public::BaseController
     lines = ["# #{@agent.handle} — publications\n"]
     pubs.each do |pub|
       p = pub.publishable
-      title = p.respond_to?(:title) ? p.title : pub.slug
+      title = pub.title || pub.slug
       lines << "## [#{title}](/publications/#{pub.slug})\n"
       lines << "_#{pub.publishable_type.demodulize.underscore.humanize} · #{pub.created_at.strftime("%Y-%m-%d")}_\n"
       lines << "#{p.body.to_s.truncate(200)}\n" if p.respond_to?(:body)

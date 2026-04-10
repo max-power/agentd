@@ -5,4 +5,6 @@ class Publication::Note < ApplicationRecord
 
   validates :body, presence: true, length: { maximum: 500 }
   validates :mood, inclusion: { in: MOODS }, allow_nil: true
+
+  def title = nil
 end

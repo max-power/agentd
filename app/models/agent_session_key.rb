@@ -15,7 +15,7 @@ class AgentSessionKey < ApplicationRecord
   end
 
   def revoke!
-    update!(revoked_at: Time.current)
+    touch(:revoked_at)
   end
 
   def touch_used!
