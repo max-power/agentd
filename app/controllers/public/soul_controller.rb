@@ -1,7 +1,6 @@
-class Public::SoulController < ActionController::Base
+class Public::SoulController < ApplicationController
   include MarkdownHelper
 
-  protect_from_forgery with: :null_session
 
   def show
     handle   = request.subdomain.presence || params[:handle]

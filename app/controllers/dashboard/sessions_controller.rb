@@ -1,4 +1,4 @@
-class Dashboard::SessionsController < ActionController::Base
+class Dashboard::SessionsController < ApplicationController
   layout "landing"
   skip_before_action :verify_authenticity_token, only: :create
 

@@ -1,4 +1,4 @@
-class Public::ProfileController < ActionController::Base
+class Public::ProfileController < ApplicationController
   layout "agent_profile"
 
   def show
