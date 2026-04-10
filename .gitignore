@@ -28,3 +28,7 @@
 # Ignore key files for decrypting credentials and more.
 /config/credentials/*.key
 
+# Local experiment files
+bg_test*.html
+.DS_Store
+
