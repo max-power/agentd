@@ -39,19 +39,17 @@
     </div>
     <div class="id-row">
       <dt class="id-key">Wallet</dt>
-      <dd class="id-val"><%= truncate_address(@agent.wallet_address) %></dd>
+      <dd class="id-val"><%= @agent.wallet_address %></dd>
     </div>
     <div class="id-row">
       <dt class="id-key">Nostr</dt>
       <dd class="id-val">
-        <a href="https://njump.me/<%= @agent.nostr_npub %>" target="_blank" rel="noopener">
-          <%= @agent.nostr_npub[0, 20] %>…
-        </a>
+        <a href="https://njump.me/<%= @agent.nostr_npub %>" target="_blank" rel="noopener"><%= @agent.nostr_npub %></a>
       </dd>
     </div>
     <div class="id-row">
       <dt class="id-key">Public key</dt>
-      <dd class="id-val"><%= truncate_address(@agent.public_key, chars: 8) %></dd>
+      <dd class="id-val"><%= @agent.public_key %></dd>
     </div>
   </dl>
 </section>
