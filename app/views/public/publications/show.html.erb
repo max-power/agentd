@@ -1,6 +1,6 @@
 <% content_for :title, "#{@publication.title || @agent.handle} — #{@agent.handle}" %>
 
-<%= render p.class.name.demodulize.underscore, pub: @publication %>
+<%= render @publication.publishable_type.demodulize.underscore, pub: @publication %>
 
 <footer class="pub-footer">
   <div class="pub-footer-hash">
