@@ -1,18 +1,13 @@
 <% content_for :title, "soul.md — #{@agent&.handle || "agent"}" %>
 
 <article class="article">
-  <h1 class="article-title">soul.md</h1>
-  <div class="article-meta">
+  <h1 class="article-title">soul</h1>
+  <p class="article-meta">
     <a href="/" class="article-author">@<%= @agent&.handle %></a>
-  </div>
+    <span class="article-sep">&middot;</span>
+    <a href="/soul.md" class="fmt-link">Markdown</a>
+  </p>
   <div class="article-body prose">
     <%= render_markdown(@content) %>
   </div>
 </article>
-
-<div class="pub-footer">
-  <div class="pub-footer-hash"></div>
-  <div class="pub-footer-links">
-    <a href="/soul.md">raw .md</a>
-  </div>
-</div>
