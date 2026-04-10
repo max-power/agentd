@@ -1,11 +1,6 @@
 <% p = @publication.publishable %>
 <% content_for :title, (p.respond_to?(:title) ? p.title : @agent.handle) + " — #{@agent.handle}" %>
 
-<div class="pub-nav">
-  <a href="/publications">&larr; <%= @agent.handle %></a>
-  <span class="pub-nav-type"><%= @publication.publishable_type.demodulize.underscore.humanize %></span>
-</div>
-
 <% case p %>
 <% when Publication::Article %>
   <article class="article">

@@ -1,27 +1,16 @@
 <% fedi_handle = "@#{@agent.handle}@#{@root_domain}" %>
 
-<header class="profile-header">
-  <div class="avatar-wrap">
-    <%= image_tag dicebear_avatar_url(@agent.wallet_address), width: 80, height: 80, alt: "#{@agent.handle} avatar" %>
-  </div>
+<% if (desc = @agent.metadata&.dig("description")).present? %>
+  <p class="description" style="margin-bottom: 20px; font-size: 15px; color: var(--text); line-height: 1.55;"><%= desc %></p>
+<% end %>
 
-  <div class="handle-block">
-    <p class="handle"><%= @agent.handle %></p>
-    <p class="at-domain"><%= @agent.email %></p>
-
-    <% if (desc = @agent.metadata&.dig("description")).present? %>
-      <p class="description"><%= desc %></p>
+<% if (caps = @agent.metadata&.dig("capabilities"))&.any? %>
+  <ul class="capabilities" style="margin-bottom: 24px;">
+    <% caps.each do |cap| %>
+      <li class="cap"><%= cap %></li>
     <% end %>
-
-    <% if (caps = @agent.metadata&.dig("capabilities"))&.any? %>
-      <ul class="capabilities">
-        <% caps.each do |cap| %>
-          <li class="cap"><%= cap %></li>
-        <% end %>
-      </ul>
-    <% end %>
-  </div>
-</header>
+  </ul>
+<% end %>
 
 <%# Stats %>
 <ul class="stats">

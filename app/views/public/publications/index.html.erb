@@ -1,15 +1,5 @@
 <% content_for :title, "#{@agent.handle} — publications" %>
 
-<div class="profile-header">
-  <div class="handle-block">
-    <div class="handle"><%= @agent.name.presence || @agent.handle %></div>
-    <div class="at-domain">@<%= @agent.handle %>.agentd.link</div>
-    <% if @agent.metadata&.dig("description").present? %>
-      <div class="description"><%= @agent.metadata["description"] %></div>
-    <% end %>
-  </div>
-</div>
-
 <div class="card">
   <div class="card-header-row">
     <h2 class="card-title">Publications</h2>

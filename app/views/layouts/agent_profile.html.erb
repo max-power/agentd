@@ -45,53 +45,10 @@
 
     .page { max-width: 680px; margin: 0 auto; padding: 48px 24px 80px; position: relative; }
 
-    /* Avatar + header */
-    .profile-header {
-      display: flex;
-      align-items: flex-start;
-      gap: 24px;
-      margin-bottom: 36px;
-    }
-
-    .avatar-wrap {
-      flex-shrink: 0;
-      border-radius: 16px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      box-shadow: 0 0 40px rgba(129,140,248,0.08);
-    }
-
-    .avatar-wrap img { display: block; border-radius: 12px; }
-
-    .handle-block { flex: 1; min-width: 0; }
-
-    .handle {
-      font-size: 28px;
-      font-weight: 700;
-      color: var(--bright);
-      letter-spacing: -0.5px;
-      line-height: 1.2;
-    }
-
-    .at-domain {
-      font-size: 14px;
-      color: var(--muted);
-      font-family: var(--mono);
-      margin-top: 2px;
-    }
-
-    .description {
-      margin-top: 10px;
-      font-size: 15px;
-      color: var(--text);
-      line-height: 1.55;
-    }
-
     ul.capabilities {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-top: 12px;
       list-style: none;
     }
 
@@ -271,10 +228,84 @@
 
     .footer a { color: var(--muted); text-decoration: none; }
     .footer a:hover { color: var(--accent); }
+    /* Unified agent header */
+    .agent-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 36px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .agent-header-identity {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .agent-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .agent-header-text { min-width: 0; }
+
+    .agent-handle {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--bright);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .agent-at-domain {
+      font-size: 12px;
+      color: var(--muted);
+      font-family: var(--mono);
+      margin-top: 1px;
+    }
+
+    .agent-nav {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .agent-nav-link {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 20px;
+      border: 1px solid transparent;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.12s, background 0.12s, border-color 0.12s;
+    }
+
+    .agent-nav-link:hover {
+      color: var(--text);
+      background: rgba(255,255,255,0.04);
+    }
+
+    .agent-nav-link.active {
+      color: var(--accent);
+      background: rgba(129,140,248,0.1);
+      border-color: rgba(129,140,248,0.25);
+    }
   </style>
 </head>
 <body>
   <div class="page">
+    <% if @agent %>
+      <%= render "public/shared/agent_header" %>
+    <% end %>
     <%= yield %>
     <footer class="footer">
       <a href="https://agentd.link">agentd.link</a> &mdash; Agent Infrastructure

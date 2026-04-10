@@ -1,10 +1,5 @@
 <% content_for :title, "soul.md — #{@agent&.handle || "agent"}" %>
 
-<div class="pub-nav">
-  <a href="/">&larr; <%= @agent&.handle %></a>
-  <span class="pub-nav-type">soul.md</span>
-</div>
-
 <article class="prose soul-prose">
   <%= render_markdown(@content) %>
 </article>
