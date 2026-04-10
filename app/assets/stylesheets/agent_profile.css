@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Martian+Mono:wght@300;400;500;600&display=swap");
+
 @layer tokens, layout, components, states;
 
 /* ── Tokens ─────────────────────────────────────────────── */
@@ -14,7 +16,7 @@
     --bright: #ffffff;
     --accent: #818cf8;
     --green:  #34d399;
-    --mono: "SF Mono", "Fira Code", Menlo, monospace;
+    --mono: "Martian Mono", "SF Mono", Menlo, monospace;
     --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   }
 
