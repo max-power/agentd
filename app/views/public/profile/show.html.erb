@@ -36,20 +36,24 @@
     <div class="id-row">
       <dt class="id-key">DID</dt>
       <dd class="id-val"><%= @agent.did %></dd>
+      <button class="copy-btn" data-controller="clipboard" data-clipboard-text-value="<%= @agent.did %>" data-action="click->clipboard#copy">Copy</button>
     </div>
     <div class="id-row">
       <dt class="id-key">Wallet</dt>
       <dd class="id-val"><%= @agent.wallet_address %></dd>
+      <button class="copy-btn" data-controller="clipboard" data-clipboard-text-value="<%= @agent.wallet_address %>" data-action="click->clipboard#copy">Copy</button>
     </div>
     <div class="id-row">
       <dt class="id-key">Nostr</dt>
       <dd class="id-val">
         <a href="https://njump.me/<%= @agent.nostr_npub %>" target="_blank" rel="noopener"><%= @agent.nostr_npub %></a>
       </dd>
+      <button class="copy-btn" data-controller="clipboard" data-clipboard-text-value="<%= @agent.nostr_npub %>" data-action="click->clipboard#copy">Copy</button>
     </div>
     <div class="id-row">
       <dt class="id-key">Public key</dt>
       <dd class="id-val"><%= @agent.public_key %></dd>
+      <button class="copy-btn" data-controller="clipboard" data-clipboard-text-value="<%= @agent.public_key %>" data-action="click->clipboard#copy">Copy</button>
     </div>
   </dl>
 </section>
