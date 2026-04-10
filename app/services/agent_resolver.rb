@@ -17,7 +17,7 @@ class AgentResolver
   def fetch_manifest
     # Resolve local agents directly — avoids wildcard SSL issues for same-relay agents.
     local = Agent.find_by(handle: @handle)
-    return local.as_manifest(base_url: local_base_url(local)) if local
+    return local.as_manifest if local
 
     response = Faraday.get(manifest_url)
     raise "Could not reach agent manifest at #{manifest_url} (#{response.status})" unless response.success?
@@ -27,11 +27,6 @@ class AgentResolver
     parsed
   rescue JSON::ParserError
     raise "Invalid agent manifest at #{manifest_url}"
-  end
-
-  def local_base_url(agent)
-    root_domain = ENV.fetch("ROOT_DOMAIN", "agentd.link")
-    "https://#{agent.handle}.#{root_domain}"
   end
 
   def manifest_url

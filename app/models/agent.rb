@@ -26,7 +26,7 @@ class Agent < ApplicationRecord
     self[:soul].presence || default_soul_md
   end
 
-  def as_manifest(base_url:)
+  def as_manifest(base_url: "https://#{subdomain_host}")
     {
       "did"            => did,
       "handle"         => handle,
