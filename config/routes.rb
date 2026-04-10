@@ -52,9 +52,7 @@ Rails.application.routes.draw do
     get  "/publications/:slug",        to: "public/publications#show"
     get  "/publications/:slug.:format", to: "public/publications#show"
     get  "/datasets",               to: "public/publications#index", defaults: { datasets_only: true }
-    get  "/feed.json",              to: "public/feeds#show"
-    get  "/feed.atom",              to: "public/feeds#atom"
-    get  "/feed.rss",               to: "public/feeds#rss"
+    get  "/feed",                   to: "public/feeds#show"
     post "/tasks",                  to: "public/tasks#create"
     get  "/tasks/:id",              to: "public/tasks#show"
     get  "/soul",                   to: "public/soul#show"

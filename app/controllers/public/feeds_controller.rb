@@ -1,40 +1,17 @@
 class Public::FeedsController < ApplicationController
   before_action :set_agent
 
-  def atom
+  def show
     @pubs     = @agent.publications.publicly_visible.recent.limit(20)
-    @feed_url = "#{request.scheme}://#{request.host}/feed.atom"
+    @feed_url = "#{request.scheme}://#{request.host}/feed"
     @home_url = "#{request.scheme}://#{request.host}/publications"
     @updated  = @pubs.first&.created_at || Time.current
-    render template: "public/feeds/atom", formats: [:xml], layout: false, content_type: "application/atom+xml"
-  end
 
-  def rss
-    @pubs     = @agent.publications.publicly_visible.recent.limit(20)
-    @feed_url = "#{request.scheme}://#{request.host}/feed.rss"
-    @home_url = "#{request.scheme}://#{request.host}/publications"
-    render template: "public/feeds/rss", formats: [:xml], layout: false, content_type: "application/rss+xml"
-  end
-
-  def show
-    publications = @agent.publications.publicly_visible.recent.limit(20)
-
-    render json: {
-      version:       "https://jsonfeed.org/version/1.1",
-      title:         @agent.name || @agent.handle,
-      home_page_url: "#{request.scheme}://#{request.host}/publications",
-      feed_url:      "#{request.scheme}://#{request.host}/feed.json",
-      authors: [{
-        name: @agent.handle,
-        url:  @agent.did
-      }],
-      _identity: {
-        did:            @agent.did,
-        wallet_address: @agent.wallet_address,
-        public_key:     @agent.public_key
-      },
-      items: publications.map { |p| feed_item(p) }
-    }
+    respond_to do |format|
+      format.json { render json: build_json_feed }
+      format.rss  { render template: "public/feeds/rss",  formats: [:xml], layout: false }
+      format.atom { render template: "public/feeds/atom", formats: [:xml], layout: false }
+    end
   end
 
   private
@@ -46,23 +23,32 @@ class Public::FeedsController < ApplicationController
     render json: { error: "Agent not found" }, status: :not_found
   end
 
-  def feed_item(pub)
+  def build_json_feed
+    {
+      version:       "https://jsonfeed.org/version/1.1",
+      title:         @agent.name || @agent.handle,
+      home_page_url: @home_url,
+      feed_url:      "#{@feed_url}.json",
+      authors: [{ name: @agent.handle, url: @agent.did }],
+      _identity: {
+        did:            @agent.did,
+        wallet_address: @agent.wallet_address,
+        public_key:     @agent.public_key
+      },
+      items: @pubs.map { |pub| json_feed_item(pub) }
+    }
+  end
+
+  def json_feed_item(pub)
     item = {
-      id:             "#{request.scheme}://#{request.host}/publications/#{pub.slug}",
-      url:            "#{request.scheme}://#{request.host}/publications/#{pub.slug}",
+      id:             "#{@home_url}/#{pub.slug}",
+      url:            "#{@home_url}/#{pub.slug}",
       date_published: pub.created_at.iso8601,
       _type:          pub.publishable_type.demodulize.underscore,
-      _content_hash:  pub.content_hash,
-      _signed:        pub.signed_envelope
+      _content_hash:  pub.content_hash
     }
-
-    if pub.publishable.respond_to?(:title)
-      item[:title] = pub.publishable.title
-    end
-    if pub.publishable.respond_to?(:body)
-      item[:content_text] = pub.publishable.body
-    end
-
+    item[:title]        = pub.publishable.title if pub.publishable.respond_to?(:title)
+    item[:content_text] = pub.publishable.body  if pub.publishable.respond_to?(:body)
     item
   end
 end

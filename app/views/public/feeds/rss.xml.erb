@@ -6,7 +6,7 @@
     <description><%= @agent.metadata&.dig("description") || "#{@agent.handle} on agentd.link" %></description>
     <language>en</language>
     <lastBuildDate><%= @pubs.first&.created_at&.rfc2822 || Time.current.rfc2822 %></lastBuildDate>
-    <atom:link href="<%= @feed_url %>" rel="self" type="application/rss+xml"/>
+    <atom:link href="<%= @feed_url %>.rss" rel="self" type="application/rss+xml"/>
 
     <% @pubs.each do |pub| %>
       <% p = pub.publishable %>
