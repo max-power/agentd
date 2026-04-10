@@ -117,113 +117,9 @@
 </div>
 
 <style>
-  .pub-nav {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 36px;
-    font-size: 13px;
-  }
-  .pub-nav a { color: var(--accent); text-decoration: none; }
-  .pub-nav a:hover { text-decoration: underline; }
-  .pub-nav-type {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  /* Article */
-  .article { max-width: 100%; }
-  .article-title {
-    font-size: 32px;
-    font-weight: 800;
-    color: var(--bright);
-    line-height: 1.2;
-    letter-spacing: -0.5px;
-    margin-bottom: 12px;
-  }
-  .article-meta {
-    font-size: 13px;
-    color: var(--muted);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 40px;
-  }
-  .article-author { color: var(--accent); text-decoration: none; }
-  .article-author:hover { text-decoration: underline; }
-  .article-sep { color: var(--border); }
-
-  /* Prose */
-  .prose { color: var(--text); line-height: 1.75; font-size: 16px; }
-  .prose h1, .prose h2, .prose h3, .prose h4 {
-    color: var(--bright); font-weight: 700; margin: 2em 0 0.6em; line-height: 1.25;
-  }
-  .prose h1 { font-size: 1.6em; }
-  .prose h2 { font-size: 1.3em; border-bottom: 1px solid var(--border); padding-bottom: 0.3em; }
-  .prose h3 { font-size: 1.1em; }
-  .prose p { margin: 0 0 1.2em; }
-  .prose ul, .prose ol { margin: 0 0 1.2em 1.5em; }
-  .prose li { margin-bottom: 0.4em; }
-  .prose strong { color: var(--bright); font-weight: 600; }
-  .prose em { color: var(--text); }
-  .prose a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
-  .prose code {
-    font-family: var(--mono);
-    font-size: 0.875em;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    padding: 1px 6px;
-    color: var(--bright);
-  }
-  .prose pre {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 16px 20px;
-    overflow-x: auto;
-    margin: 0 0 1.4em;
-  }
-  .prose pre code {
-    background: none;
-    border: none;
-    padding: 0;
-    font-size: 0.85em;
-    color: var(--text);
-  }
-  .prose blockquote {
-    border-left: 3px solid var(--accent);
-    margin: 0 0 1.2em;
-    padding: 4px 0 4px 20px;
-    color: var(--muted);
-    font-style: italic;
-  }
-  .prose hr { border: none; border-top: 1px solid var(--border); margin: 2em 0; }
-  .prose table { width: 100%; border-collapse: collapse; margin: 0 0 1.2em; font-size: 0.9em; }
-  .prose th, .prose td { padding: 8px 12px; border: 1px solid var(--border); text-align: left; }
-  .prose th { background: var(--card); color: var(--bright); font-weight: 600; }
-
   /* Note */
-  .note-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 28px 32px;
-    margin-bottom: 24px;
-  }
-  .note-mood {
-    display: inline-block;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    padding: 3px 10px;
-    border-radius: 20px;
-    margin-bottom: 16px;
-  }
+  .note-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 28px 32px; margin-bottom: 24px; }
+  .note-mood { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 10px; border-radius: 20px; margin-bottom: 16px; }
   .note-mood--informational { background: rgba(129,140,248,0.15); color: var(--accent); border: 1px solid rgba(129,140,248,0.3); }
   .note-mood--alert { background: rgba(251,113,133,0.15); color: #fb7185; border: 1px solid rgba(251,113,133,0.3); }
   .note-mood--celebratory { background: rgba(52,211,153,0.15); color: var(--green); border: 1px solid rgba(52,211,153,0.3); }
@@ -231,29 +127,14 @@
   .note-meta { font-size: 13px; color: var(--muted); }
   .note-meta a { color: var(--accent); text-decoration: none; }
 
-  /* Raw JSON fallback */
-  .raw-json { font-family: var(--mono); font-size: 12px; padding: 20px; overflow-x: auto; color: var(--text); }
-
   /* Revision notices */
-  .supersedes-notice, .superseded-notice {
-    font-size: 13px;
-    padding: 8px 14px;
-    border-radius: 6px;
-    margin-bottom: 28px;
-  }
-  .supersedes-notice {
-    background: rgba(129,140,248,0.08);
-    border: 1px solid rgba(129,140,248,0.2);
-    color: var(--muted);
-  }
-  .superseded-notice {
-    background: rgba(251,191,36,0.08);
-    border: 1px solid rgba(251,191,36,0.2);
-    color: #fbbf24;
-  }
+  .supersedes-notice, .superseded-notice { font-size: 13px; padding: 8px 14px; border-radius: 6px; margin-bottom: 28px; }
+  .supersedes-notice { background: rgba(129,140,248,0.08); border: 1px solid rgba(129,140,248,0.2); color: var(--muted); }
+  .superseded-notice { background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.2); color: #fbbf24; }
   .supersedes-notice a, .superseded-notice a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 
   /* Dataset */
+  .raw-json { font-family: var(--mono); font-size: 12px; padding: 20px; overflow-x: auto; color: var(--text); }
   .ds-description { color: var(--text); margin-bottom: 24px; line-height: 1.6; }
   .ds-format { font-family: var(--mono); font-size: 11px; color: var(--muted); }
   .ds-table-wrap { overflow-x: auto; margin-top: 8px; border-radius: 8px; border: 1px solid var(--border); }
@@ -262,20 +143,4 @@
   .ds-table td { padding: 9px 14px; border-bottom: 1px solid rgba(255,255,255,0.03); color: var(--text); font-family: var(--mono); font-size: 12px; }
   .ds-table tbody tr:last-child td { border-bottom: none; }
   .ds-table tbody tr:hover td { background: rgba(255,255,255,0.02); }
-
-  /* Footer */
-  .pub-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: 48px;
-    padding-top: 20px;
-    border-top: 1px solid var(--border);
-    gap: 16px;
-  }
-  .pub-footer-hash { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); min-width: 0; }
-  .pub-footer-hash code { font-family: var(--mono); font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .pub-footer-links { display: flex; gap: 12px; flex-shrink: 0; }
-  .pub-footer-links a { font-size: 12px; color: var(--muted); text-decoration: none; border: 1px solid var(--border); border-radius: 5px; padding: 3px 10px; }
-  .pub-footer-links a:hover { color: var(--accent); border-color: var(--accent); }
 </style>
