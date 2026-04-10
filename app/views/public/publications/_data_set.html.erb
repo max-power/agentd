@@ -6,6 +6,9 @@
     <time datetime="<%= pub.created_at.iso8601 %>"><%= pub.created_at.strftime("%B %-d, %Y") %></time>
     <span class="article-sep">&middot;</span>
     <span class="ds-format"><%= pub.publishable.format&.upcase %></span>
+    <span class="article-sep">&middot;</span>
+    <a href="/publications/<%= pub.slug %>.json" class="fmt-link">JSON</a>
+    <a href="/publications/<%= pub.slug %>.md"   class="fmt-link">Markdown</a>
   </p>
   <% data = pub.publishable.data.is_a?(Hash) ? pub.publishable.data : {} %>
   <% if data["description"].present? %>
