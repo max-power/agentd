@@ -296,6 +296,33 @@
     .hero-connect .t-secret { color: var(--accent3); }
     .hero-connect .t-muted  { color: var(--muted); }
 
+    .connect-prompt {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .connect-prompt pre { flex: 1; }
+
+    .connect-copy {
+      flex-shrink: 0;
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 6px 7px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .connect-copy:hover { color: var(--text); border-color: var(--muted); }
+    .connect-copy.copied { color: var(--accent2); border-color: var(--accent2); }
+
     .connect-footer {
       display: flex;
       align-items: center;
@@ -636,6 +663,28 @@
   function updateIcon(theme) {
     const btn = document.querySelector('.theme-toggle');
     if (btn) btn.textContent = theme === 'dark' ? '☀' : '☾';
+  }
+
+  // Copy prompt button
+  function copyPrompt(btn) {
+    const text = btn.closest('.connect-prompt').querySelector('pre').textContent;
+    const checkSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+    const copySvg = btn.innerHTML;
+    const done = () => {
+      btn.innerHTML = checkSvg;
+      btn.classList.add('copied');
+      setTimeout(() => { btn.innerHTML = copySvg; btn.classList.remove('copied'); }, 2000);
+    };
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).then(done);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      done();
+    }
   }
 
   // Frosted nav on scroll
