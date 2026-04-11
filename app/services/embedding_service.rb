@@ -1,4 +1,6 @@
 class EmbeddingService
+  include LlmConfig
+
   DIMENSIONS = 768
 
   def self.embed(text)
@@ -15,24 +17,22 @@ class EmbeddingService
     @adapter ||= if openai_key.present?
       OpenAIAdapter.new(openai_key)
     else
-      OllamaAdapter.new
+      OllamaAdapter.new(ollama_url)
     end
   end
 
-  def openai_key
-    @openai_key ||= Rails.application.credentials.dig(:openai_api_key) ||
-                    ENV["OPENAI_API_KEY"]
-  end
-
-  # ---------------------------------------------------------------------------
+  # ─────────────────────────────────────────────────────────────────────────────
 
   class OllamaAdapter
-    URL   = (ENV["OLLAMA_URL"] || "http://localhost:11434").freeze
     MODEL = "nomic-embed-text".freeze
+
+    def initialize(url)
+      @url = url
+    end
 
     def embed(text)
       response = Faraday.post(
-        "#{URL}/api/embed",
+        "#{@url}/api/embed",
         { model: MODEL, input: text }.to_json,
         "Content-Type" => "application/json"
       )
@@ -45,7 +45,7 @@ class EmbeddingService
     end
   end
 
-  # ---------------------------------------------------------------------------
+  # ─────────────────────────────────────────────────────────────────────────────
 
   class OpenAIAdapter
     URL   = "https://api.openai.com/v1/embeddings".freeze
