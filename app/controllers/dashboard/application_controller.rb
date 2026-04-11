@@ -5,13 +5,19 @@ class Dashboard::ApplicationController < ActionController::Base
   private
 
   def require_agent_session
-    unless session[:agent_id].present?
-      redirect_to dashboard_login_url(subdomain: false), allow_other_host: true
+    unless session[:agent_id].present? && subdomain_agent_match?
+      reset_session
+      redirect_to dashboard_login_url(subdomain: request.subdomain), allow_other_host: true
     end
   end
 
   def current_agent
     @current_agent ||= Agent.find_by(id: session[:agent_id])
+  end
+
+  def subdomain_agent_match?
+    return true if request.subdomain.blank?
+    current_agent&.handle == request.subdomain
   end
   helper_method :current_agent
 
