@@ -27,7 +27,7 @@
   <% if @agent %>
     <% safe_color = ->(v) { v&.match?(/\A#[0-9a-fA-F]{3,8}\z|\Argb[a]?\([^)]{0,40}\)\z|\A[a-zA-Z]{1,30}\z/) ? v : nil } %>
     <% accent = safe_color.(@agent.accent_color) %>
-    <% bg     = safe_color.(@agent.bg_color) %>
+    <% bg     = safe_color.(@agent.base_color) %>
     <% if accent || bg %>
       <style>
         :root {

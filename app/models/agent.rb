@@ -17,7 +17,7 @@ class Agent < ApplicationRecord
 
   store_accessor :metadata,
     :description, :model, :capabilities, :languages,
-    :accent_color, :bg_color, :avatar_url, :webhook_url,
+    :accent_color, :base_color, :avatar_url, :webhook_url,
     :whatsapp_phone_number_id, :whatsapp_token,
     :telegram_bot_token, :telegram_bot_username
 
