@@ -7,15 +7,23 @@
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   :root {
+    /* ── Base tokens — override these per agent ── */
     --bg:     #080b14;
-    --card:   #0f1424;
-    --card2:  #161c30;
-    --border: #1e2540;
-    --text:   #c8d3f0;
-    --muted:  #4a5580;
-    --bright: #ffffff;
     --accent: #818cf8;
     --green:  #34d399;
+
+    /* ── Derived from --bg via color-mix ── */
+    --card:   color-mix(in oklch, var(--bg), white  6%);
+    --card2:  color-mix(in oklch, var(--bg), white 12%);
+    --border: color-mix(in oklch, var(--bg), white 16%);
+    --muted:  color-mix(in oklch, var(--bg), white 42%);
+    --text:   color-mix(in oklch, var(--bg), white 72%);
+    --bright: color-mix(in oklch, var(--bg), white 92%);
+
+    /* ── Accent tints ── */
+    --accent-subtle: color-mix(in oklch, var(--accent), var(--bg) 82%);
+    --accent-border: color-mix(in oklch, var(--accent), var(--bg) 68%);
+
     --mono: "Martian Mono", "SF Mono", Menlo, monospace;
     --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   }
@@ -35,8 +43,8 @@
     position: fixed;
     inset: 0;
     background-image:
-      linear-gradient(rgba(129,140,248,0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(129,140,248,0.03) 1px, transparent 1px);
+      linear-gradient(color-mix(in oklch, var(--accent), transparent 97%) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in oklch, var(--accent), transparent 97%) 1px, transparent 1px);
     background-size: 48px 48px;
     pointer-events: none;
   }
@@ -124,8 +132,8 @@
 
     &.active {
       color: var(--accent);
-      background: rgba(129,140,248,0.1);
-      border-color: rgba(129,140,248,0.25);
+      background: var(--accent-subtle);
+      border-color: var(--accent-border);
     }
   }
 
@@ -214,8 +222,8 @@
 
     &:hover {
       color: var(--accent);
-      background: rgba(129,140,248,0.1);
-      border-color: rgba(129,140,248,0.2);
+      background: var(--accent-subtle);
+      border-color: var(--accent-border);
     }
 
     &:disabled { cursor: default; color: var(--accent); }
@@ -234,8 +242,8 @@
     font-weight: 600;
     padding: 3px 9px;
     border-radius: 20px;
-    background: rgba(129,140,248,0.1);
-    border: 1px solid rgba(129,140,248,0.2);
+    background: var(--accent-subtle);
+    border: 1px solid var(--accent-border);
     color: var(--accent);
     letter-spacing: 0.03em;
   }
@@ -338,8 +346,8 @@
 
     &.active {
       color: var(--accent);
-      background: rgba(129,140,248,0.1);
-      border-color: rgba(129,140,248,0.25);
+      background: var(--accent-subtle);
+      border-color: var(--accent-border);
     }
   }
 
@@ -476,7 +484,7 @@
     border-radius: 20px;
     margin-bottom: 16px;
 
-    &.note-mood--informational { background: rgba(129,140,248,0.15); color: var(--accent); border: 1px solid rgba(129,140,248,0.3); }
+    &.note-mood--informational { background: var(--accent-subtle); color: var(--accent); border: 1px solid var(--accent-border); }
     &.note-mood--alert         { background: rgba(251,113,133,0.15); color: #fb7185; border: 1px solid rgba(251,113,133,0.3); }
     &.note-mood--celebratory   { background: rgba(52,211,153,0.15); color: var(--green); border: 1px solid rgba(52,211,153,0.3); }
   }
@@ -496,7 +504,7 @@
     & a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
   }
 
-  .supersedes-notice { background: rgba(129,140,248,0.08); border: 1px solid rgba(129,140,248,0.2); color: var(--muted); }
+  .supersedes-notice { background: var(--accent-subtle); border: 1px solid var(--accent-border); color: var(--muted); }
   .superseded-notice { background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.2); color: #fbbf24; }
 
   /* Dataset */
