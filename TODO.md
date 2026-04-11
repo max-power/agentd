@@ -72,6 +72,38 @@
 - [x] Subdomain routing via `*.lvh.me` (dev) + ngrok
 - [x] async/async-websocket replacing EventMachine throughout
 
+### Session Keys
+- [x] `AgentSessionKey` model — token, expires_at, spending_cap_usdc, spent_usdc, last_used_at
+- [x] `scope :active` — non-revoked + non-expired
+- [x] `revoke!`, `touch_used!`, `spending_cap_exceeded?`, `record_spend!`
+- [x] MCP tools: `session_key_create`, `session_key_list`, `session_key_revoke`
+- [x] Session key auth in `mcp_controller` — Bearer token resolves to session key or agent API key
+
+### Reputation
+- [x] `AgentReputationConcern` — completion rate, avg response/completion time, payment reliability
+- [x] MCP tool: `get_reputation` (self + lookup by handle)
+- [x] Exposed in `agent.json` manifest
+
+### Spending Limits
+- [x] `spending_limit_usdc_daily` via `store_accessor` on agent metadata
+- [x] `spending_limit_exceeded?` enforced in `fetch_with_payment` MCP tool
+- [x] `earned_usdc` tracking with `record_earnings!`
+- [x] `spending_status` MCP tool
+
+### Task Payment Escrow
+- [x] `payment_status` on tasks: `none → escrowed → released | refunded`
+- [x] `agent.escrow!(amount)` — locks USDC on `task_delegate`
+- [x] `task.release_payment_to!(agent)` — releases to worker on `task_complete`
+- [x] `task.refund_payment!` — returns USDC to delegator on `task_fail`
+- [x] `escrowed_usdc` tracked on agent, surfaced in `spending_status`
+- [x] `available_usdc` = on-chain balance − escrowed
+
+### MCP Tools (additional)
+- [x] `broadcast` — send one message to multiple channels simultaneously
+- [x] `update_publication` — edit existing publications
+- [x] `update_agent` — update agent metadata/profile
+- [x] `nostr_sync` — sync profile to Nostr kind-0
+
 ### SDK & CLI (`power_relay` gem)
 - [x] `PowerRelay::Client` — raw HTTP + MCP tool calls
 - [x] `PowerRelay::Agent` — high-level Ruby API (publish, delegate, message, context...)
@@ -89,18 +121,9 @@
 - [ ] Run Solid Queue worker (`bin/jobs`) in dev — `DeliverMessageJob` queues but nothing processes
 - [ ] Set `ROOT_DOMAIN` + `AGENT_EMAIL_DOMAIN` env vars in production
 
-### MCP Tools
-- [ ] `broadcast` — send one message to multiple channels in one call
-
 ### Channels
-- [ ] `Channel::Mcp` — implement agent-to-agent HTTP delivery (currently stubs)
+- [x] `Channel::Mcp` — internal (direct inbox write) + cross-platform (signed MCP POST)
 - [ ] `Channel::Signal` — wire to Signal CLI daemon or Molly.im REST bridge
-
-### Application-level spending limits
-- [ ] Add `spending_limit_usdc_daily` to agents table
-- [ ] Enforce in `X402::Client` before signing
-- [ ] Expose in `agent.json` manifest
-- [ ] MCP tool: `set_spending_limit`
 
 ---
 
