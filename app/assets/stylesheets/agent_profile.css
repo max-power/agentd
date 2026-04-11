@@ -12,13 +12,15 @@
     --accent: #818cf8;
     --green:  #34d399;
 
-    /* ── Derived from --bg via color-mix ── */
-    --card:   color-mix(in oklch, var(--bg), white  6%);
-    --card2:  color-mix(in oklch, var(--bg), white 12%);
-    --border: color-mix(in oklch, var(--bg), white 16%);
-    --muted:  color-mix(in oklch, var(--bg), white 42%);
-    --text:   color-mix(in oklch, var(--bg), white 72%);
-    --bright: color-mix(in oklch, var(--bg), white 92%);
+    /* ── Text: invert bg lightness so dark bg → light text, light bg → dark text ── */
+    --bright: oklch(from var(--bg) clamp(0.05, calc(1 - l + 0.05), 0.98) calc(c * 0.15) h);
+    --text:   oklch(from var(--bg) clamp(0.15, calc(1 - l + 0.15), 0.90) calc(c * 0.50) h);
+    --muted:  oklch(from var(--bg) clamp(0.25, calc(0.5 + (0.5 - l) * 0.6), 0.75) calc(c * 0.60) h);
+
+    /* ── Surfaces: nudge bg toward --text so they work on both dark and light ── */
+    --card:   color-mix(in oklch, var(--bg), var(--text)  6%);
+    --card2:  color-mix(in oklch, var(--bg), var(--text) 11%);
+    --border: color-mix(in oklch, var(--bg), var(--text) 15%);
 
     /* ── Accent tints ── */
     --accent-subtle: color-mix(in oklch, var(--accent), var(--bg) 82%);
