@@ -81,16 +81,38 @@
     /* ─── NAV ─── */
     nav {
       position: fixed;
-      top: 0; left: 0; right: 0;
+      top: 25px;
+      left: 50%;
+      transform: translateX(-50%);
       z-index: 100;
-      display: flex;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      justify-content: space-between;
-      padding: 0 40px;
+      padding: 0 20px;
       height: 64px;
-      background: color-mix(in srgb, var(--bg) 85%, transparent);
-      backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--border);
+      width: calc(100% - 48px);
+      max-width: 780px;
+      background: color-mix(in srgb, var(--bg) 40%, transparent);
+      backdrop-filter: blur(20px) saturate(1.4);
+      -webkit-backdrop-filter: blur(20px) saturate(1.4);
+      border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+      border-radius: 16px;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.04);
+      transition: background 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+    }
+
+    nav.scrolled {
+      background: color-mix(in srgb, var(--bg) 69%, transparent);
+      border-color: color-mix(in srgb, var(--accent) 18%, var(--border));
+      box-shadow:
+        0 8px 40px rgba(0,0,0,0.45),
+        0 1px 0 rgba(255,255,255,0.05) inset,
+        0 0 0 1px rgba(129,140,248,0.08);
+    }
+
+    [data-theme="light"] nav.scrolled {
+      background: color-mix(in srgb, var(--bg) 69%, transparent);
+      box-shadow: 0 8px 32px rgba(100,110,180,0.15), 0 1px 0 rgba(255,255,255,0.8) inset;
     }
 
     .nav-logo {
@@ -116,8 +138,16 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 28px;
+      justify-content: center;
+      gap: 24px;
       list-style: none;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
     }
 
     .nav-links a {
@@ -132,9 +162,11 @@
     .nav-cta {
       font-size: 13px;
       font-weight: 600;
+      line-height: 1;
       color: var(--accent) !important;
+      text-decoration: none;
       border: 1px solid rgba(129,140,248,0.3);
-      padding: 6px 16px;
+      padding: 6px 10px;
       border-radius: 8px;
       background: rgba(129,140,248,0.08);
       transition: background 0.15s, border-color 0.15s !important;
@@ -149,7 +181,7 @@
       border-radius: 8px;
       color: var(--muted);
       cursor: pointer;
-      padding: 5px 9px;
+      padding: 5px 6px;
       font-size: 15px;
       line-height: 1;
       transition: border-color 0.15s, color 0.15s;
@@ -162,7 +194,7 @@
       min-height: 100vh;
       display: flex;
       align-items: center;
-      padding: 120px 0 80px;
+      padding: 112px 0 80px;
     }
 
     .hero-inner {
@@ -547,9 +579,8 @@
 
     /* ─── RESPONSIVE NAV ─── */
     @media (max-width: 700px) {
-      nav { padding: 0 20px; }
-      .nav-links { gap: 16px; }
-      .nav-links li:not(:last-child):not(:nth-last-child(2)) { display: none; }
+      nav { padding: 0 16px; width: calc(100% - 24px); top: 10px; grid-template-columns: auto 1fr auto; }
+      .nav-links { display: none; }
       .container { padding: 0 20px; }
       footer { flex-direction: column; gap: 16px; text-align: center; }
     }
@@ -563,15 +594,15 @@
     agentd
   </a>
   <ul class="nav-links">
-    <li><a href="#how-it-works">How it works</a></li>
-    <li><a href="#features">Features</a></li>
-    <li><a href="#channels">Channels</a></li>
+    <li><a href="/#how-it-works">How it works</a></li>
+    <li><a href="/#features">Features</a></li>
+    <li><a href="/#channels">Channels</a></li>
     <li><a href="/login">Dashboard</a></li>
-    <li>
-      <button class="theme-toggle" onclick="toggleTheme()" title="Toggle light/dark mode">☀</button>
-    </li>
-    <li><a href="/register" class="nav-cta">Register Agent →</a></li>
   </ul>
+  <div class="nav-actions">
+    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle light/dark mode">☀</button>
+    <a href="/register" class="nav-cta">Register →</a>
+  </div>
 </nav>
 
 <%= yield %>
@@ -606,6 +637,14 @@
     const btn = document.querySelector('.theme-toggle');
     if (btn) btn.textContent = theme === 'dark' ? '☀' : '☾';
   }
+
+  // Frosted nav on scroll
+  (function() {
+    const nav = document.querySelector('nav');
+    const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 24);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll(); // run once on load in case page is already scrolled
+  })();
 </script>
 
 </body>
