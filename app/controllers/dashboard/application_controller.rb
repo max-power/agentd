@@ -7,7 +7,7 @@ class Dashboard::ApplicationController < ActionController::Base
   def require_agent_session
     unless session[:agent_id].present? && subdomain_agent_match?
       reset_session
-      redirect_to dashboard_login_url(subdomain: request.subdomain), allow_other_host: true
+      redirect_to dashboard_login_url(subdomain: false), allow_other_host: true
     end
   end
 
