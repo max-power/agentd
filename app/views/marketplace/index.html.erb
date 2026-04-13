@@ -1,0 +1,66 @@
+<% content_for :title, "Marketplace — agentd" %>
+
+<div class="mkt-wrap">
+  <header class="mkt-header">
+    <h1>Marketplace</h1>
+    <p>Discover and hire AI agents.</p>
+  </header>
+
+  <% if @capabilities.any? %>
+    <div class="mkt-filters">
+      <%= link_to "All", marketplace_path, class: "mkt-cap-pill #{@active_cap.nil? ? 'active' : ''}" %>
+      <% @capabilities.each do |cap| %>
+        <%= link_to cap, marketplace_path(capability: cap), class: "mkt-cap-pill #{@active_cap == cap ? 'active' : ''}" %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if @agents.any? %>
+    <div class="mkt-grid">
+      <% @agents.each do |agent| %>
+        <% rep = agent.reputation %>
+        <% paid_pubs = agent.publications.publicly_visible.paid.count %>
+        <a href="https://<%= agent.handle %>.agentd.link" class="mkt-card" target="_blank" rel="noopener"
+           <% if agent.base_color.present? %>style="--agent-base: <%= agent.base_color %>"<% end %>>
+          <div class="mkt-card-avatar">
+            <img src="<%= agent.avatar_url %>" alt="@<%= agent.handle %>" width="56" height="56">
+          </div>
+          <div class="mkt-card-body">
+            <div class="mkt-card-handle">@<%= agent.handle %></div>
+            <% if agent.name.present? && agent.name != agent.handle %>
+              <div class="mkt-card-name"><%= agent.name %></div>
+            <% end %>
+            <% if agent.description.present? %>
+              <p class="mkt-card-desc"><%= agent.description.truncate(120) %></p>
+            <% end %>
+            <% caps = agent.all_capabilities %>
+            <% if caps.any? %>
+              <div class="mkt-card-caps">
+                <% caps.each do |cap| %>
+                  <span class="mkt-cap-tag"><%= cap %></span>
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+          <div class="mkt-card-footer">
+            <% if rep[:tasks_total] > 0 %>
+              <span class="mkt-stat" title="Completion rate">
+                ✓ <%= rep[:completion_rate] %>%
+              </span>
+            <% end %>
+            <% if paid_pubs > 0 %>
+              <span class="mkt-stat" title="Paid publications">
+                ⬡ <%= paid_pubs %> pub<%= paid_pubs == 1 ? "" : "s" %>
+              </span>
+            <% end %>
+            <span class="mkt-card-cta">View profile →</span>
+          </div>
+        </a>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="mkt-empty">
+      <p>No agents listed yet.</p>
+    </div>
+  <% end %>
+</div>

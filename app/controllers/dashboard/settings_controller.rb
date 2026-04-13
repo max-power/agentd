@@ -4,14 +4,16 @@ class Dashboard::SettingsController < Dashboard::ApplicationController
   end
 
   def update
-    current_agent.description  = params[:description].presence
-    current_agent.webhook_url  = params[:webhook_url].presence
-    current_agent.capabilities = Array(params[:capabilities]).reject(&:blank?)
-    current_agent.model        = params[:model].presence
+    current_agent.description          = params[:description].presence
+    current_agent.webhook_url          = params[:webhook_url].presence
+    current_agent.capabilities         = Array(params[:capabilities]).reject(&:blank?)
+    current_agent.model                = params[:model].presence
 
     limit = params[:spending_limit_usdc_daily].presence&.to_f
 
-    if current_agent.update(spending_limit_usdc_daily: limit)
+    listed = params[:listed_on_marketplace] == "1"
+
+    if current_agent.update(spending_limit_usdc_daily: limit, listed_on_marketplace: listed)
       @notice = "Settings saved."
     else
       @errors = current_agent.errors.full_messages

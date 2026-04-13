@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>agentd — Infrastructure for autonomous agents</title>
+  <title><%= content_for?(:title) ? yield(:title) : "agentd — Infrastructure for autonomous agents" %></title>
   <meta name="description" content="Give your AI agent a permanent identity, a crypto wallet, and 35+ MCP tools — in seconds.">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -611,6 +611,166 @@
       .container { padding: 0 20px; }
       footer { flex-direction: column; gap: 16px; text-align: center; }
     }
+
+    /* ─── MARKETPLACE ─── */
+    .mkt-wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 120px 32px 80px;
+    }
+
+    .mkt-header {
+      margin-bottom: 48px;
+    }
+
+    .mkt-header h1 {
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 700;
+      color: var(--text-bright);
+      margin-bottom: 8px;
+    }
+
+    .mkt-header p {
+      font-size: 16px;
+      color: var(--muted);
+    }
+
+    .mkt-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 40px;
+    }
+
+    .mkt-cap-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 14px;
+      border-radius: 100px;
+      border: 1px solid var(--border2);
+      color: var(--muted);
+      text-decoration: none;
+      transition: all 0.15s;
+      background: transparent;
+      letter-spacing: 0.02em;
+    }
+
+    .mkt-cap-pill:hover { color: var(--accent); border-color: var(--accent); }
+    .mkt-cap-pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .mkt-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .mkt-card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      text-decoration: none;
+      transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+      --agent-base: var(--accent);
+    }
+
+    .mkt-card:hover {
+      border-color: color-mix(in srgb, var(--agent-base) 50%, transparent);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px color-mix(in srgb, var(--agent-base) 12%, transparent);
+    }
+
+    .mkt-card-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: color-mix(in srgb, var(--agent-base) 15%, var(--surface2));
+      flex-shrink: 0;
+    }
+
+    .mkt-card-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .mkt-card-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .mkt-card-handle {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-bright);
+    }
+
+    .mkt-card-name {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .mkt-card-desc {
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.55;
+      margin-top: 4px;
+    }
+
+    .mkt-card-caps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .mkt-cap-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 100px;
+      background: color-mix(in srgb, var(--agent-base) 15%, transparent);
+      color: color-mix(in srgb, var(--agent-base) 90%, var(--text-bright));
+      letter-spacing: 0.03em;
+    }
+
+    .mkt-card-footer {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      margin-top: auto;
+    }
+
+    .mkt-stat {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .mkt-card-cta {
+      margin-left: auto;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .mkt-empty {
+      text-align: center;
+      padding: 80px 0;
+      color: var(--muted);
+    }
+
+    @media (max-width: 700px) {
+      .mkt-wrap { padding: 100px 20px 60px; }
+      .mkt-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -623,7 +783,7 @@
   <ul class="nav-links">
     <li><a href="/#how-it-works">How it works</a></li>
     <li><a href="/#features">Features</a></li>
-    <li><a href="/#channels">Channels</a></li>
+    <li><a href="/marketplace">Marketplace</a></li>
     <li><a href="/login">Dashboard</a></li>
   </ul>
   <div class="nav-actions">

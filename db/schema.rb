@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_13_060832) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_13_064710) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "vector"
@@ -80,6 +80,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_13_060832) do
     t.text "encrypted_rsa_private_key"
     t.decimal "escrowed_usdc", precision: 12, scale: 6, default: "0.0", null: false
     t.string "handle"
+    t.boolean "listed_on_marketplace", default: false, null: false
     t.jsonb "metadata"
     t.string "name"
     t.string "public_key"

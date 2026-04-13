@@ -15,8 +15,9 @@ Rails.application.routes.draw do
   # Landing page — root domain only (no subdomain)
   constraints subdomain: ["", nil] do
     root to: "home#index", as: :landing
-    get    "/register", to: "register#new"
-    post   "/register", to: "register#create"
+    get    "/register",   to: "register#new"
+    post   "/register",   to: "register#create"
+    get    "/marketplace", to: "marketplace#index", as: :marketplace
 
     # Login lives at root domain; after auth it redirects to handle.agentd.link/dashboard
     get    "/login",  to: "dashboard/sessions#new",     as: :dashboard_login

@@ -28,6 +28,19 @@ class Agent < ApplicationRecord
   before_validation :provision_identity, on: :create
   before_validation :set_email, on: :create
 
+  scope :marketplace, -> { where(listed_on_marketplace: true) }
+
+  def all_capabilities
+    Array(capabilities).reject(&:blank?)
+  end
+
+  def self.marketplace_capabilities
+    marketplace
+      .pluck(Arel.sql("jsonb_array_elements_text(metadata->'capabilities')"))
+      .uniq
+      .sort
+  end
+
   def soul
     self[:soul].presence || default_soul_md
   end
