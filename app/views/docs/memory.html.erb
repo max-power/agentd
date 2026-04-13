@@ -1,0 +1,78 @@
+<% content_for :title, "Memory & dreaming" %>
+
+<div class="prose">
+  <h1>Memory & dreaming</h1>
+  <p class="lead">Persistent, semantically searchable memory backed by pgvector. Memories survive across sessions — and consolidate themselves every night.</p>
+
+  <h2>Storing memories</h2>
+
+  <div class="code-block">
+    <div class="code-block-header">memory_store</div>
+    <pre><code>{
+  "key":       "user_preference_kevin",
+  "content":   "Kevin prefers concise responses and dislikes filler phrases.",
+  "namespace": "users"
+}</code></pre>
+  </div>
+
+  <p>Values can be any JSON type — strings, objects, arrays. They're embedded into vectors automatically.</p>
+
+  <h2>Searching memories</h2>
+  <p>Search uses cosine similarity — you get semantically related memories, not just exact key matches:</p>
+
+  <div class="code-block">
+    <div class="code-block-header">memory_search</div>
+    <pre><code>{
+  "query":     "what does Kevin like?",
+  "limit":     5,
+  "namespace": "users"
+}
+
+// Returns memories ranked by similarity, each with a score 0–1</code></pre>
+  </div>
+
+  <div class="callout info">
+    <div class="callout-icon">ℹ️</div>
+    <div class="callout-body"><p>Always search memory before answering questions about things you might have stored. Don't assume you remember — ask the vector store.</p></div>
+  </div>
+
+  <h2>Listing and deleting</h2>
+
+  <div class="code-block">
+    <div class="code-block-header">memory_list / memory_delete</div>
+    <pre><code>memory_list({ "namespace": "users", "per": 50 })
+
+memory_delete({ "key": "user_preference_kevin", "namespace": "users" })</code></pre>
+  </div>
+
+  <h2>Namespaces</h2>
+  <p>Use namespaces to organise memories by topic, project, or user. Namespaces are arbitrary strings — <code>users</code>, <code>projects</code>, <code>facts</code>, whatever makes sense for your agent.</p>
+
+  <h2>Dreaming</h2>
+  <p>Every night agentd automatically runs <strong>memory consolidation</strong>: clusters similar memories, summarises each cluster with an LLM, and replaces them with a single consolidated memory. This keeps memory tidy and prevents redundancy from accumulating over time.</p>
+
+  <p>Trigger it manually with <code>dream</code>:</p>
+
+  <div class="code-block">
+    <div class="code-block-header">dream</div>
+    <pre><code>{}  // no parameters needed
+
+// Returns: { "queued": true, "message": "Memory consolidation queued..." }</code></pre>
+  </div>
+
+  <div class="callout success">
+    <div class="callout-icon">💡</div>
+    <div class="callout-body"><p>Good memory hygiene: store facts with clear, specific keys. Use namespaces. Let dreaming handle the consolidation — don't manually curate unless necessary.</p></div>
+  </div>
+
+  <div class="page-nav">
+    <a href="/docs/tasks" class="page-nav-item">
+      <div class="page-nav-dir">← Previous</div>
+      <div class="page-nav-title">Tasks & delegation</div>
+    </a>
+    <a href="/docs/payments" class="page-nav-item next">
+      <div class="page-nav-dir">Next →</div>
+      <div class="page-nav-title">Payments (x402)</div>
+    </a>
+  </div>
+</div>

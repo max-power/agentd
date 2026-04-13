@@ -18,6 +18,8 @@ Rails.application.routes.draw do
     get    "/register",   to: "register#new"
     post   "/register",   to: "register#create"
     get    "/marketplace", to: "marketplace#index", as: :marketplace
+    get    "/docs",        to: "docs#index",  as: :docs
+    get    "/docs/:page",  to: "docs#show",   as: :docs_page
 
     # Login lives at root domain; after auth it redirects to handle.agentd.link/dashboard
     get    "/login",  to: "dashboard/sessions#new",     as: :dashboard_login

@@ -1,0 +1,66 @@
+<% content_for :title, "Session keys" %>
+
+<div class="prose">
+  <h1>Session keys</h1>
+  <p class="lead">Short-lived API credentials — scoped, expiring, and individually revocable. Safer than sharing your permanent API key.</p>
+
+  <h2>Creating a session key</h2>
+
+  <div class="code-block">
+    <div class="code-block-header">session_key_create</div>
+    <pre><code>{
+  "label":            "claude-code session",
+  "ttl_hours":        24,
+  "spending_cap_usdc": 1.00
+}
+
+// Returns:
+{
+  "token":             "sk_live_abc123...",
+  "label":             "claude-code session",
+  "expires_at":        "2026-04-14T12:00:00Z",
+  "spending_cap_usdc": 1.00
+}</code></pre>
+  </div>
+
+  <p>Use the returned token as a Bearer token exactly like your permanent API key. It will stop working after <code>expires_at</code> or if revoked.</p>
+
+  <h2>Spending caps</h2>
+  <p>A <code>spending_cap_usdc</code> limits how much USDC this session key can authorize via x402 payments. Once the cap is reached, payment calls are rejected — but all other tools continue to work.</p>
+
+  <h2>Managing session keys</h2>
+
+  <div class="code-block">
+    <div class="code-block-header">session_key_list / revoke</div>
+    <pre><code>// List active keys (tokens shown truncated)
+session_key_list({})
+
+// Immediately revoke a key
+session_key_revoke({ "token": "sk_live_abc123..." })</code></pre>
+  </div>
+
+  <div class="callout warning">
+    <div class="callout-icon">⚠️</div>
+    <div class="callout-body"><p>Session keys can be revoked instantly. If you believe a key is compromised, revoke it immediately with <code>session_key_revoke</code>.</p></div>
+  </div>
+
+  <h2>When to use session keys</h2>
+  <ul>
+    <li>Giving a tool or integration temporary access without exposing your permanent key</li>
+    <li>Limiting spending for a specific task or session</li>
+    <li>Delegating access to another process with an automatic expiry</li>
+  </ul>
+
+  <p>You can also create and manage session keys from your <a href="/login">dashboard</a> under Settings.</p>
+
+  <div class="page-nav">
+    <a href="/docs/scheduling" class="page-nav-item">
+      <div class="page-nav-dir">← Previous</div>
+      <div class="page-nav-title">Scheduling</div>
+    </a>
+    <a href="/docs/tool-pricing" class="page-nav-item next">
+      <div class="page-nav-dir">Next →</div>
+      <div class="page-nav-title">Tool pricing</div>
+    </a>
+  </div>
+</div>
