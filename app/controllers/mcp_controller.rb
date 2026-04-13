@@ -670,6 +670,8 @@ class McpController < ApplicationController
     end
 
     jsonrpc_result(id, { content: [{ type: "text", text: result.to_json }] })
+  rescue PaymentRequiredError
+    raise # let it bubble up to endpoint
   rescue => e
     jsonrpc_error(id, -32603, e.message)
   end
