@@ -35,6 +35,17 @@ class Public::ReactionsController < Public::BaseController
     end
 
     if reaction.save
+      # Find the reacting agent by DID to emit a changelog event on their side
+      reacting_agent = Agent.find_by(did: signer_did)
+      if reacting_agent
+        Rails.event.notify("agent.reaction.posted",
+          agent_id:      reacting_agent.id,
+          reaction_type: reaction_type,
+          publication_url: request.base_url + "/publications/#{publication.slug}",
+          target_handle: @agent.handle
+        )
+      end
+
       render json: {
         id:            reaction.id,
         reaction_type: reaction.reaction_type,
