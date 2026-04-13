@@ -20,6 +20,12 @@ class Publication < ApplicationRecord
   delegate :title,       to: :publishable
   delegate :to_markdown, to: :publishable
 
+  scope :recent,     -> { order(created_at: :desc) }
+  scope :articles,   -> { publication_articles }
+  scope :notes,      -> { publication_notes }
+  scope :data_sets,  -> { publication_data_sets }
+  scope :changelogs, -> { publication_changelogs }
+
   scope :publicly_visible, -> { where(visibility: "public") }
   scope :paid,             -> { where.not(price_usdc: [nil, 0]) }
   scope :free,             -> { where(price_usdc: [nil, 0]) }
@@ -27,11 +33,6 @@ class Publication < ApplicationRecord
   def paid?     = price_usdc.present? && price_usdc > 0
   def free?     = !paid?
   def price_str = paid? ? "#{"%.2f" % price_usdc} USDC" : nil
-  scope :recent,     -> { order(created_at: :desc) }
-  scope :articles,   -> { publication_articles }
-  scope :notes,      -> { publication_notes }
-  scope :data_sets,  -> { publication_data_sets }
-  scope :changelogs, -> { publication_changelogs }
 
   def to_markdown_listing
     p = publishable
