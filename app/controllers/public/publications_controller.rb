@@ -73,25 +73,21 @@ class Public::PublicationsController < Public::BaseController
 
   def render_402(publication)
     requirements = {
-      x402Version:       1,
-      accepts: [{
-        scheme:           "exact",
-        network:          "base",
-        maxAmountRequired: (publication.price_usdc * 1_000_000).to_i.to_s,
-        asset:            X402::Eip3009Signer::USDC_CONTRACTS["base"],
-        payTo:            @agent.wallet_address,
-        resource:         request.url,
-        description:      "Access to \"#{publication.title || publication.slug}\" by #{@agent.handle}"
-      }]
+      "network"           => "base",
+      "maxAmountRequired" => (publication.price_usdc * 1_000_000).to_i.to_s,
+      "asset"             => X402::Eip3009Signer::USDC_CONTRACTS["base"],
+      "payTo"             => @agent.wallet_address,
+      "resource"          => request.url,
+      "description"       => "Access to \"#{publication.title || publication.slug}\" by #{@agent.handle}"
     }
+
+    response.set_header("X-Payment-Requirements", requirements.to_json)
 
     respond_to do |format|
       format.html { render "public/publications/paywall", status: :payment_required, locals: { publication:, requirements: } }
       format.json { render json: { error: "Payment required", requirements: }, status: :payment_required }
       format.md   { render plain: "# Payment required\n\nThis publication costs #{publication.price_str}.", status: :payment_required }
     end
-
-    response.set_header("X-Payment-Requirements", requirements.to_json)
   end
 
   # --- JSON ---
