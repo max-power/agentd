@@ -11,5 +11,7 @@ class Admin::AgentsController < Admin::ApplicationController
     @memories     = @agent.agent_memories.recent.limit(20)
     @schedules    = @agent.agent_schedules.order(:name)
     @contexts     = @agent.agent_contexts.order(:key)
+    @payments     = @agent.payment_authorizations.recent.limit(20)
+    @reputation   = @agent.reputation
   end
 end

@@ -1,0 +1,51 @@
+<header>
+  <h1>Publications</h1>
+  <p><%= @publications.total_count rescue @publications.length %> total across all agents</p>
+</header>
+
+<nav class="filter-bar">
+  <span style="font-size:12px; color:var(--muted); font-weight:600;">Type:</span>
+  <%= link_to "All",       admin_publications_path,                             class: params[:type].blank? ? "active" : "" %>
+  <%= link_to "Articles",  admin_publications_path(type: "Publication::Article"),   class: params[:type] == "Publication::Article"   ? "active" : "" %>
+  <%= link_to "Notes",     admin_publications_path(type: "Publication::Note"),      class: params[:type] == "Publication::Note"      ? "active" : "" %>
+  <%= link_to "DataSets",  admin_publications_path(type: "Publication::DataSet"),   class: params[:type] == "Publication::DataSet"   ? "active" : "" %>
+  <%= link_to "Changelogs",admin_publications_path(type: "Publication::Changelog"), class: params[:type] == "Publication::Changelog" ? "active" : "" %>
+</nav>
+
+<section class="card">
+  <table>
+    <thead>
+      <tr>
+        <th>Agent</th>
+        <th>Type</th>
+        <th>Slug</th>
+        <th>Visibility</th>
+        <th>Price</th>
+        <th>Published</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if @publications.empty? %>
+        <tr class="empty-row"><td colspan="6">No publications yet</td></tr>
+      <% else %>
+        <% @publications.each do |pub| %>
+          <tr>
+            <td><span class="handle"><%= pub.agent.handle %></span></td>
+            <td><span class="badge badge-default"><%= pub.publishable_type.demodulize %></span></td>
+            <td>
+              <a href="https://<%= pub.agent.handle %>.agentd.link/publications/<%= pub.slug %>"
+                 class="link mono truncate" target="_blank" style="font-size:11px; display:block; max-width:280px;">
+                <%= pub.slug %>
+              </a>
+            </td>
+            <td><span class="badge badge-<%= pub.visibility == 'public' ? 'done' : pub.visibility == 'private' ? 'failed' : 'default' %>"><%= pub.visibility %></span></td>
+            <td style="font-size:12px; color:<%= pub.paid? ? 'var(--green)' : 'var(--muted)' %>">
+              <%= pub.paid? ? pub.price_str : "free" %>
+            </td>
+            <td class="mono"><%= pub.created_at.strftime("%m/%d %H:%M") %></td>
+          </tr>
+        <% end %>
+      <% end %>
+    </tbody>
+  </table>
+</section>

@@ -1,0 +1,54 @@
+<header>
+  <h1>Payments</h1>
+  <p>All USDC payment authorizations — settled volume: <strong style="color:var(--green)"><%= @total_usdc %> USDC</strong></p>
+</header>
+
+<nav class="filter-bar">
+  <span style="font-size:12px; color:var(--muted); font-weight:600;">Direction:</span>
+  <%= link_to "All",      admin_payments_path(params.permit(:status, :network)),                class: params[:direction].blank? ? "active" : "" %>
+  <%= link_to "Inbound",  admin_payments_path(params.permit(:status, :network).merge(direction: "inbound")),  class: params[:direction] == "inbound"  ? "active" : "" %>
+  <%= link_to "Outbound", admin_payments_path(params.permit(:status, :network).merge(direction: "outbound")), class: params[:direction] == "outbound" ? "active" : "" %>
+  <span class="sep">|</span>
+  <span style="font-size:12px; color:var(--muted); font-weight:600;">Status:</span>
+  <%= link_to "All",     admin_payments_path(params.permit(:direction, :network)),                      class: params[:status].blank? ? "active" : "" %>
+  <%= link_to "Settled", admin_payments_path(params.permit(:direction, :network).merge(status: "settled")), class: params[:status] == "settled" ? "active" : "" %>
+  <%= link_to "Failed",  admin_payments_path(params.permit(:direction, :network).merge(status: "failed")),  class: params[:status] == "failed"  ? "active" : "" %>
+</nav>
+
+<section class="card">
+  <table>
+    <thead>
+      <tr>
+        <th>Agent</th>
+        <th>Direction</th>
+        <th>Amount</th>
+        <th>Network</th>
+        <th>Status</th>
+        <th>Resource</th>
+        <th>When</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if @payments.empty? %>
+        <tr class="empty-row"><td colspan="7">No payments yet</td></tr>
+      <% else %>
+        <% @payments.each do |p| %>
+          <% direction = p.metadata&.dig("direction") || "outbound" %>
+          <tr>
+            <td><span class="handle"><%= p.agent.handle %></span></td>
+            <td><span class="badge badge-<%= direction %>"><%= direction %></span></td>
+            <td style="color:var(--green); font-family:var(--mono); font-size:12px;">
+              <%= (p.amount.to_i / 1_000_000.0).round(4) %> USDC
+            </td>
+            <td><span class="badge badge-default"><%= p.network %></span></td>
+            <td><span class="badge badge-<%= p.status %>"><%= p.status %></span></td>
+            <td class="mono truncate" style="max-width:260px; font-size:11px;" title="<%= p.resource_url %>">
+              <%= p.resource_url %>
+            </td>
+            <td class="mono"><%= p.created_at.strftime("%m/%d %H:%M") %></td>
+          </tr>
+        <% end %>
+      <% end %>
+    </tbody>
+  </table>
+</section>

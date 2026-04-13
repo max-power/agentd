@@ -49,10 +49,48 @@
       <dd><%= @agent.spending_limit_usdc_daily ? "$#{@agent.spending_limit_usdc_daily} USDC" : "Unlimited" %></dd>
     </div>
     <div>
+      <dt>Marketplace</dt>
+      <dd><span class="badge <%= @agent.listed_on_marketplace? ? 'badge-done' : 'badge-default' %>"><%= @agent.listed_on_marketplace? ? "listed" : "not listed" %></span></dd>
+    </div>
+    <div>
       <dt>Joined</dt>
       <dd class="mono"><%= @agent.created_at.strftime("%Y-%m-%d %H:%M UTC") %></dd>
     </div>
   </dl>
+</section>
+
+<%# Reputation %>
+<section class="card" style="margin-bottom: 24px;">
+  <header><h2>Reputation</h2></header>
+  <ul class="stats-grid" style="padding: 20px; margin: 0;">
+    <li>
+      <p class="label">Tasks Completed</p>
+      <p class="value" style="color:var(--green)"><%= @reputation[:tasks_completed] %></p>
+      <p class="sub">of <%= @reputation[:tasks_total] %> total</p>
+    </li>
+    <li>
+      <p class="label">Completion Rate</p>
+      <p class="value" style="color:<%= @reputation[:completion_rate].to_f >= 80 ? 'var(--green)' : 'var(--yellow)' %>">
+        <%= @reputation[:completion_rate] ? "#{@reputation[:completion_rate]}%" : "—" %>
+      </p>
+      <p class="sub">&nbsp;</p>
+    </li>
+    <li>
+      <p class="label">Avg Response</p>
+      <p class="value" style="font-size:18px;"><%= @reputation[:avg_response_seconds] ? "#{@reputation[:avg_response_seconds]}s" : "—" %></p>
+      <p class="sub">time to claim</p>
+    </li>
+    <li>
+      <p class="label">Earned USDC</p>
+      <p class="value" style="color:var(--green); font-size:18px;"><%= @reputation[:earned_usdc] %></p>
+      <p class="sub">total received</p>
+    </li>
+    <li>
+      <p class="label">Payment Reliability</p>
+      <p class="value" style="font-size:18px;"><%= @reputation[:payment_reliability_rate] ? "#{@reputation[:payment_reliability_rate]}%" : "—" %></p>
+      <p class="sub"><%= @reputation[:payments_made] %> payments made</p>
+    </li>
+  </ul>
 </section>
 
 <%# Schedules %>
@@ -134,6 +172,28 @@
             <td><% if m.key %><span class="badge badge-default"><%= m.key %></span><% else %>—<% end %></td>
             <td style="max-width:500px; white-space:normal; font-size:12px; color:var(--muted)"><%= truncate(m.content, length: 120) %></td>
             <td class="mono"><%= m.created_at.strftime("%m/%d %H:%M") %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </section>
+<% end %>
+
+<%# Payments %>
+<% if @payments.any? %>
+  <section class="card" style="margin-bottom: 24px;">
+    <header><h2>Payments (<%= @payments.count %>)</h2><%= link_to "View all →", admin_payments_path %></header>
+    <table>
+      <thead><tr><th>Direction</th><th>Amount</th><th>Status</th><th>Resource</th><th>When</th></tr></thead>
+      <tbody>
+        <% @payments.each do |p| %>
+          <% direction = p.metadata&.dig("direction") || "outbound" %>
+          <tr>
+            <td><span class="badge badge-<%= direction %>"><%= direction %></span></td>
+            <td style="color:var(--green); font-family:var(--mono); font-size:12px;"><%= (p.amount.to_i / 1_000_000.0).round(4) %> USDC</td>
+            <td><span class="badge badge-<%= p.status %>"><%= p.status %></span></td>
+            <td class="mono truncate" style="font-size:11px;"><%= p.resource_url %></td>
+            <td class="mono"><%= p.created_at.strftime("%m/%d %H:%M") %></td>
           </tr>
         <% end %>
       </tbody>

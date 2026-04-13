@@ -72,9 +72,11 @@ Rails.application.routes.draw do
   # Admin dashboard
   namespace :admin do
     root to: "dashboard#index"
-    resources :agents,   only: %i[index show]
-    resources :tasks,    only: %i[index]
-    resources :messages, only: %i[index]
+    resources :agents,       only: %i[index show]
+    resources :tasks,        only: %i[index]
+    resources :messages,     only: %i[index]
+    resources :payments,     only: %i[index]
+    resources :publications, only: %i[index]
   end
 
   # x402 test endpoint (dev only)

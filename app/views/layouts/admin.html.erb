@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Power Relay — Admin</title>
+  <title>agentd — Admin</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -140,8 +140,8 @@
 <body>
   <aside>
     <div class="logo">
-      <div class="logo-mark">⬡ Power Relay</div>
-      <div class="logo-sub">Agent Infrastructure</div>
+      <div class="logo-mark">⬡ agentd</div>
+      <div class="logo-sub">Admin</div>
     </div>
     <nav>
       <p class="section-label">Overview</p>
@@ -149,8 +149,10 @@
       <%= link_to "🤖  Agents",     admin_agents_path,   class: "#{controller_name == 'agents' ? 'active' : ''}" %>
 
       <p class="section-label">Activity</p>
-      <%= link_to "📋  Tasks",      admin_tasks_path,    class: "#{controller_name == 'tasks' ? 'active' : ''}" %>
-      <%= link_to "✉️  Messages",   admin_messages_path, class: "#{controller_name == 'messages' ? 'active' : ''}" %>
+      <%= link_to "📋  Tasks",        admin_tasks_path,        class: "#{controller_name == 'tasks'        ? 'active' : ''}" %>
+      <%= link_to "✉️  Messages",     admin_messages_path,     class: "#{controller_name == 'messages'     ? 'active' : ''}" %>
+      <%= link_to "💸  Payments",     admin_payments_path,     class: "#{controller_name == 'payments'     ? 'active' : ''}" %>
+      <%= link_to "📄  Publications", admin_publications_path, class: "#{controller_name == 'publications' ? 'active' : ''}" %>
     </nav>
     <footer>
       <span><%= Time.current.strftime("%b %d, %H:%M") %> UTC</span>

@@ -25,6 +25,16 @@
     <p class="sub">all time</p>
   </li>
   <li>
+    <p class="label">USDC Today</p>
+    <p class="value" style="color:var(--green)"><%= @stats[:usdc_today] %></p>
+    <p class="sub"><%= @stats[:payments_today] %> payments</p>
+  </li>
+  <li>
+    <p class="label">USDC Total</p>
+    <p class="value" style="color:var(--green)"><%= @stats[:usdc_total] %></p>
+    <p class="sub">all time settled</p>
+  </li>
+  <li>
     <p class="label">Memories</p>
     <p class="value" style="color:var(--purple)"><%= @stats[:memories] %></p>
     <p class="sub">stored vectors</p>
@@ -92,12 +102,41 @@
 
 <section class="card">
   <header>
+    <h2>Recent Payments</h2>
+    <%= link_to "View all →", admin_payments_path %>
+  </header>
+  <table>
+    <thead>
+      <tr><th>Agent</th><th>Direction</th><th>Amount</th><th>Status</th><th>Resource</th><th>When</th></tr>
+    </thead>
+    <tbody>
+      <% if @recent_payments.empty? %>
+        <tr class="empty-row"><td colspan="6">No payments yet</td></tr>
+      <% else %>
+        <% @recent_payments.each do |p| %>
+          <% direction = p.metadata&.dig("direction") || "outbound" %>
+          <tr>
+            <td><span class="handle"><%= p.agent.handle %></span></td>
+            <td><span class="badge badge-<%= direction %>"><%= direction %></span></td>
+            <td style="color:var(--green); font-family:var(--mono); font-size:12px;"><%= (p.amount.to_i / 1_000_000.0).round(4) %> USDC</td>
+            <td><span class="badge badge-<%= p.status %>"><%= p.status %></span></td>
+            <td class="mono truncate" style="font-size:11px;" title="<%= p.resource_url %>"><%= p.resource_url %></td>
+            <td class="mono"><%= p.created_at.strftime("%m/%d %H:%M") %></td>
+          </tr>
+        <% end %>
+      <% end %>
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <header>
     <h2>Agents</h2>
     <%= link_to "View all →", admin_agents_path %>
   </header>
   <table>
     <thead>
-      <tr><th>Handle</th><th>DID</th><th>Email</th><th>Tasks</th><th>Memories</th><th>Joined</th></tr>
+      <tr><th>Handle</th><th>DID</th><th>Email</th><th>Tasks</th><th>Marketplace</th><th>Joined</th></tr>
     </thead>
     <tbody>
       <% if @agents.empty? %>
@@ -109,7 +148,7 @@
             <td class="mono truncate"><%= agent.did %></td>
             <td class="mono"><%= agent.email %></td>
             <td><%= agent.tasks.count %></td>
-            <td><%= agent.agent_memories.count %></td>
+            <td><span class="badge <%= agent.listed_on_marketplace? ? 'badge-done' : 'badge-default' %>"><%= agent.listed_on_marketplace? ? "listed" : "—" %></span></td>
             <td class="mono"><%= agent.created_at.strftime("%Y-%m-%d") %></td>
           </tr>
         <% end %>
