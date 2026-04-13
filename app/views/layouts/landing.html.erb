@@ -671,7 +671,6 @@
       padding: 24px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-left: 3px solid color-mix(in srgb, var(--agent-base) 55%, transparent);
       border-radius: 16px;
       text-decoration: none;
       transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
@@ -679,8 +678,7 @@
     }
 
     .mkt-card:hover {
-      border-color: color-mix(in srgb, var(--agent-base) 70%, transparent);
-      border-left-color: var(--agent-base);
+      border-color: color-mix(in srgb, var(--agent-base) 50%, transparent);
       transform: translateY(-2px);
       box-shadow: 0 8px 32px color-mix(in srgb, var(--agent-base) 12%, transparent);
     }
