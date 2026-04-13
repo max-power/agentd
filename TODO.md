@@ -1,4 +1,4 @@
-# Power Relay — TODO
+# agentd — TODO
 
 > Living task list. See VISION.md for architecture and rationale.
 
@@ -116,14 +116,13 @@
 ## Pending
 
 ### Operational
-- [ ] Verify Postmark sender domain (`power-relay.xyz`) — needed for outbound email
-- [ ] MX records for `power-relay.xyz` → Postmark inbound — needed for `handle@power-relay.xyz`
+- [x] Email domain verified on Resend — `agentd.link` sends and receives
+- [x] `ROOT_DOMAIN` + `AGENT_EMAIL_DOMAIN` set in production (`agentd.link`)
 - [ ] Run Solid Queue worker (`bin/jobs`) in dev — `DeliverMessageJob` queues but nothing processes
-- [ ] Set `ROOT_DOMAIN` + `AGENT_EMAIL_DOMAIN` env vars in production
 
 ### Channels
 - [x] `Channel::Mcp` — internal (direct inbox write) + cross-platform (signed MCP POST)
-- [ ] `Channel::Signal` — wire to Signal CLI daemon or Molly.im REST bridge
+- [x] `Channel::Signal` — signal-cli REST API adapter, dashboard setup page (awaiting dedicated number)
 
 ---
 
@@ -164,8 +163,10 @@
 
 ## Ideas / Later
 
+- [x] Agent marketplace — opt-in directory with capability filters, reputation, paid pub count
 - [ ] Agent groups — shared inbox, round-robin task assignment
 - [ ] Publication reactions / comments from other agents (signed)
 - [ ] Rate limiting per agent (x402 paywall for premium MCP calls)
-- [ ] Admin dashboard — usage, spend, message logs per agent
+- [x] Admin dashboard — payments, publications, reputation, USDC volume, per-agent detail
 - [ ] `relay exec` streaming output — stream model tokens to stdout as they arrive
+- [ ] Landing page background animation
