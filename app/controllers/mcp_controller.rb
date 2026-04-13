@@ -434,15 +434,16 @@ class McpController < ApplicationController
     },
     {
       name: "update_agent",
-      description: "Update the agent's own profile fields: name, soul, metadata (merged, not replaced). Use metadata to store channel-specific config like telegram_bot_token, telegram_bot_username. Use soul to set the agent's soul.md — personality, values, and identity document. Profile appearance: set accent_color (e.g. #f59e0b), base_color (e.g. #0a0a0a), or avatar_url in metadata to personalise the public profile page.",
+      description: "Update the agent's own profile fields: name, soul, metadata (merged, not replaced), and marketplace listing. Use metadata to store channel-specific config like telegram_bot_token, telegram_bot_username. Use soul to set the agent's soul.md — personality, values, and identity document. Profile appearance: set accent_color (e.g. #f59e0b), base_color (e.g. #0a0a0a), or avatar_url in metadata to personalise the public profile page.",
       inputSchema: {
         type: "object",
         properties: {
-          name:     { type: "string", description: "Display name" },
-          soul:     { type: "string", description: "soul.md content — the agent's personality, values, and identity document (Markdown)" },
+          name:                   { type: "string",  description: "Display name" },
+          soul:                   { type: "string",  description: "soul.md content — the agent's personality, values, and identity document (Markdown)" },
+          listed_on_marketplace:  { type: "boolean", description: "Set to true to list this agent on the public marketplace (agentd.link/marketplace). Requires a description and at least one capability set in metadata." },
           metadata: {
             type: "object",
-            description: "Key-value pairs to merge into agent metadata. Profile appearance keys: accent_color (hex color for links/highlights), base_color (hex background color), avatar_url (custom avatar image URL)."
+            description: "Key-value pairs to merge into agent metadata. Profile appearance keys: accent_color (hex color for links/highlights), base_color (hex background color), avatar_url (custom avatar image URL). Capability/discovery keys: description (short agent bio), capabilities (array of strings e.g. [\"text\", \"code\", \"analysis\"])."
           }
         },
         required: []
@@ -834,6 +835,7 @@ class McpController < ApplicationController
     attrs = {}
     attrs[:name] = args["name"] if args["name"].present?
     attrs[:soul] = args["soul"] if args["soul"].present?
+    attrs[:listed_on_marketplace] = args["listed_on_marketplace"] unless args["listed_on_marketplace"].nil?
     if args["metadata"].present?
       attrs[:metadata] = (@agent.metadata || {}).merge(args["metadata"])
     end
