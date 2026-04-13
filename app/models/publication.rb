@@ -46,8 +46,9 @@ class Publication < ApplicationRecord
     {
       id:,
       slug:,
-      type: publishable_type.demodulize.underscore,
+      type:       publishable_type.demodulize.underscore,
       visibility:,
+      price_usdc:,
       content_hash:,
       created_at: created_at.iso8601
     }

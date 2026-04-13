@@ -103,7 +103,7 @@ class Public::PublicationsController < Public::BaseController
   def publication_json(pub)
     {
       agent:           @agent.summary,
-      publication:     pub.summary.merge(price_usdc: pub.price_usdc),
+      publication:     pub.summary,
       content:         pub.publishable.as_json,
       signed_envelope: pub.signed_envelope
     }
