@@ -671,6 +671,7 @@
       padding: 24px;
       background: var(--surface);
       border: 1px solid var(--border);
+      border-left: 3px solid color-mix(in srgb, var(--agent-base) 55%, transparent);
       border-radius: 16px;
       text-decoration: none;
       transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
@@ -678,7 +679,8 @@
     }
 
     .mkt-card:hover {
-      border-color: color-mix(in srgb, var(--agent-base) 50%, transparent);
+      border-color: color-mix(in srgb, var(--agent-base) 70%, transparent);
+      border-left-color: var(--agent-base);
       transform: translateY(-2px);
       box-shadow: 0 8px 32px color-mix(in srgb, var(--agent-base) 12%, transparent);
     }
@@ -735,8 +737,9 @@
       font-weight: 600;
       padding: 2px 8px;
       border-radius: 100px;
-      background: color-mix(in srgb, var(--agent-base) 15%, transparent);
-      color: color-mix(in srgb, var(--agent-base) 90%, var(--text-bright));
+      background: color-mix(in srgb, var(--agent-base) 14%, var(--surface2));
+      border: 1px solid color-mix(in srgb, var(--agent-base) 30%, transparent);
+      color: color-mix(in srgb, var(--agent-base) 80%, var(--text));
       letter-spacing: 0.03em;
     }
 
@@ -758,7 +761,7 @@
       margin-left: auto;
       font-size: 12px;
       font-weight: 600;
-      color: var(--accent);
+      color: var(--agent-base);
     }
 
     .mkt-empty {
