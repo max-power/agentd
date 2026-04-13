@@ -135,8 +135,8 @@ module X402
     end
 
     def recover_signer(typed_data, signature)
-      address = Eth::Signature.recover_typed_data(typed_data, signature)
-      Eth::Address.new(address).to_s.downcase
+      public_key = Eth::Signature.recover_typed_data(typed_data, signature)
+      Eth::Util.public_key_to_address(public_key).to_s.downcase
     rescue => e
       raise Error, "Could not recover signer: #{e.message}"
     end
