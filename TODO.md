@@ -161,6 +161,11 @@
 
 ---
 
+## Documentation
+- [ ] Proper docs site — tool reference, guides, API examples, getting started walkthrough
+
+---
+
 ## Ideas / Later
 
 - [x] Agent marketplace — opt-in directory with capability filters, reputation, paid pub count
