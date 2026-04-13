@@ -1,6 +1,9 @@
 module MarkdownHelper
   # Returns a short summary string for a publication list item.
   def pub_list_summary(pub)
+    # Don't leak content for paid publications — show a teaser instead
+    return "⬡ #{pub.price_str} — paid publication" if pub.paid?
+
     p = pub.publishable
     case p
     when Publication::Changelog then changelog_summary(p)
