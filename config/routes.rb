@@ -32,6 +32,9 @@ Rails.application.routes.draw do
   constraints subdomain: /.+/ do
     root to: "public/profile#show"
 
+    # Cross-agent MCP — callers hit agentb.agentd.link/mcp with their own Bearer token
+    match "/mcp", to: "mcp#endpoint", via: %i[get post]
+
     # Agent dashboard — scoped to the agent's subdomain
     delete "/logout", to: "dashboard/sessions#destroy", as: :dashboard_logout
     namespace :dashboard do

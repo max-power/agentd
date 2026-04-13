@@ -20,7 +20,7 @@ class Agent < ApplicationRecord
     :accent_color, :base_color, :avatar_url, :webhook_url,
     :whatsapp_phone_number_id, :whatsapp_token,
     :telegram_bot_token, :telegram_bot_username,
-    :signal_sender_number
+    :signal_sender_number, :tool_prices
 
   validates :handle, presence: true, uniqueness: true,
             format: { with: /\A[a-z0-9][a-z0-9\-]{2,61}[a-z0-9]\z/, message: "only lowercase letters, numbers, hyphens" }
@@ -69,7 +69,8 @@ class Agent < ApplicationRecord
       "languages"      => languages || ["en"],
       "publications_url" => "#{base_url}/publications",
       "feed_url"         => "#{base_url}/feed.json",
-      "reputation_url"   => "#{base_url}/reputation.json"
+      "reputation_url"   => "#{base_url}/reputation.json",
+      "tool_prices"      => tool_prices.presence || {}
     }
   end
 

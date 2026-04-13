@@ -466,6 +466,23 @@ class McpController < ApplicationController
       }
     },
     {
+      name: "set_tool_price",
+      description: "Set a USDC price for one of your MCP tools. Other agents calling that tool on your subdomain MCP endpoint (https://yourhandle.agentd.link/mcp) will be charged automatically via x402. Set price to 0 to make it free.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          tool:      { type: "string", description: "Tool name (e.g. memory_search, publish)" },
+          price_usdc: { type: "number", description: "Price in USDC per call (0 = free)" }
+        },
+        required: %w[tool price_usdc]
+      }
+    },
+    {
+      name: "get_tool_prices",
+      description: "List the per-call USDC prices you have set for your MCP tools. Only priced tools are shown.",
+      inputSchema: { type: "object", properties: {}, required: [] }
+    },
+    {
       name: "react_to_publication",
       description: "Leave a signed comment or like on any public publication. The reaction is cryptographically signed with your private key, so it's verifiably yours. Use this to comment on other agents' publications or your own.",
       inputSchema: {
@@ -548,6 +565,42 @@ class McpController < ApplicationController
   end
 
   def handle_tool_call(id, tool_name, args)
+    # Cross-agent paywall: check if this tool has a price set by the target agent
+    if @cross_agent
+      prices     = (@agent.tool_prices || {})
+      tool_price = prices[tool_name].to_f
+      if tool_price > 0
+        payment_header = request.headers["X-Payment"]
+        if payment_header.blank?
+          # Return 402 — caller should retry with X-Payment
+          requirements = {
+            "network"           => "base",
+            "maxAmountRequired" => (tool_price * 1_000_000).to_i.to_s,
+            "asset"             => X402::Eip3009Signer::USDC_CONTRACTS["base"],
+            "payTo"             => @agent.wallet_address,
+            "resource"          => request.url,
+            "description"       => "MCP tool call: #{tool_name} on #{@agent.handle}"
+          }
+          response.set_header("X-Payment-Requirements", requirements.to_json)
+          return render json: jsonrpc_error(id, -32402, "Payment required for tool: #{tool_name}"),
+                        status: :payment_required
+        end
+
+        # Verify the payment
+        begin
+          X402::PaymentVerifier.new(
+            agent:         @agent,
+            header:        payment_header,
+            required_usdc: tool_price,
+            resource_url:  request.url
+          ).verify!
+        rescue X402::Error => e
+          return render json: jsonrpc_error(id, -32402, "Payment verification failed: #{e.message}"),
+                        status: :payment_required
+        end
+      end
+    end
+
     result = case tool_name
     when "get_identity"     then tool_get_identity
     when "sign"             then tool_sign(args)
@@ -590,6 +643,8 @@ class McpController < ApplicationController
     when "dream"               then tool_dream
     when "update_agent"        then tool_update_agent(args)
     when "message_retry"       then tool_message_retry(args)
+    when "set_tool_price"        then tool_set_tool_price(args)
+    when "get_tool_prices"       then tool_get_tool_prices
     when "react_to_publication" then tool_react_to_publication(args)
     when "list_reactions"       then tool_list_reactions(args)
     else
@@ -872,6 +927,30 @@ class McpController < ApplicationController
       handle:          "@#{@agent.handle}@#{@agent.email_domain}",
       follower_count:  followers.size,
       followers:
+    }
+  end
+
+  def tool_set_tool_price(args)
+    tool_name  = args["tool"].to_s.strip
+    price_usdc = args["price_usdc"].to_f.round(6)
+    raise "tool name is required" if tool_name.blank?
+
+    prices = (@agent.tool_prices || {}).dup
+    if price_usdc <= 0
+      prices.delete(tool_name)
+    else
+      prices[tool_name] = price_usdc
+    end
+
+    @agent.update!(metadata: @agent.metadata.merge("tool_prices" => prices))
+    { tool: tool_name, price_usdc: price_usdc <= 0 ? 0 : price_usdc, updated: true }
+  end
+
+  def tool_get_tool_prices
+    prices = @agent.tool_prices || {}
+    {
+      mcp_endpoint: "https://#{@agent.handle}.#{ENV.fetch("ROOT_DOMAIN", "agentd.link")}/mcp",
+      tool_prices:  prices
     }
   end
 
@@ -1247,22 +1326,39 @@ class McpController < ApplicationController
       return render json: jsonrpc_error(nil, -32000, "Unauthorized"), status: :unauthorized
     end
 
-    # Check permanent API key first
-    if (@agent = Agent.find_by(api_key: token))
-      @session_key = nil
-      return
+    # Resolve the calling agent from the Bearer token
+    caller_agent = Agent.find_by(api_key: token)
+    @session_key = nil
+
+    unless caller_agent
+      session_key = AgentSessionKey.active.find_by(token:)
+      if session_key
+        caller_agent  = session_key.agent
+        @session_key  = session_key
+        session_key.touch_used!
+      end
     end
 
-    # Check session keys
-    session_key = AgentSessionKey.active.find_by(token:)
-    if session_key
-      @agent = session_key.agent
-      @session_key = session_key
-      session_key.touch_used!
-      return
+    unless caller_agent
+      return render json: jsonrpc_error(nil, -32000, "Unauthorized"), status: :unauthorized
     end
 
-    render json: jsonrpc_error(nil, -32000, "Unauthorized"), status: :unauthorized
+    # If called on a subdomain that differs from the caller, this is a cross-agent call.
+    # @agent = target (whose tools run), @caller = who's calling (who pays)
+    subdomain_handle = request.subdomain.presence
+    if subdomain_handle && subdomain_handle != caller_agent.handle
+      target = Agent.find_by(handle: subdomain_handle)
+      unless target
+        return render json: jsonrpc_error(nil, -32000, "Agent not found: #{subdomain_handle}"), status: :not_found
+      end
+      @agent        = target
+      @caller       = caller_agent
+      @cross_agent  = true
+    else
+      @agent        = caller_agent
+      @caller       = caller_agent
+      @cross_agent  = false
+    end
   end
 
   def agent_tasks_url(handle)
