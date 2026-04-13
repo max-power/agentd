@@ -3,6 +3,16 @@ class McpController < ApplicationController
 
   MCP_VERSION = "2024-11-05"
 
+  # Raised when a cross-agent tool call requires payment
+  class PaymentRequiredError < StandardError
+    attr_reader :requirements, :rpc_id
+    def initialize(msg, requirements:, rpc_id:)
+      super(msg)
+      @requirements = requirements
+      @rpc_id       = rpc_id
+    end
+  end
+
   TOOLS = [
     {
       name: "get_identity",
@@ -525,6 +535,9 @@ class McpController < ApplicationController
     end
 
     render json: handle_rpc(body)
+  rescue PaymentRequiredError => e
+    response.set_header("X-Payment-Requirements", e.requirements.to_json)
+    render json: jsonrpc_error(e.rpc_id, -32402, e.message), status: :payment_required
   rescue JSON::ParserError
     render json: jsonrpc_error(nil, -32700, "Parse error")
   end
@@ -571,19 +584,21 @@ class McpController < ApplicationController
       tool_price = prices[tool_name].to_f
       if tool_price > 0
         payment_header = request.headers["X-Payment"]
+        requirements = {
+          "network"           => "base",
+          "maxAmountRequired" => (tool_price * 1_000_000).to_i.to_s,
+          "asset"             => X402::Eip3009Signer::USDC_CONTRACTS["base"],
+          "payTo"             => @agent.wallet_address,
+          "resource"          => request.url,
+          "description"       => "MCP tool call: #{tool_name} on #{@agent.handle}"
+        }
+
         if payment_header.blank?
-          # Return 402 — caller should retry with X-Payment
-          requirements = {
-            "network"           => "base",
-            "maxAmountRequired" => (tool_price * 1_000_000).to_i.to_s,
-            "asset"             => X402::Eip3009Signer::USDC_CONTRACTS["base"],
-            "payTo"             => @agent.wallet_address,
-            "resource"          => request.url,
-            "description"       => "MCP tool call: #{tool_name} on #{@agent.handle}"
-          }
-          response.set_header("X-Payment-Requirements", requirements.to_json)
-          return render json: jsonrpc_error(id, -32402, "Payment required for tool: #{tool_name}"),
-                        status: :payment_required
+          raise PaymentRequiredError.new(
+            "Payment required for tool: #{tool_name}",
+            requirements: requirements,
+            rpc_id: id
+          )
         end
 
         # Verify the payment
@@ -595,8 +610,11 @@ class McpController < ApplicationController
             resource_url:  request.url
           ).verify!
         rescue X402::Error => e
-          return render json: jsonrpc_error(id, -32402, "Payment verification failed: #{e.message}"),
-                        status: :payment_required
+          raise PaymentRequiredError.new(
+            "Payment verification failed: #{e.message}",
+            requirements: requirements,
+            rpc_id: id
+          )
         end
       end
     end
