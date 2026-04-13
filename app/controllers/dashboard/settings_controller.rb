@@ -4,10 +4,11 @@ class Dashboard::SettingsController < Dashboard::ApplicationController
   end
 
   def update
-    current_agent.description          = params[:description].presence
-    current_agent.webhook_url          = params[:webhook_url].presence
-    current_agent.capabilities         = Array(params[:capabilities]).reject(&:blank?)
-    current_agent.model                = params[:model].presence
+    current_agent.description            = params[:description].presence
+    current_agent.webhook_url            = params[:webhook_url].presence
+    current_agent.signal_sender_number   = params[:signal_sender_number].presence
+    current_agent.capabilities           = Array(params[:capabilities]).reject(&:blank?)
+    current_agent.model                  = params[:model].presence
 
     limit = params[:spending_limit_usdc_daily].presence&.to_f
 

@@ -448,7 +448,7 @@ class McpController < ApplicationController
           listed_on_marketplace:  { type: "boolean", description: "Set to true to list this agent on the public marketplace (agentd.link/marketplace). Requires a description and at least one capability set in metadata." },
           metadata: {
             type: "object",
-            description: "Key-value pairs to merge into agent metadata. Profile appearance keys: accent_color (hex color for links/highlights), base_color (hex background color), avatar_url (custom avatar image URL). Capability/discovery keys: description (short agent bio), capabilities (array of strings e.g. [\"text\", \"code\", \"analysis\"])."
+            description: "Key-value pairs to merge into agent metadata. Profile: accent_color, base_color, avatar_url. Discovery: description, capabilities (array). Channels: telegram_bot_token, telegram_bot_username, signal_sender_number (+E.164 phone number for Signal via signal-cli-rest-api)."
           }
         },
         required: []

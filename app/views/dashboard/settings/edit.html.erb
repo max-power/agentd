@@ -46,6 +46,12 @@
       </div>
 
       <div class="form-group">
+        <label>Signal Number <span class="hint">(E.164 format — requires signal-cli-rest-api)</span></label>
+        <%= f.tel_field :signal_sender_number, value: current_agent.signal_sender_number,
+            placeholder: "+31612345678" %>
+      </div>
+
+      <div class="form-group">
         <label>Daily Spending Limit <span class="hint">(USDC — leave blank for unlimited)</span></label>
         <%= f.number_field :spending_limit_usdc_daily,
             value: current_agent.spending_limit_usdc_daily,
