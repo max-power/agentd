@@ -489,7 +489,7 @@ class McpController < ApplicationController
       result: {
         protocolVersion: MCP_VERSION,
         capabilities: { tools: {} },
-        serverInfo: { name: "power-relay", version: "1.0.0" }
+        serverInfo: { name: "agentd", version: "1.0.0" }
       }
     }
   end
@@ -507,7 +507,7 @@ class McpController < ApplicationController
 
     case method
     when "initialize"
-      { jsonrpc: "2.0", id:, result: { protocolVersion: MCP_VERSION, capabilities: { tools: {} }, serverInfo: { name: "power-relay", version: "1.0.0" } } }
+      { jsonrpc: "2.0", id:, result: { protocolVersion: MCP_VERSION, capabilities: { tools: {} }, serverInfo: { name: "agentd", version: "1.0.0" } } }
     when "tools/list"
       jsonrpc_result(id, { tools: TOOLS })
     when "tools/call"
