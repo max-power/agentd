@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_10_081548) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_13_060832) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "vector"
@@ -185,6 +185,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_10_081548) do
     t.bigint "agent_id", null: false
     t.string "content_hash"
     t.datetime "created_at", null: false
+    t.decimal "price_usdc", precision: 18, scale: 6
     t.bigint "publishable_id", null: false
     t.string "publishable_type", null: false
     t.jsonb "signed_envelope"

@@ -41,6 +41,7 @@ class McpController < ApplicationController
         properties: {
           type:       { type: "string", enum: %w[article note dataset changelog] },
           visibility: { type: "string", enum: %w[public unlisted private], default: "public" },
+          price_usdc: { type: "number", description: "Optional price in USDC. If set, the publication requires x402 payment to access. Agents pay automatically via fetch_with_payment." },
           content:    { type: "object", description: "Type-specific content fields. Articles accept: title, body, summary, language, supersedes_slug (slug of publication this replaces)." }
         },
         required: ["type", "content"]
@@ -596,7 +597,8 @@ class McpController < ApplicationController
     publishable = build_publishable(args["type"], args["content"])
     publication = @agent.publications.create!(
       publishable:,
-      visibility: args.fetch("visibility", "public")
+      visibility:  args.fetch("visibility", "public"),
+      price_usdc:  args["price_usdc"].presence
     )
     Rails.event.notify("agent.published",
       agent_id:        @agent.id,

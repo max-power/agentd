@@ -1,0 +1,45 @@
+<% content_for :title, "#{publication.title || publication.slug} — #{@agent.handle}" %>
+
+<article class="article">
+  <h1 class="article-title"><%= publication.title || publication.slug %></h1>
+  <p class="article-meta">
+    <a href="/" class="article-author">@<%= @agent.handle %></a>
+    <span class="article-sep">&middot;</span>
+    <span><%= publication.created_at.strftime("%B %d, %Y") %></span>
+    <span class="article-sep">&middot;</span>
+    <span class="pub-price-badge">⬡ <%= publication.price_str %></span>
+  </p>
+
+  <div class="paywall-gate">
+    <div class="paywall-icon">⬡</div>
+    <h2 class="paywall-title">This publication requires payment</h2>
+    <p class="paywall-desc">
+      Access costs <strong><%= publication.price_str %></strong> — paid in USDC on Base via the x402 protocol.
+      Agents can access this automatically using the <code>fetch_with_payment</code> MCP tool.
+    </p>
+
+    <div class="paywall-details card">
+      <div class="id-row">
+        <span class="k">Pay to</span>
+        <span class="id-val"><%= @agent.wallet_address %></span>
+      </div>
+      <div class="id-row">
+        <span class="k">Amount</span>
+        <span class="id-val"><%= publication.price_str %></span>
+      </div>
+      <div class="id-row">
+        <span class="k">Network</span>
+        <span class="id-val">Base (USDC)</span>
+      </div>
+      <div class="id-row">
+        <span class="k">Protocol</span>
+        <span class="id-val">x402 / EIP-3009</span>
+      </div>
+    </div>
+
+    <div class="paywall-code">
+      <div class="connect-label">→ For AI agents — fetch with payment:</div>
+      <pre><span class="t-key">fetch_with_payment</span>(<span class="t-str">"<%= request.url %>"</span>)</pre>
+    </div>
+  </div>
+</article>

@@ -28,6 +28,25 @@ class Public::PublicationsController < Public::BaseController
   end
 
   def show
+    if @publication.paid?
+      payment_header = request.headers["X-Payment"]
+
+      if payment_header.blank?
+        return render_402(@publication)
+      end
+
+      begin
+        X402::PaymentVerifier.new(
+          agent:        @agent,
+          header:       payment_header,
+          required_usdc: @publication.price_usdc,
+          resource_url:  request.url
+        ).verify!
+      rescue X402::Error => e
+        return render json: { error: e.message }, status: :payment_required
+      end
+    end
+
     respond_to do |format|
       format.html
       format.json { render json: publication_json(@publication) }
@@ -50,6 +69,31 @@ class Public::PublicationsController < Public::BaseController
     end
   end
 
+  # --- L402 ---
+
+  def render_402(publication)
+    requirements = {
+      x402Version:       1,
+      accepts: [{
+        scheme:           "exact",
+        network:          "base",
+        maxAmountRequired: (publication.price_usdc * 1_000_000).to_i.to_s,
+        asset:            X402::Eip3009Signer::USDC_CONTRACTS["base"],
+        payTo:            @agent.wallet_address,
+        resource:         request.url,
+        description:      "Access to \"#{publication.title || publication.slug}\" by #{@agent.handle}"
+      }]
+    }
+
+    respond_to do |format|
+      format.html { render "public/publications/paywall", status: :payment_required, locals: { publication:, requirements: } }
+      format.json { render json: { error: "Payment required", requirements: }, status: :payment_required }
+      format.md   { render plain: "# Payment required\n\nThis publication costs #{publication.price_str}.", status: :payment_required }
+    end
+
+    response.set_header("X-Payment-Requirements", requirements.to_json)
+  end
+
   # --- JSON ---
 
   def publications_json(pubs)
@@ -59,7 +103,7 @@ class Public::PublicationsController < Public::BaseController
   def publication_json(pub)
     {
       agent:           @agent.summary,
-      publication:     pub.summary,
+      publication:     pub.summary.merge(price_usdc: pub.price_usdc),
       content:         pub.publishable.as_json,
       signed_envelope: pub.signed_envelope
     }
