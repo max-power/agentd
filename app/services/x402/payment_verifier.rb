@@ -50,8 +50,8 @@ module X402
         raise Error, "Payment authorization expired at #{Time.at(valid_before).iso8601}"
       end
 
-      # 4. Nonce must not have been used before
-      if PaymentAuthorization.exists?(nonce: nonce)
+      # 4. Nonce must not have been used before (inbound only — outbound records use same table)
+      if PaymentAuthorization.where("metadata->>'direction' = ?", "inbound").exists?(nonce: nonce)
         raise Error, "Payment nonce already used — possible replay attack"
       end
 
