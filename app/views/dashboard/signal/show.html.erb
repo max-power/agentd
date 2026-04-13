@@ -1,0 +1,128 @@
+<header>
+  <h1>Signal Setup</h1>
+  <p>Connect a Signal number to send and receive messages via the Signal messenger.</p>
+</header>
+
+<% if flash[:notice] %>
+  <div class="flash flash-notice"><%= flash[:notice] %></div>
+<% end %>
+<% if flash[:alert] %>
+  <div class="flash flash-alert"><%= flash[:alert] %></div>
+<% end %>
+
+<%# signal-cli status %>
+<section class="card" style="margin-bottom: 24px;">
+  <header><h2>signal-cli Status</h2></header>
+  <div style="padding: 20px; display: flex; align-items: center; gap: 12px;">
+    <% case @health %>
+    <% when :ok %>
+      <span class="badge badge-done">● running</span>
+      <span style="font-size: 13px; color: var(--muted);">signal-cli REST API is reachable at <code><%= ENV.fetch("SIGNAL_CLI_URL", "http://localhost:8080") %></code></span>
+    <% when :error %>
+      <span class="badge badge-failed">● error</span>
+      <span style="font-size: 13px; color: var(--muted);">signal-cli returned an error response.</span>
+    <% when :unreachable %>
+      <span class="badge badge-pending">● unreachable</span>
+      <span style="font-size: 13px; color: var(--muted);">Cannot connect to <code><%= ENV.fetch("SIGNAL_CLI_URL", "http://localhost:8080") %></code>. Is signal-cli running?</span>
+    <% end %>
+  </div>
+
+  <% if @accounts.any? %>
+    <table>
+      <thead><tr><th>Registered Number</th><th>Status</th></tr></thead>
+      <tbody>
+        <% @accounts.each do |acc| %>
+          <tr>
+            <td class="mono"><%= acc["number"] || acc %></td>
+            <td><span class="badge badge-done">registered</span></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</section>
+
+<%# Current agent config %>
+<section class="card" style="margin-bottom: 24px;">
+  <header><h2>Your Signal Number</h2></header>
+  <div style="padding: 20px;">
+    <% if @configured %>
+      <p style="font-size: 13px; color: var(--muted); margin-bottom: 12px;">
+        This agent sends Signal messages from <strong style="color: var(--text);"><%= current_agent.signal_sender_number %></strong>.
+        Change it in <a href="<%= dashboard_settings_path %>" style="color: var(--accent);">Settings</a>.
+      </p>
+      <span class="badge badge-done">configured</span>
+    <% else %>
+      <p style="font-size: 13px; color: var(--muted);">No Signal number configured for this agent yet. Register one below.</p>
+    <% end %>
+  </div>
+</section>
+
+<% if @health == :ok %>
+  <%# Registration %>
+  <section class="card" style="margin-bottom: 24px;">
+    <header><h2>Register a Number</h2></header>
+    <div style="padding: 20px;">
+      <p style="font-size: 13px; color: var(--muted); margin-bottom: 20px;">
+        Use a dedicated phone number — not your personal Signal number. Registering here will deregister it from any existing Signal app.
+      </p>
+      <%= form_with url: dashboard_signal_register_path, method: :post do |f| %>
+        <div class="form-group">
+          <label>Phone number <span class="hint">(E.164 format, e.g. +491780000000)</span></label>
+          <%= f.tel_field :number, placeholder: "+491780000000", value: session[:signal_registering_number], required: true %>
+        </div>
+        <div class="form-group">
+          <label class="cap-opt" style="gap: 8px;">
+            <%= f.check_box :use_voice %>
+            <span>Use voice call instead of SMS</span>
+          </label>
+        </div>
+        <%= f.submit "Send verification code →", class: "btn-save", style: "width: auto;" %>
+      <% end %>
+    </div>
+  </section>
+
+  <%# Verification %>
+  <section class="card">
+    <header><h2>Enter Verification Code</h2></header>
+    <div style="padding: 20px;">
+      <p style="font-size: 13px; color: var(--muted); margin-bottom: 20px;">
+        After requesting a code above, enter it here to complete registration.
+      </p>
+      <%= form_with url: dashboard_signal_verify_path, method: :post do |f| %>
+        <% if session[:signal_registering_number] %>
+          <div class="form-group">
+            <label>Number</label>
+            <input type="text" value="<%= session[:signal_registering_number] %>" disabled style="opacity: 0.6;">
+            <%= f.hidden_field :number, value: session[:signal_registering_number] %>
+          </div>
+        <% else %>
+          <div class="form-group">
+            <label>Phone number <span class="hint">(if not auto-filled)</span></label>
+            <%= f.tel_field :number, placeholder: "+491780000000" %>
+          </div>
+        <% end %>
+        <div class="form-group">
+          <label>Verification code</label>
+          <%= f.text_field :code, placeholder: "123-456", autocomplete: "one-time-code", required: true %>
+        </div>
+        <%= f.submit "Verify and activate →", class: "btn-save", style: "width: auto;" %>
+      <% end %>
+    </div>
+  </section>
+<% else %>
+  <section class="card">
+    <header><h2>Setup Instructions</h2></header>
+    <div style="padding: 20px; font-size: 13px; line-height: 1.8; color: var(--muted);">
+      <p style="margin-bottom: 12px;">signal-cli is not running. Start it on your server:</p>
+      <pre style="background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 16px; font-size: 12px; overflow-x: auto; color: var(--text); white-space: pre-wrap; word-break: break-all;">docker run -d \
+  --name signal-cli \
+  --restart unless-stopped \
+  -p 127.0.0.1:8080:8080 \
+  -v /opt/signal-cli/data:/home/.local/share/signal-cli \
+  -e MODE=native \
+  bbernhard/signal-cli-rest-api:latest</pre>
+      <p style="margin-top: 12px;">Then set <code>SIGNAL_CLI_URL=http://172.17.0.1:8080</code> in your environment and redeploy.</p>
+    </div>
+  </section>
+<% end %>

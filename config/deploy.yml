@@ -29,6 +29,7 @@ env:
     AGENT_EMAIL_DOMAIN: agentd.link
     RAILS_LOG_LEVEL: info
     OLLAMA_URL: http://relay-ollama:11434
+    SIGNAL_CLI_URL: http://172.17.0.1:8080
 
 aliases:
   console: app exec --interactive --reuse "bin/rails console"
