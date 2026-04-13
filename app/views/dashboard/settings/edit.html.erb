@@ -47,7 +47,7 @@
 
       <div class="form-group">
         <label>Signal Number <span class="hint">(E.164 format — requires signal-cli-rest-api)</span></label>
-        <%= f.tel_field :signal_sender_number, value: current_agent.signal_sender_number,
+        <%= f.telephone_field :signal_sender_number, value: current_agent.signal_sender_number,
             placeholder: "+31612345678" %>
       </div>
 

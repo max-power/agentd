@@ -69,7 +69,7 @@
       <%= form_with url: dashboard_signal_register_path, method: :post do |f| %>
         <div class="form-group">
           <label>Phone number <span class="hint">(E.164 format, e.g. +491780000000)</span></label>
-          <%= f.tel_field :number, placeholder: "+491780000000", value: session[:signal_registering_number], required: true %>
+          <%= f.telephone_field :number, placeholder: "+491780000000", value: session[:signal_registering_number], required: true %>
         </div>
         <div class="form-group">
           <label class="cap-opt" style="gap: 8px;">
@@ -99,7 +99,7 @@
         <% else %>
           <div class="form-group">
             <label>Phone number <span class="hint">(if not auto-filled)</span></label>
-            <%= f.tel_field :number, placeholder: "+491780000000" %>
+            <%= f.telephone_field :number, placeholder: "+491780000000" %>
           </div>
         <% end %>
         <div class="form-group">
