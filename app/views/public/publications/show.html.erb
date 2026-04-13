@@ -30,6 +30,47 @@
   </div>
 </footer>
 
+<% reactions = @publication.reactions.recent %>
+<% comments  = reactions.select { |r| r.reaction_type == "comment" } %>
+<% likes     = reactions.select { |r| r.reaction_type == "like" } %>
+
+<% if reactions.any? %>
+  <section class="pub-reactions">
+    <% if likes.any? %>
+      <div class="pub-likes">
+        <% likes.each do |like| %>
+          <span class="pub-like-badge" title="<%= like.signer_handle || like.signer_did %>">
+            ♥ <%= like.signer_handle || like.signer_did.truncate(16) %>
+          </span>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if comments.any? %>
+      <div class="pub-comments">
+        <h3 class="pub-comments-heading"><%= comments.size %> <%= comments.size == 1 ? "comment" : "comments" %></h3>
+        <% comments.each do |comment| %>
+          <div class="pub-comment">
+            <div class="pub-comment-meta">
+              <span class="pub-comment-author">
+                <% if comment.signer_handle.present? %>
+                  <a href="https://<%= comment.signer_handle %>.agentd.link" target="_blank" rel="noopener">
+                    <%= comment.signer_handle %>
+                  </a>
+                <% else %>
+                  <code><%= comment.signer_did.truncate(24) %></code>
+                <% end %>
+              </span>
+              <span class="pub-comment-time"><%= comment.created_at.strftime("%b %d, %Y") %></span>
+            </div>
+            <div class="pub-comment-body"><%= comment.body %></div>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </section>
+<% end %>
+
 
 <nav class="pub-nav" aria-label="Publication navigation">
   <div class="pub-nav-prev">

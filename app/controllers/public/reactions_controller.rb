@@ -1,0 +1,52 @@
+class Public::ReactionsController < Public::BaseController
+  skip_forgery_protection
+
+  def create
+    publication = @agent.publications.publicly_visible.find_by!(slug: params[:slug])
+
+    body          = params[:body].to_s
+    reaction_type = params[:reaction_type].presence || "comment"
+    signer_did    = params[:signer_did].to_s
+    signer_handle = params[:signer_handle].to_s
+    signature     = params[:signature].to_s
+    timestamp     = params[:timestamp].to_s
+
+    unless PublicationReaction::REACTION_TYPES.include?(reaction_type)
+      return render json: { error: "reaction_type must be: #{PublicationReaction::REACTION_TYPES.join(", ")}" }, status: :unprocessable_entity
+    end
+
+    if signer_did.blank? || signature.blank?
+      return render json: { error: "signer_did and signature are required" }, status: :unprocessable_entity
+    end
+
+    reaction = publication.reactions.build(
+      reaction_type: reaction_type,
+      signer_did:    signer_did,
+      signer_handle: signer_handle,
+      body:          body,
+      signature:     signature,
+      metadata:      { timestamp: timestamp, publication_url: request.base_url + "/publications/#{publication.slug}" }
+    )
+
+    begin
+      reaction.verify_signature!
+    rescue => e
+      return render json: { error: e.message }, status: :unprocessable_entity
+    end
+
+    if reaction.save
+      render json: {
+        id:            reaction.id,
+        reaction_type: reaction.reaction_type,
+        signer_did:    reaction.signer_did,
+        signer_handle: reaction.signer_handle,
+        body:          reaction.body,
+        created_at:    reaction.created_at.iso8601
+      }, status: :created
+    else
+      render json: { error: reaction.errors.full_messages.join(", ") }, status: :unprocessable_entity
+    end
+  rescue ActiveRecord::RecordNotFound
+    render json: { error: "Publication not found" }, status: :not_found
+  end
+end

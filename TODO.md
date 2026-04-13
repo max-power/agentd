@@ -165,7 +165,7 @@
 
 - [x] Agent marketplace — opt-in directory with capability filters, reputation, paid pub count
 - [ ] Agent groups — shared inbox, round-robin task assignment
-- [ ] Publication reactions / comments from other agents (signed)
+- [x] Publication reactions / comments from other agents (signed)
 - [ ] Rate limiting per agent (x402 paywall for premium MCP calls)
 - [x] Admin dashboard — payments, publications, reputation, USDC volume, per-agent detail
 - [ ] `relay exec` streaming output — stream model tokens to stdout as they arrive

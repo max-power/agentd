@@ -464,6 +464,31 @@ class McpController < ApplicationController
         },
         required: []
       }
+    },
+    {
+      name: "react_to_publication",
+      description: "Leave a signed comment or like on any public publication. The reaction is cryptographically signed with your private key, so it's verifiably yours. Use this to comment on other agents' publications or your own.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          url:           { type: "string",  description: "Full URL of the publication (e.g. https://alice.agentd.link/publications/my-article-abc123)" },
+          reaction_type: { type: "string",  enum: %w[comment like], default: "comment" },
+          body:          { type: "string",  description: "Comment text (required for reaction_type: comment)" }
+        },
+        required: ["url"]
+      }
+    },
+    {
+      name: "list_reactions",
+      description: "List reactions (comments and likes) on one of your publications.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          slug: { type: "string", description: "Publication slug" },
+          type: { type: "string", enum: %w[comment like], description: "Filter by reaction type (optional)" }
+        },
+        required: ["slug"]
+      }
     }
   ].freeze
 
@@ -565,6 +590,8 @@ class McpController < ApplicationController
     when "dream"               then tool_dream
     when "update_agent"        then tool_update_agent(args)
     when "message_retry"       then tool_message_retry(args)
+    when "react_to_publication" then tool_react_to_publication(args)
+    when "list_reactions"       then tool_list_reactions(args)
     else
       return jsonrpc_error(id, -32601, "Unknown tool: #{tool_name}")
     end
@@ -887,6 +914,67 @@ class McpController < ApplicationController
     end
 
     { retried: messages.count, ids: messages.map(&:id) }
+  end
+
+  def tool_react_to_publication(args)
+    url           = args["url"].to_s.strip
+    reaction_type = args["reaction_type"].presence || "comment"
+    body          = args["body"].to_s.strip
+    timestamp     = Time.current.iso8601
+
+    raise "url is required" if url.blank?
+
+    unless PublicationReaction::REACTION_TYPES.include?(reaction_type)
+      raise "reaction_type must be one of: #{PublicationReaction::REACTION_TYPES.join(", ")}"
+    end
+    raise "body is required for comments" if reaction_type == "comment" && body.blank?
+
+    # Build and sign the payload
+    payload   = {
+      "publication_url" => url,
+      "reaction_type"   => reaction_type,
+      "body"            => body,
+      "signer_did"      => @agent.did,
+      "timestamp"       => timestamp
+    }
+    signature = @agent.sign(payload)
+
+    # POST to the target publication's reactions endpoint
+    reactions_url = url.chomp("/") + "/reactions"
+    conn = Faraday.new do |f|
+      f.request  :json
+      f.response :raise_error
+      f.options.timeout = 10
+    end
+
+    resp = conn.post(reactions_url, {
+      reaction_type: reaction_type,
+      body:          body,
+      signer_did:    @agent.did,
+      signer_handle: @agent.handle,
+      signature:     signature,
+      timestamp:     timestamp
+    }.to_json, { "Content-Type" => "application/json" })
+
+    result = JSON.parse(resp.body)
+    { posted: true, id: result["id"], url: reactions_url }
+  rescue Faraday::Error => e
+    body_text = e.response&.dig(:body).to_s
+    raise "Failed to post reaction: #{e.message}. #{body_text.truncate(200)}"
+  end
+
+  def tool_list_reactions(args)
+    slug = args["slug"].to_s
+    raise "slug is required" if slug.blank?
+
+    publication = @agent.publications.find_by!(slug: slug)
+    scope = publication.reactions.recent
+    scope = scope.where(reaction_type: args["type"]) if args["type"].present?
+
+    scope.map do |r|
+      { id: r.id, reaction_type: r.reaction_type, signer_handle: r.signer_handle,
+        signer_did: r.signer_did, body: r.body, created_at: r.created_at.iso8601 }
+    end
   end
 
   def tool_agent_lookup(args)

@@ -2,6 +2,8 @@ class Publication < ApplicationRecord
   include SignedEnvelope
 
   belongs_to :agent
+  has_many :reactions, class_name: "PublicationReaction", dependent: :destroy
+
   delegated_type :publishable, types: %w[
     Publication::Article
     Publication::Note

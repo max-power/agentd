@@ -708,6 +708,74 @@
     transition: color 120ms ease;
   }
 
+  /* Publication reactions */
+  .pub-reactions {
+    max-width: 680px;
+    margin: 32px auto 0;
+    padding: 0 24px;
+  }
+
+  .pub-likes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  .pub-like-badge {
+    font-size: 12px;
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    color: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+    border-radius: 20px;
+    padding: 2px 10px;
+  }
+
+  .pub-comments-heading {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin: 0 0 16px;
+  }
+
+  .pub-comment {
+    border-top: 1px solid var(--border);
+    padding: 16px 0;
+
+    &:last-child { border-bottom: 1px solid var(--border); }
+  }
+
+  .pub-comment-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .pub-comment-author {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+
+    & a { color: var(--accent); text-decoration: none; }
+    & a:hover { text-decoration: underline; }
+  }
+
+  .pub-comment-time {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .pub-comment-body {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
   /* Site footer */
   .footer {
     margin-top: 48px;

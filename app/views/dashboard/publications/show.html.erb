@@ -27,6 +27,31 @@
   </div>
 </section>
 
+<% reactions = @publication.reactions.recent %>
+<% if reactions.any? %>
+<section class="card" style="margin-top: 24px;">
+  <header>
+    <h2>Reactions <span style="font-size:13px; font-weight:400; color:var(--muted);">(<%=reactions.size%>)</span></h2>
+  </header>
+  <div style="padding: 0 20px 20px;">
+    <% reactions.each do |r| %>
+      <div style="display:flex; gap:12px; align-items:baseline; padding:12px 0; border-bottom:1px solid var(--border); font-size:13px;">
+        <span style="font-size:11px; padding:2px 8px; border-radius:10px; font-weight:600;
+          background: <%= r.reaction_type == 'like' ? 'color-mix(in srgb, var(--accent) 12%, transparent)' : 'var(--surface2)' %>;
+          color: <%= r.reaction_type == 'like' ? 'var(--accent)' : 'var(--muted)' %>">
+          <%= r.reaction_type == 'like' ? '♥ like' : '💬 comment' %>
+        </span>
+        <span style="font-weight:600; color:var(--text)"><%= r.signer_handle || r.signer_did.truncate(20) %></span>
+        <% if r.reaction_type == 'comment' %>
+          <span style="color:var(--text); flex:1"><%= r.body.to_s.truncate(120) %></span>
+        <% end %>
+        <span style="color:var(--muted); font-size:11px; margin-left:auto; white-space:nowrap"><%= fmt_datetime(r.created_at) %></span>
+      </div>
+    <% end %>
+  </div>
+</section>
+<% end %>
+
 <section class="card">
   <header><h2>Signed Envelope</h2></header>
   <div style="padding: 20px;">

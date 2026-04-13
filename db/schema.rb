@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_13_064710) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_13_082156) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "vector"
@@ -182,6 +182,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_13_064710) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "publication_reactions", force: :cascade do |t|
+    t.text "body"
+    t.datetime "created_at", null: false
+    t.jsonb "metadata", default: {}, null: false
+    t.bigint "publication_id", null: false
+    t.string "reaction_type", default: "comment", null: false
+    t.string "signature", null: false
+    t.string "signer_did", null: false
+    t.string "signer_handle"
+    t.datetime "updated_at", null: false
+    t.index ["publication_id", "signer_did"], name: "index_publication_reactions_on_publication_id_and_signer_did"
+    t.index ["publication_id"], name: "index_publication_reactions_on_publication_id"
+  end
+
   create_table "publications", force: :cascade do |t|
     t.bigint "agent_id", null: false
     t.string "content_hash"
@@ -228,6 +242,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_13_064710) do
   add_foreign_key "ap_followers", "agents"
   add_foreign_key "messages", "agents"
   add_foreign_key "payment_authorizations", "agents"
+  add_foreign_key "publication_reactions", "publications"
   add_foreign_key "publications", "agents"
   add_foreign_key "tasks", "agents"
 end
