@@ -151,12 +151,19 @@
 
 ## Phase 3 — On-chain
 
+> **Decision (2026-04-13):** Parking ERC-4337 for now. Current off-chain escrow (DB-tracked) is sufficient while the platform is small and amounts are low. Come back when agents are transacting real money and users are asking for trustless guarantees.
+>
+> When we do build it, the order should be:
+> 1. Shared `TaskEscrow` Solidity contract on Base (trustless custody, platform wallet submits release/refund — gas centralised but custody is not)
+> 2. ERC-4337 per-agent smart wallets + paymaster (agents pay own gas without holding ETH)
+> 3. Streaming USDC, KYA attestations
+
 - [ ] ERC-4337 smart contract wallet per agent (Base mainnet)
   - EntryPoint + SimpleAccount factory
-  - Guardian policy (Power Relay as guardian)
+  - Guardian policy (agentd as guardian)
   - Session key generation (24h TTL, spending cap, service whitelist)
 - [ ] Streaming USDC payments (open stream on task_claim, close on task_complete)
-- [ ] Agent-to-agent task delegation with on-chain payment escrow
+- [ ] Trustless task escrow via shared TaskEscrow contract on Base
 - [ ] KYA (Know Your Agent) — on-chain reputation / attestation layer
 
 ---
