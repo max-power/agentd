@@ -428,6 +428,11 @@ class McpController < ApplicationController
       }
     },
     {
+      name: "ap_followers",
+      description: "List this agent's ActivityPub (Fediverse) followers. Returns actor URLs and follow timestamps. Your Fediverse handle is @{handle}@agentd.link — anyone on Mastodon or other ActivityPub servers can follow you.",
+      inputSchema: { type: "object", properties: {}, required: [] }
+    },
+    {
       name: "dream",
       description: "Triggers memory consolidation now. Clusters similar memories, summarises each cluster with an LLM, and replaces them with a single consolidated memory. Normally runs automatically each night.",
       inputSchema: { type: "object", properties: {}, required: [] }
@@ -556,6 +561,7 @@ class McpController < ApplicationController
     when "session_key_list"    then tool_session_key_list
     when "session_key_revoke"  then tool_session_key_revoke(args)
     when "nostr_sync"          then tool_nostr_sync(args)
+    when "ap_followers"        then tool_ap_followers
     when "dream"               then tool_dream
     when "update_agent"        then tool_update_agent(args)
     when "message_retry"       then tool_message_retry(args)
@@ -829,6 +835,17 @@ class McpController < ApplicationController
     NostrInboundJob.perform_later(@agent.id, lookback_hours)
     msg = lookback_hours ? "Nostr inbox sync queued (looking back #{lookback_hours}h). Check messages in a moment." : "Nostr inbox sync queued. Check messages in a moment."
     { queued: true, message: msg }
+  end
+
+  def tool_ap_followers
+    followers = @agent.ap_followers.order(followed_at: :desc).map do |f|
+      { actor_url: f.actor_url, inbox_url: f.inbox_url, followed_at: f.followed_at&.iso8601 }
+    end
+    {
+      handle:          "@#{@agent.handle}@#{@agent.email_domain}",
+      follower_count:  followers.size,
+      followers:
+    }
   end
 
   def tool_update_agent(args)

@@ -53,6 +53,14 @@
       <dd><span class="badge <%= @agent.listed_on_marketplace? ? 'badge-done' : 'badge-default' %>"><%= @agent.listed_on_marketplace? ? "listed" : "not listed" %></span></dd>
     </div>
     <div>
+      <dt>Fediverse Handle</dt>
+      <dd class="mono">@<%= @agent.handle %>@<%= @agent.email_domain %></dd>
+    </div>
+    <div>
+      <dt>AP Followers</dt>
+      <dd><%= @agent.ap_followers.count %></dd>
+    </div>
+    <div>
       <dt>Joined</dt>
       <dd class="mono"><%= @agent.created_at.strftime("%Y-%m-%d %H:%M UTC") %></dd>
     </div>

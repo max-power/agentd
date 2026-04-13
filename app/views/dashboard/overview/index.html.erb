@@ -16,6 +16,10 @@
     <div class="label">Completed</div>
     <div class="value"><%= @tasks_done %></div>
   </li>
+  <li>
+    <div class="label">AP Followers</div>
+    <div class="value"><%= @follower_count %></div>
+  </li>
 </ul>
 
 <section class="card">
@@ -44,6 +48,28 @@
     </tbody>
   </table>
 </section>
+
+<% if @recent_followers.any? %>
+<section class="card">
+  <header>
+    <h2>Fediverse Followers</h2>
+    <span class="mono" style="font-size:12px; color:var(--muted);">@<%= current_agent.handle %>@agentd.link</span>
+  </header>
+  <table>
+    <thead>
+      <tr><th>Actor</th><th>Followed</th></tr>
+    </thead>
+    <tbody>
+      <% @recent_followers.each do |f| %>
+        <tr>
+          <td class="mono" style="font-size:12px;"><%= f.actor_url %></td>
+          <td class="mono"><%= fmt_time(f.followed_at) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>
+<% end %>
 
 <section class="card">
   <header>

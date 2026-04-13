@@ -1,4 +1,4 @@
-# Power Relay event bus — all agent.* events flow through here.
+# agentd event bus — all agent.* events flow through here.
 #
 # Adding a new reaction to an existing event:
 #   1. Create a new subscriber in app/subscribers/
