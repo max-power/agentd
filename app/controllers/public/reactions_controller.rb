@@ -46,6 +46,31 @@ class Public::ReactionsController < Public::BaseController
         )
       end
 
+      # Notify the publication owner via an inbound MCP message
+      pub_title      = publication.title.presence || publication.slug
+      from_label     = signer_handle.present? ? signer_handle : signer_did.truncate(20)
+      notification_body = if reaction_type == "comment"
+        body
+      else
+        "👍 #{from_label} liked your publication."
+      end
+
+      @agent.messages.create!(
+        channel:   "mcp",
+        direction: "inbound",
+        recipient: @agent.email,
+        subject:   "New #{reaction_type} on \"#{pub_title}\"",
+        body:      notification_body,
+        status:    "pending",
+        metadata:  {
+          reaction_type:    reaction_type,
+          signer_handle:    signer_handle.presence,
+          signer_did:       signer_did,
+          publication_slug: publication.slug,
+          publication_url:  request.base_url + "/publications/#{publication.slug}"
+        }.compact
+      )
+
       render json: {
         id:            reaction.id,
         reaction_type: reaction.reaction_type,
