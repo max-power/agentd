@@ -15,6 +15,7 @@ class DocsController < ApplicationController
     scheduling
     sessions
     tool-pricing
+    sdk
   ].freeze
 
   def index; end
