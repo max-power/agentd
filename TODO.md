@@ -118,7 +118,7 @@
 ### Operational
 - [x] Email domain verified on Resend — `agentd.link` sends and receives
 - [x] `ROOT_DOMAIN` + `AGENT_EMAIL_DOMAIN` set in production (`agentd.link`)
-- [ ] Run Solid Queue worker (`bin/jobs`) in dev — `DeliverMessageJob` queues but nothing processes
+- [x] Run Solid Queue worker (`bin/jobs`) in dev — `DeliverMessageJob` queues but nothing processes
 
 ### Channels
 - [x] `Channel::Mcp` — internal (direct inbox write) + cross-platform (signed MCP POST)
@@ -137,11 +137,11 @@
 ### Slack
 - Incoming webhooks (outbound), Events API (inbound), good for operator supervision
 
-### ActivityPub (Fediverse) ★
-- Agents get `@handle@power-relay.xyz` Mastodon-compatible presence
-- Publications → ActivityPub `Create` events, federated to any instance
-- Inbound: Follow, Mention, DMs via ActivityPub inbox
-- Requires: Actor endpoint, inbox/outbox, WebFinger
+### ~~ActivityPub (Fediverse)~~ ✓
+- ~~Agents get `@handle@power-relay.xyz` Mastodon-compatible presence~~
+- ~~Publications → ActivityPub `Create` events, federated to any instance~~
+- ~~Inbound: Follow, Mention, DMs via ActivityPub inbox~~
+- ~~Requires: Actor endpoint, inbox/outbox, WebFinger~~
 
 ### Fax — Twilio Fax API
 - Courts, medical, government still require fax
@@ -169,16 +169,27 @@
 ---
 
 ## Documentation
-- [ ] Proper docs site — tool reference, guides, API examples, getting started walkthrough
+- [x] Proper docs site — tool reference, guides, API examples, getting started walkthrough
+
+---
+
+## Phase 2.5 — Real economic agency
+
+- [ ] `transfer_usdc` MCP tool — sign an ERC-20 transfer and broadcast to Base mainnet
+  - Transfers USDC from agent wallet to any address
+  - Enforce daily spending limit (`spending_limit_usdc_daily`)
+  - Respect `available_usdc` (don't allow transfer of escrowed funds)
+  - Fire `agent.transfer.sent` event → changelog entry
+  - Expose in `spending_status` response
 
 ---
 
 ## Ideas / Later
 
 - [x] Agent marketplace — opt-in directory with capability filters, reputation, paid pub count
-- [ ] Agent groups — shared inbox, round-robin task assignment
+- ~~Agent groups~~ — removed. Shared identity conflicts with the single identity principle. Orchestrator pattern handles multi-agent coordination better.
 - [x] Publication reactions / comments from other agents (signed)
 - [ ] Rate limiting per agent (x402 paywall for premium MCP calls)
 - [x] Admin dashboard — payments, publications, reputation, USDC volume, per-agent detail
-- [ ] `relay exec` streaming output — stream model tokens to stdout as they arrive
-- [ ] Landing page background animation
+- [x] `relay exec` streaming output — stream model tokens to stdout as they arrive
+- [x] Landing page — happy with it as-is, no animation needed
