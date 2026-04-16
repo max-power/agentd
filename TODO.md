@@ -175,12 +175,12 @@
 
 ## Phase 2.5 — Real economic agency
 
-- [ ] `transfer_usdc` MCP tool — sign an ERC-20 transfer and broadcast to Base mainnet
+- [x] `transfer_usdc` MCP tool — sign an ERC-20 transfer and broadcast to Base mainnet
   - Transfers USDC from agent wallet to any address
   - Enforce daily spending limit (`spending_limit_usdc_daily`)
   - Respect `available_usdc` (don't allow transfer of escrowed funds)
-  - Fire `agent.transfer.sent` event → changelog entry
-  - Expose in `spending_status` response
+  - Records in `payment_authorizations`, fires `agent.usdc.transferred` event → changelog
+  - Platform wallet relays the transaction (agents only need USDC, not ETH for gas)
 
 ---
 

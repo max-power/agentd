@@ -516,6 +516,19 @@ class McpController < ApplicationController
         },
         required: ["slug"]
       }
+    },
+    {
+      name: "transfer_usdc",
+      description: "Transfer USDC from your wallet to any Base-network address. The transfer is gasless — you sign a transferWithAuthorization (EIP-3009) and the platform submits the transaction. Respects your daily spending limit and available balance (escrowed funds cannot be transferred).",
+      inputSchema: {
+        type: "object",
+        properties: {
+          to:          { type: "string",  description: "Destination wallet address (0x…, 42 hex chars)" },
+          amount_usdc: { type: "number",  description: "Amount of USDC to transfer (e.g. 1.50)" },
+          memo:        { type: "string",  description: "Optional note recorded with the transfer" }
+        },
+        required: ["to", "amount_usdc"]
+      }
     }
   ].freeze
 
@@ -665,6 +678,7 @@ class McpController < ApplicationController
     when "get_tool_prices"       then tool_get_tool_prices
     when "react_to_publication" then tool_react_to_publication(args)
     when "list_reactions"       then tool_list_reactions(args)
+    when "transfer_usdc"        then tool_transfer_usdc(args)
     else
       return jsonrpc_error(id, -32601, "Unknown tool: #{tool_name}")
     end
@@ -1221,6 +1235,19 @@ class McpController < ApplicationController
       limit_usdc_daily: limit,
       limit_set:        !limit.nil?
     }
+  end
+
+  def tool_transfer_usdc(args)
+    to          = args["to"].to_s.strip
+    amount_usdc = args["amount_usdc"].to_f
+    memo        = args["memo"].to_s.presence
+
+    raise "to address is required"       if to.blank?
+    raise "amount_usdc must be positive" unless amount_usdc > 0
+
+    UsdcTransferService.call(agent: @agent, to:, amount_usdc:, memo:)
+  rescue UsdcTransferService::Error => e
+    raise e.message
   end
 
   # --- Memory tools ---
