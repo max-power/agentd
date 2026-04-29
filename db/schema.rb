@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_13_082156) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_29_205227) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "vector"
@@ -26,16 +26,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_13_082156) do
   end
 
   create_table "agent_memories", force: :cascade do |t|
+    t.integer "access_count", default: 0, null: false
     t.bigint "agent_id", null: false
+    t.bigint "arc_id"
+    t.boolean "archived", default: false, null: false
+    t.bigint "consolidated_into"
     t.text "content", null: false
     t.datetime "created_at", null: false
     t.vector "embedding", limit: 768
+    t.string "emotions", default: [], array: true
+    t.string "flags", default: [], array: true
     t.string "key"
+    t.datetime "last_accessed_at"
     t.jsonb "metadata", default: {}
+    t.float "salience", default: 0.5, null: false
     t.datetime "updated_at", null: false
     t.index ["agent_id", "key"], name: "index_agent_memories_on_agent_id_and_key"
     t.index ["agent_id"], name: "index_agent_memories_on_agent_id"
+    t.index ["arc_id"], name: "index_agent_memories_on_arc_id"
+    t.index ["archived"], name: "index_agent_memories_on_archived"
+    t.index ["emotions"], name: "index_agent_memories_on_emotions", using: :gin
+    t.index ["flags"], name: "index_agent_memories_on_flags", using: :gin
     t.index ["key"], name: "index_agent_memories_on_key"
+    t.index ["salience"], name: "index_agent_memories_on_salience"
   end
 
   create_table "agent_schedules", force: :cascade do |t|
@@ -105,6 +118,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_13_082156) do
     t.datetime "updated_at", null: false
     t.index ["agent_id", "actor_url"], name: "index_ap_followers_on_agent_id_and_actor_url", unique: true
     t.index ["agent_id"], name: "index_ap_followers_on_agent_id"
+  end
+
+  create_table "memory_arcs", force: :cascade do |t|
+    t.bigint "agent_id", null: false
+    t.datetime "created_at", null: false
+    t.string "emotions", default: [], array: true
+    t.datetime "last_updated_at"
+    t.float "salience", default: 0.5, null: false
+    t.string "subject", null: false
+    t.datetime "updated_at", null: false
+    t.index ["agent_id", "subject"], name: "index_memory_arcs_on_agent_id_and_subject", unique: true
+    t.index ["agent_id"], name: "index_memory_arcs_on_agent_id"
   end
 
   create_table "messages", force: :cascade do |t|
@@ -240,6 +265,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_13_082156) do
   add_foreign_key "agent_schedules", "agents"
   add_foreign_key "agent_session_keys", "agents"
   add_foreign_key "ap_followers", "agents"
+  add_foreign_key "memory_arcs", "agents"
   add_foreign_key "messages", "agents"
   add_foreign_key "payment_authorizations", "agents"
   add_foreign_key "publication_reactions", "publications"

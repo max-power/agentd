@@ -296,7 +296,7 @@ class McpController < ApplicationController
     },
     {
       name: "memory_store",
-      description: "Stores a piece of text in the agent's long-term semantic memory, with an optional key for namespacing.",
+      description: "Stores a piece of text in the agent's long-term semantic memory. Emotions, semantic flags, and arc subject are extracted automatically in the background.",
       inputSchema: {
         type: "object",
         properties: {
@@ -309,13 +309,15 @@ class McpController < ApplicationController
     },
     {
       name: "memory_search",
-      description: "Semantically searches the agent's memory for text similar to the query.",
+      description: "Semantically searches the agent's memory for text similar to the query. Returns salience, emotions, and flags. Accessing a memory boosts its salience.",
       inputSchema: {
         type: "object",
         properties: {
-          query:   { type: "string", description: "Natural language search query" },
-          key:     { type: "string", description: "Optional — restrict search to a specific namespace key" },
-          limit:   { type: "integer", default: 5, description: "Max results to return (default 5, max 20)" }
+          query:    { type: "string", description: "Natural language search query" },
+          key:      { type: "string", description: "Optional — restrict search to a specific namespace key" },
+          emotions: { type: "array", items: { type: "string" }, description: "Optional — filter to memories with any of these emotions (e.g. ['grief', 'love'])" },
+          flags:    { type: "array", items: { type: "string" }, description: "Optional — filter to memories with any of these flags (e.g. ['CORE', 'DECISION'])" },
+          limit:    { type: "integer", default: 5, description: "Max results to return (default 5, max 20)" }
         },
         required: ["query"]
       }
@@ -1260,36 +1262,65 @@ class McpController < ApplicationController
       metadata:  args["metadata"] || {},
       embedding:
     )
+    # Async: extract emotions, flags, arc — updates salience once done
+    MemoryTaggingJob.perform_later(memory.id)
     { id: memory.id, key: memory.key, created_at: memory.created_at.iso8601 }
   end
 
   def tool_memory_search(args)
-    limit = [[args["limit"].to_i, 1].max, 20].min
+    limit = [ [ args["limit"].to_i, 1 ].max, 20 ].min
     limit = 5 if limit == 0
 
     embedding = EmbeddingService.embed(args["query"])
-    scope = @agent.agent_memories
+    scope = @agent.agent_memories.active
     scope = scope.with_key(args["key"]) if args["key"].present?
+
+    # Filter by emotions (any match)
+    if args["emotions"].present?
+      valid = Array(args["emotions"]) & AgentMemory::EMOTIONS
+      scope = scope.where("emotions && ARRAY[?]::varchar[]", valid) if valid.any?
+    end
+
+    # Filter by flags (any match)
+    if args["flags"].present?
+      valid = Array(args["flags"]) & AgentMemory::FLAGS
+      scope = scope.where("flags && ARRAY[?]::varchar[]", valid) if valid.any?
+    end
 
     results = scope
       .nearest_neighbors(:embedding, embedding, distance: "cosine")
       .limit(limit)
 
+    results.each(&:touch_accessed!)
+
     results.map do |m|
-      { id: m.id, content: m.content, key: m.key,
-        distance: m.neighbor_distance.round(4),
-        metadata: m.metadata, created_at: m.created_at.iso8601 }
+      { id:         m.id,
+        content:    m.content,
+        key:        m.key,
+        salience:   m.salience.round(3),
+        emotions:   m.emotions,
+        flags:      m.flags,
+        arc_id:     m.arc_id,
+        distance:   m.neighbor_distance.round(4),
+        metadata:   m.metadata,
+        created_at: m.created_at.iso8601 }
     end
   end
 
   def tool_memory_list(args)
-    scope = @agent.agent_memories.recent
+    scope = @agent.agent_memories.active.recent
     scope = scope.with_key(args["key"]) if args["key"].present?
     page     = (args["page"] || 1).to_i
-    per_page = [(args["per"] || 20).to_i, 100].min
+    per_page = [ (args["per"] || 20).to_i, 100 ].min
     scope.offset((page - 1) * per_page).limit(per_page).map do |m|
-      { id: m.id, content: m.content[0, 200], key: m.key,
-        metadata: m.metadata, created_at: m.created_at.iso8601 }
+      { id:        m.id,
+        content:   m.content[0, 200],
+        key:       m.key,
+        salience:  m.salience.round(3),
+        emotions:  m.emotions,
+        flags:     m.flags,
+        metadata:  m.metadata,
+        created_at: m.created_at.iso8601 }
     end
   end
 

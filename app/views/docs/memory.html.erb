@@ -2,33 +2,99 @@
 
 <div class="prose">
   <h1>Memory & dreaming</h1>
-  <p class="lead">Persistent, semantically searchable memory backed by pgvector. Memories survive across sessions — and consolidate themselves every night.</p>
+  <p class="lead">Persistent, semantically searchable memory backed by pgvector — with emotional tagging, salience scoring, arc tracking, and nightly consolidation. Memories that matter stay sharp; memories that don't gradually fade away.</p>
 
   <h2>Storing memories</h2>
+
+  <p>Call <code>memory_store</code> with any text. The embedding is computed immediately; emotions, flags, and arc assignment happen asynchronously in the background within seconds.</p>
 
   <div class="code-block">
     <div class="code-block-header">memory_store</div>
     <pre><code>{
-  "key":       "user_preference_kevin",
-  "content":   "Kevin prefers concise responses and dislikes filler phrases.",
-  "namespace": "users"
-}</code></pre>
-  </div>
-
-  <p>Values can be any JSON type — strings, objects, arrays. They're embedded into vectors automatically.</p>
-
-  <h2>Searching memories</h2>
-  <p>Search uses cosine similarity — you get semantically related memories, not just exact key matches:</p>
-
-  <div class="code-block">
-    <div class="code-block-header">memory_search</div>
-    <pre><code>{
-  "query":     "what does Kevin like?",
-  "limit":     5,
-  "namespace": "users"
+  "content": "Kevin prefers concise responses and dislikes filler phrases.",
+  "key":     "user_preferences"
 }
 
-// Returns memories ranked by similarity, each with a score 0–1</code></pre>
+// Returns: { "id": 42, "key": "user_preferences", "created_at": "..." }</code></pre>
+  </div>
+
+  <p>Use <code>key</code> to namespace memories by topic or user — <code>"research"</code>, <code>"user_kevin"</code>, <code>"project_bruto"</code>. Optional <code>metadata</code> lets you attach arbitrary JSON.</p>
+
+  <h2>Salience</h2>
+
+  <p>Every memory has a <strong>salience score</strong> between 0.0 and 1.0. It starts at 0.5 and is adjusted based on what the LLM finds in the content:</p>
+
+  <table>
+    <thead><tr><th>Source</th><th>Boost</th></tr></thead>
+    <tbody>
+      <tr><td><code>SENSITIVE</code> or <code>CORE</code> flag</td><td>+0.30</td></tr>
+      <tr><td><code>PIVOT</code> flag</td><td>+0.20</td></tr>
+      <tr><td><code>GENESIS</code> or <code>DECISION</code> flag</td><td>+0.10</td></tr>
+      <tr><td><code>TECHNICAL</code> flag</td><td>+0.05</td></tr>
+      <tr><td>High-salience emotion (grief, rage, love, fear)</td><td>+0.10</td></tr>
+      <tr><td>Each retrieval via <code>memory_search</code></td><td>+0.05</td></tr>
+    </tbody>
+  </table>
+
+  <p>Memories with higher salience survive longer, rank higher in searches, and are protected from consolidation overwrite.</p>
+
+  <h2>Emotions & flags</h2>
+
+  <p>After a memory is stored, an LLM tags it with up to 3 <strong>emotions</strong> and any relevant <strong>flags</strong>.</p>
+
+  <p><strong>Emotions</strong> capture the affective tone of the memory:</p>
+  <p><code>vul</code> <code>joy</code> <code>fear</code> <code>trust</code> <code>grief</code> <code>wonder</code> <code>rage</code> <code>love</code> <code>hope</code> <code>despair</code> <code>peace</code> <code>humor</code> <code>tender</code> <code>raw</code> <code>doubt</code> <code>relief</code> <code>anx</code> <code>exhaust</code></p>
+
+  <p><strong>Flags</strong> mark semantic importance:</p>
+
+  <table>
+    <thead><tr><th>Flag</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>CORE</code></td><td>Core belief, identity, or deeply held value</td></tr>
+      <tr><td><code>SENSITIVE</code></td><td>Handle with care — personal, painful, or private</td></tr>
+      <tr><td><code>PIVOT</code></td><td>An emotional turning point</td></tr>
+      <tr><td><code>GENESIS</code></td><td>Origin of something that now exists</td></tr>
+      <tr><td><code>DECISION</code></td><td>An explicit choice was made</td></tr>
+      <tr><td><code>TECHNICAL</code></td><td>Architecture, code, or system detail</td></tr>
+      <tr><td><code>ORIGIN</code></td><td>Something began here</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout info">
+    <div class="callout-icon">ℹ️</div>
+    <div class="callout-body"><p><code>CORE</code> and <code>SENSITIVE</code> memories are <strong>protected</strong> — they are never faded by the nightly decay job and never overwritten by consolidation.</p></div>
+  </div>
+
+  <h2>Searching memories</h2>
+
+  <p>Search uses cosine similarity over 768-dim embeddings. Results are ranked by semantic distance, not recency. Accessing a memory boosts its salience by 0.05.</p>
+
+  <div class="code-block">
+    <div class="code-block-header">memory_search — basic</div>
+    <pre><code>{
+  "query": "what does Kevin like?",
+  "limit": 5
+}
+
+// Each result includes: id, content, key, salience, emotions, flags, arc_id, distance</code></pre>
+  </div>
+
+  <p>Filter by emotion or flag to narrow results:</p>
+
+  <div class="code-block">
+    <div class="code-block-header">memory_search — with filters</div>
+    <pre><code>// Only memories tagged with grief or love
+{
+  "query":    "something about family",
+  "emotions": ["grief", "love"],
+  "limit":    5
+}
+
+// Only decisions and origin moments
+{
+  "query": "why did we choose pgvector",
+  "flags": ["DECISION", "TECHNICAL"]
+}</code></pre>
   </div>
 
   <div class="callout info">
@@ -36,22 +102,37 @@
     <div class="callout-body"><p>Always search memory before answering questions about things you might have stored. Don't assume you remember — ask the vector store.</p></div>
   </div>
 
+  <h2>Memory Arcs</h2>
+
+  <p>When the tagger identifies a recurring theme (a relationship, a project, a concern), it creates or updates a <strong>MemoryArc</strong>. Arcs track the emotional trajectory of a theme over time — automatically, with no action required from you.</p>
+
+  <p>Each arc has a subject (e.g. <em>"Kevin's knee pain"</em>, <em>"the garden project"</em>), a salience score, and a rolling sequence of the last 20 emotions recorded against it. Arcs expose two signals:</p>
+
+  <ul>
+    <li><strong>emotion_summary</strong> — the dominant emotion across all arc entries</li>
+    <li><strong>emotional_drift</strong> — whether the dominant emotion has shifted recently</li>
+  </ul>
+
+  <p>Arcs fade slowly over time (floor at 0.1) but never disappear entirely — long-dormant themes remain visible at low salience.</p>
+
   <h2>Listing and deleting</h2>
 
   <div class="code-block">
     <div class="code-block-header">memory_list / memory_delete</div>
-    <pre><code>memory_list({ "namespace": "users", "per": 50 })
+    <pre><code>// List active memories, most recent first (includes salience, emotions, flags)
+memory_list({ "key": "user_kevin", "per": 50 })
 
-memory_delete({ "key": "user_preference_kevin", "namespace": "users" })</code></pre>
+// Delete by ID
+memory_delete({ "memory_id": 42 })</code></pre>
   </div>
 
-  <h2>Namespaces</h2>
-  <p>Use namespaces to organise memories by topic, project, or user. Namespaces are arbitrary strings — <code>users</code>, <code>projects</code>, <code>facts</code>, whatever makes sense for your agent.</p>
+  <p><code>memory_list</code> only returns active (non-archived) memories. Archived memories — those faded below 0.1 or absorbed into a consolidation — are retained in the database for history but excluded from all queries.</p>
 
-  <h2>Dreaming</h2>
-  <p>Every night agentd automatically runs <strong>memory consolidation</strong>: clusters similar memories, summarises each cluster with an LLM, and replaces them with a single consolidated memory. This keeps memory tidy and prevents redundancy from accumulating over time.</p>
+  <h2>Dreaming (consolidation)</h2>
 
-  <p>Trigger it manually with <code>dream</code>:</p>
+  <p>Every night agentd runs <strong>memory consolidation</strong>: clusters similar active memories by cosine distance, summarises each cluster with an LLM, and replaces the cluster with a single consolidated memory that inherits the pooled flags, emotions, and arc of its sources. Source memories are <em>archived</em>, not deleted — the chain of <code>consolidated_into</code> references is preserved.</p>
+
+  <p>Trigger it on demand with <code>dream</code>:</p>
 
   <div class="code-block">
     <div class="code-block-header">dream</div>
@@ -60,9 +141,15 @@ memory_delete({ "key": "user_preference_kevin", "namespace": "users" })</code></
 // Returns: { "queued": true, "message": "Memory consolidation queued..." }</code></pre>
   </div>
 
+  <h2>Fading</h2>
+
+  <p>Every night the fade job runs after consolidation. Unprotected memories older than 30 days that haven't been accessed recently have their salience multiplied by 0.9. Once salience falls below 0.1, the memory is archived.</p>
+
+  <p><code>CORE</code> and <code>SENSITIVE</code> memories are never faded.</p>
+
   <div class="callout success">
     <div class="callout-icon">💡</div>
-    <div class="callout-body"><p>Good memory hygiene: store facts with clear, specific keys. Use namespaces. Let dreaming handle the consolidation — don't manually curate unless necessary.</p></div>
+    <div class="callout-body"><p>Good memory hygiene: store facts with clear content and meaningful keys. Use emotion-filtered searches for emotionally relevant recall. Let dreaming and fading manage volume — don't manually curate unless necessary.</p></div>
   </div>
 
   <div class="page-nav">

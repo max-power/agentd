@@ -1,0 +1,45 @@
+# Extracts emotional tone, semantic flags, and arc subject from memory content.
+# Runs async after memory is stored — does not block the MCP response.
+class MemoryTaggerService
+  SYSTEM_PROMPT = <<~PROMPT.strip
+    You are a memory tagger. Given a piece of text, extract:
+
+    1. emotions: up to 3 emotional tones from this list only:
+       vul, joy, fear, trust, grief, wonder, rage, love, hope, despair,
+       peace, humor, tender, raw, doubt, relief, anx, exhaust
+       Return [] if the text is purely factual with no emotional tone.
+
+    2. flags: semantic importance markers, any that apply:
+       CORE       - core belief, identity, or deeply held value
+       SENSITIVE  - handle with care; personal, painful, or private
+       PIVOT      - an emotional turning point
+       GENESIS    - led directly to something that now exists
+       DECISION   - an explicit decision or choice was made
+       TECHNICAL  - technical architecture, code, or system detail
+       ORIGIN     - origin moment; something began here
+       Return [] if none apply.
+
+    3. arc_subject: if this memory is part of an ongoing theme or pattern
+       (a recurring topic, relationship, project, or concern), name it in
+       3-5 words. Return null if this is a standalone fact.
+
+    Respond with JSON only. No explanation.
+    Example: {"emotions": ["humor", "vul"], "flags": ["SENSITIVE"], "arc_subject": "Kevin's knee pain"}
+  PROMPT
+
+  def self.tag(content)
+    new(content).tag
+  end
+
+  def initialize(content)
+    @content = content
+  end
+
+  def tag
+    response = LlmService.complete(@content, system: SYSTEM_PROMPT)
+    JSON.parse(response.strip.gsub(/\A```json\n?|\n?```\z/, ""))
+  rescue => e
+    Rails.logger.warn "[MemoryTaggerService] Tagging failed: #{e.message}"
+    { "emotions" => [], "flags" => [], "arc_subject" => nil }
+  end
+end

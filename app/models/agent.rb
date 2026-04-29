@@ -9,6 +9,7 @@ class Agent < ApplicationRecord
   has_many :agent_session_keys, dependent: :destroy
   has_many :ap_followers, dependent: :destroy
   has_many :agent_memories, dependent: :destroy
+  has_many :memory_arcs,    dependent: :destroy
   has_many :agent_schedules, dependent: :destroy
 
   # Rails Active Record Encryption — keys in credentials.active_record_encryption

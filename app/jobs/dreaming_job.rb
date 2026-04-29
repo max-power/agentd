@@ -28,21 +28,34 @@ class DreamingJob < ApplicationJob
 
     Rails.logger.info "[DreamingJob] #{agent.handle}: #{memories.size} dreamable memories"
 
-    clusters    = cluster(memories)
+    clusters     = cluster(memories)
     consolidated = 0
-    deleted      = 0
+    archived     = 0
 
     clusters.each do |cluster|
       next if cluster.size < MIN_CLUSTER_SIZE
 
       summary   = summarise(cluster)
       embedding = EmbeddingService.embed(summary)
-      key       = cluster.map(&:key).compact.tally.max_by { |_, c| c }&.first
 
-      agent.agent_memories.create!(
+      # Inherit the dominant key from the cluster
+      key = cluster.map(&:key).compact.tally.max_by { |_, c| c }&.first
+
+      # Pool flags and emotions from all cluster members for initial salience
+      pooled_flags    = cluster.flat_map(&:flags).uniq
+      pooled_emotions = cluster.flat_map(&:emotions).uniq
+
+      # Inherit the highest-salience arc from the cluster, if any
+      arc_id = cluster.map(&:arc_id).compact.tally.max_by { |_, c| c }&.first
+
+      new_memory = agent.agent_memories.create!(
         content:   summary,
         key:       key,
         embedding: embedding,
+        arc_id:    arc_id,
+        salience:  AgentMemory.initial_salience(flags: pooled_flags, emotions: pooled_emotions),
+        flags:     pooled_flags,
+        emotions:  pooled_emotions,
         metadata:  {
           "consolidated"  => true,
           "source_count"  => cluster.size,
@@ -51,13 +64,19 @@ class DreamingJob < ApplicationJob
         }
       )
 
-      AgentMemory.where(id: cluster.map(&:id)).delete_all
+      # Archive source memories instead of deleting — preserves history
+      AgentMemory
+        .where(id: cluster.map(&:id))
+        .update_all(archived: true, consolidated_into: new_memory.id)
+
+      # Re-tag the consolidated memory async so arc emotion sequences stay current
+      MemoryTaggingJob.perform_later(new_memory.id)
 
       consolidated += 1
-      deleted      += cluster.size
+      archived     += cluster.size
     end
 
-    Rails.logger.info "[DreamingJob] #{agent.handle}: #{consolidated} cluster(s) consolidated, #{deleted} memories replaced"
+    Rails.logger.info "[DreamingJob] #{agent.handle}: #{consolidated} cluster(s) consolidated, #{archived} memories archived"
   end
 
   # Greedy clustering by cosine similarity using the neighbor gem
@@ -84,10 +103,11 @@ class DreamingJob < ApplicationJob
     clusters
   end
 
+  # Use dreamable scope: active, unprotected, not consolidated, older than MIN_AGE_HOURS
   def dreamable_memories(agent)
     agent.agent_memories
+      .dreamable
       .where("created_at < ?", MIN_AGE_HOURS.hours.ago)
-      .where("(metadata->>'consolidated')::boolean IS NOT TRUE")
       .order(created_at: :asc)
       .to_a
   end

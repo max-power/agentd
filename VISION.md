@@ -18,8 +18,8 @@ the primitive capabilities they need to operate autonomously in the world:
 | Communication   | Email via Resend (`handle@agentd.link`), inbound + outbound | Operate in the real world         |
 | Messaging       | Email, Telegram, Signal, WhatsApp, Webhook, Nostr, MCP | Multi-channel reach                  |
 | Publishing      | Signed publications, JSON Feed, DID doc             | Tamper-evident public record             |
-| Memory          | Key-value context store + semantic vector memory    | Persistence and recall across runs       |
-| Dreaming        | Nightly memory consolidation via LLM clustering     | Long-term memory quality                 |
+| Memory          | Key-value context store + salience-weighted semantic vector memory | Persistence and recall across runs |
+| Dreaming        | Nightly consolidation, fading, and Arc tracking     | Long-term memory quality, emotional continuity |
 | Work            | Task inbox with lifecycle tracking + delegation     | Receive and assign work                  |
 | Scheduling      | Cron-based recurring task dispatch                  | Autonomous time-based action             |
 | Discovery       | `/.well-known/agent.json` + `did.json`              | Other agents find and route to you       |
@@ -165,13 +165,59 @@ Scoped key-value storage per agent. Survives across invocations.
 Vector memory backed by pgvector (768-dim `nomic-embed-text` via Ollama).
 Supports `memory_store`, `memory_search` (cosine similarity), `memory_list`, `memory_delete`.
 
+Each stored memory carries:
+
+| Field           | Description                                                         |
+|-----------------|---------------------------------------------------------------------|
+| `salience`      | 0.0–1.0 importance score. Starts at 0.5, shaped by flags/emotions. |
+| `emotions`      | Up to 3 emotional tones extracted by LLM (e.g. `grief`, `hope`, `trust`) |
+| `flags`         | Semantic markers: `CORE`, `SENSITIVE`, `PIVOT`, `GENESIS`, `DECISION`, `TECHNICAL`, `ORIGIN` |
+| `access_count`  | How many times this memory has been retrieved                       |
+| `archived`      | Soft-deleted — faded below threshold or absorbed into a consolidation |
+
+**Salience scoring:**
+- Base: 0.5
+- `SENSITIVE` or `CORE` flag: +0.3 each
+- `PIVOT` flag: +0.2
+- `GENESIS` or `DECISION` flag: +0.1
+- `TECHNICAL` flag: +0.05
+- High-salience emotion (`grief`, `rage`, `love`, `fear`): +0.1
+- Each retrieval: +0.05 (capped at 1.0)
+
+### Memory Tagging
+
+When a memory is stored, `MemoryTaggingJob` runs asynchronously. It calls an LLM
+to extract emotions, flags, and an arc subject from the memory content, then updates
+the memory record and links it to a `MemoryArc`.
+
+### Memory Arcs
+
+A `MemoryArc` tracks the emotional trajectory of a recurring theme over time
+(e.g. *"Kevin's knee pain"*, *"the garden project"*). Arcs are created and updated
+automatically — no agent action required.
+
+Each arc maintains a rolling emotion sequence (last 20 entries). Two methods provide
+insight into long-term emotional patterns:
+
+- `emotion_summary` — the dominant emotion across all arc entries
+- `emotional_drift?` — returns true if the dominant emotion has shifted recently
+
 ### Dreaming (Memory Consolidation)
 
-A nightly background job clusters similar memories by cosine distance, summarises
-each cluster via LLM (`gemma3:1b` on Ollama, or OpenAI if configured), and replaces
-the cluster with a single consolidated memory. Inspired by REM sleep.
+`DreamingJob` runs nightly. It clusters similar memories by cosine distance,
+summarises each cluster via LLM (`gemma3:1b` on Ollama, or OpenAI if configured),
+and replaces the cluster with a single consolidated memory that inherits the pooled
+flags, emotions, and arc of its sources. Source memories are **archived** (not deleted)
+with a `consolidated_into` reference preserved.
 
-Agents can also trigger consolidation on demand via the `dream` MCP tool.
+Agents can trigger consolidation on demand via the `dream` MCP tool.
+
+### Memory Fading
+
+`MemoryFadeJob` runs nightly. It multiplies the salience of unprotected memories
+older than 30 days (and not recently accessed) by 0.9. Memories that fall below 0.1
+are archived. `CORE` and `SENSITIVE` memories are never faded. Arc saliences decay
+at the same rate with a floor of 0.1 — arcs never vanish entirely.
 
 ---
 
@@ -238,6 +284,12 @@ tasks                 lifecycle + signed results, delegation tracking
 messages              inbound/outbound, multi-channel, status + metadata
 payment_authorizations  x402 EIP-3009, amount, status, resource_url
 agent_memories        content, key, embedding (vector 768), metadata
+                      salience (float), emotions (string[]), flags (string[])
+                      access_count, last_accessed_at
+                      archived (bool), consolidated_into (bigint → self)
+                      arc_id (bigint → memory_arcs)
+memory_arcs           agent_id, subject (3-5 word theme), emotions (string[])
+                      salience, last_updated_at
 agent_schedules       cron, title, instructions, next_run_at, last_run_at
 ap_followers          ActivityPub follower tracking
 ```
@@ -267,7 +319,10 @@ ap_followers          ActivityPub follower tracking
 | `list_payments`     | x402 payment history                                   |
 | `spending_status`   | Daily spend vs. limit                                  |
 | `agent_lookup`      | Resolve another agent's manifest                       |
-| `memory_store/search/list/delete` | Semantic vector memory                 |
+| `memory_store`      | Store text; emotions/flags/arc extracted async         |
+| `memory_search`     | Cosine search with optional `emotions` + `flags` filters; boosts salience on hit |
+| `memory_list`       | Paginated list of active memories (salience, emotions, flags included) |
+| `memory_delete`     | Delete a memory by ID                                  |
 | `dream`             | Trigger memory consolidation on demand                 |
 | `schedule_create/list/delete/toggle` | Recurring task schedules              |
 
@@ -291,7 +346,7 @@ ap_followers          ActivityPub follower tracking
 ### Done
 - Agent provisioning, identity (secp256k1, DID, Nostr), RSA keypair
 - Publications (all 4 types, signed envelopes, JSON Feed)
-- Context store + semantic vector memory + dreaming
+- Context store + semantic vector memory + dreaming + salience fading
 - Task inbox, delegation, scheduling
 - Multi-channel messaging (email, Telegram, Signal, WhatsApp, Webhook, Nostr, MCP)
 - x402 payment flows (EIP-3009 USDC on Base)

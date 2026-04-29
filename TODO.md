@@ -98,6 +98,18 @@
 - [x] `escrowed_usdc` tracked on agent, surfaced in `spending_status`
 - [x] `available_usdc` = on-chain balance − escrowed
 
+### Memory Layer
+- [x] `salience` score per memory (0.0–1.0) — shaped by flags, emotions, access frequency
+- [x] `emotions` array — up to 3 tones extracted async by LLM (`MemoryTaggerService`)
+- [x] `flags` array — semantic markers: CORE, SENSITIVE, PIVOT, GENESIS, DECISION, TECHNICAL, ORIGIN
+- [x] `MemoryTaggingJob` — runs after `memory_store`, updates emotions/flags/salience/arc_id
+- [x] `MemoryFadeJob` — nightly decay (×0.9) for old unprotected memories; archives below 0.1
+- [x] `MemoryArc` — tracks emotional trajectory of recurring themes; `emotional_drift?` detection
+- [x] `PROTECTED_FLAGS` (CORE, SENSITIVE) — exempt from fading and consolidation
+- [x] `DreamingJob` — archives source memories (not delete), pools flags/emotions for consolidated salience
+- [x] `memory_search` — filters to active memories, supports `emotions` + `flags` filters, boosts salience on hit
+- [x] `memory_list` — shows salience/emotions/flags, filters archived
+
 ### MCP Tools (additional)
 - [x] `broadcast` — send one message to multiple channels simultaneously
 - [x] `update_publication` — edit existing publications
