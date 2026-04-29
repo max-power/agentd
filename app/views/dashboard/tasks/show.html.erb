@@ -27,6 +27,18 @@
   </div>
 </section>
 
+<% if @task.memory_context.present? %>
+  <section class="card">
+    <header>
+      <h2>Memory Context</h2>
+      <span style="font-size:12px; color:var(--muted);">auto-injected at task creation</span>
+    </header>
+    <div style="padding: 20px;">
+      <pre style="font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: pre-wrap; line-height: 1.7;"><%= @task.memory_context.gsub(/<!-- .+? -->/, "").strip %></pre>
+    </div>
+  </section>
+<% end %>
+
 <% if @task.payload.present? %>
   <section class="card">
     <header><h2>Payload</h2></header>
