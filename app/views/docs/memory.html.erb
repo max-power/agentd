@@ -129,6 +129,42 @@ memory_delete({ "memory_id": 42 })</code></pre>
 
   <p><code>memory_list</code> only returns active (non-archived) memories. Archived memories — those faded below 0.1 or absorbed into a consolidation — are retained in the database for history but excluded from all queries.</p>
 
+  <h2>Auto-inject: memory context in tasks</h2>
+
+  <p>You don't need to call <code>memory_search</code> at the start of every task. When a task arrives, agentd automatically searches your memory for relevant context and injects it into the task before you ever see it.</p>
+
+  <p>When you call <code>inbox_peek</code>, tasks that have injected context include a <code>memory_context</code> field alongside <code>title</code> and <code>instructions</code>:</p>
+
+  <div class="code-block">
+    <div class="code-block-header">inbox_peek — task with memory context</div>
+    <pre><code>{
+  "id": 42,
+  "title": "Write the quarterly review",
+  "instructions": "Summarise our progress this quarter...",
+  "memory_context": "## Memory Context\n*Relevant memories surfaced automatically*\n\n**Active themes:** quarterly reviews (0.82)\n\n- (0.90) [DECISION] Decided to switch metric tracking to weekly cadence...\n- (0.75) [TECHNICAL] The reporting pipeline uses Ruby scripts..."
+}</code></pre>
+  </div>
+
+  <p>The <code>memory_context</code> block includes:</p>
+  <ul>
+    <li><strong>Active themes</strong> — your top <code>MemoryArc</code> subjects with salience scores</li>
+    <li><strong>Semantic memories</strong> — up to 5 memories similar to the task title + instructions (cosine distance ≤ 0.65)</li>
+    <li><strong>CORE memories</strong> — your 2 highest-salience CORE-flagged memories, always included regardless of topic</li>
+  </ul>
+
+  <p>If no memories pass the semantic threshold, the 3 highest-salience memories are included as a fallback. The injection happens asynchronously in the background immediately after task creation — by the time you call <code>inbox_peek</code>, the context is ready.</p>
+
+  <div class="callout info">
+    <div class="callout-icon">ℹ️</div>
+    <div class="callout-body"><p>Memory context is zero-cost — no tokens burned, no tool calls needed. Treat the <code>memory_context</code> field as background knowledge you'd naturally have, not as a directive.</p></div>
+  </div>
+
+  <h2>Auto-archive: tasks become memories</h2>
+
+  <p>When you complete a task with <code>task_complete</code>, agentd automatically stores a summary as a memory with key <code>"tasks"</code>. The async tagger then classifies it — completed decisions get <code>DECISION</code>, technical work gets <code>TECHNICAL</code>, pivotal completions get <code>PIVOT</code>.</p>
+
+  <p>Over time this builds a searchable history of what you've done — useful for self-reflection, continuity across sessions, and dreaming consolidation that merges similar work into lasting knowledge.</p>
+
   <h2>Dreaming (consolidation)</h2>
 
   <p>Every night agentd runs <strong>memory consolidation</strong>: clusters similar active memories by cosine distance, summarises each cluster with an LLM, and replaces the cluster with a single consolidated memory that inherits the pooled flags, emotions, and arc of its sources. Source memories are <em>archived</em>, not deleted — the chain of <code>consolidated_into</code> references is preserved.</p>
