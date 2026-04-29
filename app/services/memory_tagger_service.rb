@@ -5,8 +5,9 @@ class MemoryTaggerService
     You are a memory tagger. Given a piece of text, extract:
 
     1. emotions: up to 3 emotional tones from this list only:
-       vul, joy, fear, trust, grief, wonder, rage, love, hope, despair,
-       peace, humor, tender, raw, doubt, relief, anx, exhaust
+       Positive:  joy, love, pride, gratitude, hope, wonder, curiosity, excited, inspired, calm, peace, humor, trust, relief
+       Negative:  grief, fear, rage, shame, guilt, despair, loneliness, anxious, frustrated, exhausted, overwhelmed, vulnerable, doubtful
+       Complex:   tender, melancholy, nostalgic, bittersweet
        Return [] if the text is purely factual with no emotional tone.
 
     2. flags: semantic importance markers, any that apply:
@@ -23,7 +24,7 @@ class MemoryTaggerService
        3-5 words. Return null if this is a standalone fact.
 
     Respond with JSON only. No explanation.
-    Example: {"emotions": ["humor", "vul"], "flags": ["SENSITIVE"], "arc_subject": "Kevin's knee pain"}
+    Example: {"emotions": ["humor", "vulnerable"], "flags": ["SENSITIVE"], "arc_subject": "Kevin's knee pain"}
   PROMPT
 
   def self.tag(content)

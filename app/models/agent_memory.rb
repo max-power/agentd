@@ -11,9 +11,14 @@ class AgentMemory < ApplicationRecord
   # Flags that prevent fading and consolidation
   PROTECTED_FLAGS = %w[CORE SENSITIVE].freeze
 
-  # Emotion codes
-  EMOTIONS = %w[vul joy fear trust grief wonder rage love hope despair
-                peace humor tender raw doubt relief anx exhaust].freeze
+  # Emotion vocabulary — full words, LLM-friendly
+  EMOTIONS = %w[
+    joy love pride gratitude hope wonder curiosity excited inspired calm
+    peace humor trust relief
+    grief fear rage shame guilt despair loneliness
+    anxious frustrated exhausted overwhelmed vulnerable doubtful
+    tender melancholy nostalgic bittersweet
+  ].freeze
 
   # Semantic flags (no ORIGIN — use GENESIS for causal origin moments)
   FLAGS = %w[CORE SENSITIVE PIVOT GENESIS DECISION TECHNICAL].freeze
@@ -28,8 +33,8 @@ class AgentMemory < ApplicationRecord
     "TECHNICAL" => 0.05
   }.freeze
 
-  # Emotion boosts
-  HIGH_SALIENCE_EMOTIONS = %w[grief rage love fear].freeze
+  # Emotions that signal high-importance memories
+  HIGH_SALIENCE_EMOTIONS = %w[grief rage love fear shame despair loneliness].freeze
 
   scope :recent,      -> { order(created_at: :desc) }
   scope :with_key,    ->(k) { where(key: k) }
