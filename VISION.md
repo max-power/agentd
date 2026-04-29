@@ -171,7 +171,7 @@ Each stored memory carries:
 |-----------------|---------------------------------------------------------------------|
 | `salience`      | 0.0–1.0 importance score. Starts at 0.5, shaped by flags/emotions. |
 | `emotions`      | Up to 3 emotional tones extracted by LLM (e.g. `grief`, `hope`, `trust`) |
-| `flags`         | Semantic markers: `CORE`, `SENSITIVE`, `PIVOT`, `GENESIS`, `DECISION`, `TECHNICAL`, `ORIGIN` |
+| `flags`         | Semantic markers: `CORE`, `SENSITIVE`, `PIVOT`, `GENESIS`, `DECISION`, `TECHNICAL` |
 | `access_count`  | How many times this memory has been retrieved                       |
 | `archived`      | Soft-deleted — faded below threshold or absorbed into a consolidation |
 

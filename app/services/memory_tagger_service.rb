@@ -16,7 +16,6 @@ class MemoryTaggerService
        GENESIS    - led directly to something that now exists
        DECISION   - an explicit decision or choice was made
        TECHNICAL  - technical architecture, code, or system detail
-       ORIGIN     - origin moment; something began here
        Return [] if none apply.
 
     3. arc_subject: if this memory is part of an ongoing theme or pattern

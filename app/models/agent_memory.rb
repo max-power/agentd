@@ -15,8 +15,8 @@ class AgentMemory < ApplicationRecord
   EMOTIONS = %w[vul joy fear trust grief wonder rage love hope despair
                 peace humor tender raw doubt relief anx exhaust].freeze
 
-  # Semantic flags
-  FLAGS = %w[ORIGIN CORE SENSITIVE PIVOT GENESIS DECISION TECHNICAL].freeze
+  # Semantic flags (no ORIGIN — use GENESIS for causal origin moments)
+  FLAGS = %w[CORE SENSITIVE PIVOT GENESIS DECISION TECHNICAL].freeze
 
   # Salience boosts per flag
   FLAG_BOOSTS = {
