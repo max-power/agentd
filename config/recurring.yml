@@ -9,6 +9,11 @@ default: &default
     queue: default
     schedule: every day at 3am
 
+  memory_fade:
+    class: MemoryFadeJob
+    queue: default
+    schedule: every day at 3:30am
+
   nostr_inbound:
     class: NostrInboundJob
     queue: default
