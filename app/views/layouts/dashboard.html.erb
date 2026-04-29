@@ -437,7 +437,8 @@
         <span class="nav-badge"><%= unread_count %></span>
       <% end %>
     <% end %>
-    <%= link_to "📋 Tasks",     dashboard_tasks_path,     class: controller_name == "tasks"     ? "active" : "" %>
+    <%= link_to "📋 Tasks",       dashboard_tasks_path,       class: controller_name == "tasks"       ? "active" : "" %>
+    <%= link_to "🧠 Memory",     dashboard_memories_path,    class: controller_name == "memories"    ? "active" : "" %>
     <%= link_to "📄 Publications", dashboard_publications_path, class: controller_name == "publications" ? "active" : "" %>
     <p class="nav-label">Manage</p>
     <%= link_to "⚙️ Settings",  dashboard_settings_path,  class: controller_name == "settings"  ? "active" : "" %>

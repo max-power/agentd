@@ -1,0 +1,273 @@
+<style>
+  .salience-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 100px;
+  }
+
+  .salience-track {
+    flex: 1;
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 2px;
+    overflow: hidden;
+    min-width: 60px;
+  }
+
+  .salience-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.2s;
+  }
+
+  .salience-val {
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--muted);
+    flex-shrink: 0;
+    width: 28px;
+    text-align: right;
+  }
+
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .tag {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .tag-emotion {
+    background: rgba(129,140,248,0.1);
+    color: var(--accent);
+    border: 1px solid rgba(129,140,248,0.2);
+  }
+
+  .tag-flag {
+    background: rgba(251,191,36,0.08);
+    color: var(--yellow);
+    border: 1px solid rgba(251,191,36,0.2);
+  }
+
+  .tag-flag.protected {
+    background: rgba(248,113,113,0.08);
+    color: var(--red);
+    border-color: rgba(248,113,113,0.2);
+  }
+
+  .arc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+    padding: 20px;
+  }
+
+  .arc-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+
+  .arc-subject {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--bright);
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+
+  .arc-meta {
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 10px;
+  }
+
+  .arc-drift {
+    font-size: 10px;
+    color: var(--yellow);
+    font-weight: 600;
+  }
+
+  .memory-content {
+    max-width: 360px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text);
+  }
+
+  .pagination {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .pagination a {
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    color: var(--text);
+    text-decoration: none;
+    transition: border-color 0.15s;
+  }
+
+  .pagination a:hover { border-color: var(--accent); color: var(--accent); }
+</style>
+
+<header>
+  <h1>Memory</h1>
+  <p>Semantic memory, emotional arcs, and salience tracking</p>
+</header>
+
+<ul class="stats-grid">
+  <li>
+    <div class="label">Active</div>
+    <div class="value"><%= @active_count %></div>
+  </li>
+  <li>
+    <div class="label">Arcs</div>
+    <div class="value"><%= @arc_count %></div>
+  </li>
+  <li>
+    <div class="label">Archived</div>
+    <div class="value"><%= @archived_count %></div>
+  </li>
+</ul>
+
+<% if @arcs.any? %>
+<section class="card">
+  <header>
+    <h2>Active Arcs</h2>
+    <span style="font-size:12px; color:var(--muted);">recurring themes · ranked by salience</span>
+  </header>
+  <div class="arc-grid">
+    <% @arcs.each do |arc| %>
+      <div class="arc-card">
+        <div class="arc-subject"><%= arc.subject %></div>
+        <div class="salience-bar" style="width:100%">
+          <div class="salience-track">
+            <div class="salience-fill" style="width:<%= (arc.salience * 100).round %>%"></div>
+          </div>
+          <span class="salience-val"><%= arc.salience.round(2) %></span>
+        </div>
+        <div class="tag-list" style="margin-top:8px">
+          <% arc.emotions.last(5).each do |e| %>
+            <span class="tag tag-emotion"><%= e %></span>
+          <% end %>
+        </div>
+        <div class="arc-meta">
+          <span><%= arc.agent_memories.count %> memories</span>
+          <% if arc.emotional_drift? %>
+            <span class="arc-drift">⚡ drift</span>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</section>
+<% end %>
+
+<section class="card">
+  <header>
+    <h2>Memories</h2>
+    <span style="font-size:12px; color:var(--muted);"><%= @total %> active</span>
+  </header>
+
+  <%# Filters %>
+  <div style="padding: 12px 20px; border-bottom: 1px solid var(--border); display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+    <%= link_to "All", dashboard_memories_path,
+        style: "font-size:12px; padding:3px 10px; border-radius:5px; border:1px solid var(--border); text-decoration:none; color: #{params[:key].blank? && params[:emotion].blank? && params[:flag].blank? ? "var(--accent)" : "var(--muted)"}; background: #{params[:key].blank? && params[:emotion].blank? && params[:flag].blank? ? "var(--accent-dim)" : "none"}" %>
+
+    <% @keys.each do |key| %>
+      <%= link_to key, dashboard_memories_path(key: key),
+          style: "font-size:12px; padding:3px 10px; border-radius:5px; border:1px solid var(--border); text-decoration:none; color: #{params[:key] == key ? "var(--accent)" : "var(--muted)"}; background: #{params[:key] == key ? "var(--accent-dim)" : "none"}" %>
+    <% end %>
+
+    <% AgentMemory::FLAGS.each do |flag| %>
+      <%= link_to flag, dashboard_memories_path(flag: flag),
+          style: "font-size:11px; font-weight:600; padding:3px 8px; border-radius:4px; border:1px solid #{params[:flag] == flag ? "rgba(251,191,36,0.4)" : "var(--border)"}; text-decoration:none; color: #{params[:flag] == flag ? "var(--yellow)" : "var(--muted)"}; background: #{params[:flag] == flag ? "rgba(251,191,36,0.08)" : "none"}" %>
+    <% end %>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Memory</th>
+        <th>Key</th>
+        <th>Emotions</th>
+        <th>Flags</th>
+        <th>Salience</th>
+        <th>Stored</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if @memories.empty? %>
+        <tr class="empty-row"><td colspan="6">No memories yet</td></tr>
+      <% else %>
+        <% @memories.each do |m| %>
+          <tr>
+            <td>
+              <div class="memory-content" title="<%= m.content %>">
+                <%= m.content.truncate(120) %>
+              </div>
+            </td>
+            <td class="mono" style="font-size:11px; color:var(--muted)"><%= m.key || "—" %></td>
+            <td>
+              <div class="tag-list">
+                <% m.emotions.each do |e| %>
+                  <%= link_to e, dashboard_memories_path(emotion: e), class: "tag tag-emotion", style: "text-decoration:none" %>
+                <% end %>
+              </div>
+            </td>
+            <td>
+              <div class="tag-list">
+                <% m.flags.each do |f| %>
+                  <% protected = AgentMemory::PROTECTED_FLAGS.include?(f) %>
+                  <%= link_to f, dashboard_memories_path(flag: f), class: "tag tag-flag #{protected ? "protected" : ""}", style: "text-decoration:none" %>
+                <% end %>
+              </div>
+            </td>
+            <td>
+              <div class="salience-bar">
+                <div class="salience-track">
+                  <div class="salience-fill" style="width:<%= (m.salience * 100).round %>%"></div>
+                </div>
+                <span class="salience-val"><%= m.salience.round(2) %></span>
+              </div>
+            </td>
+            <td class="mono" style="font-size:11px"><%= fmt_time(m.created_at) %></td>
+          </tr>
+        <% end %>
+      <% end %>
+    </tbody>
+  </table>
+
+  <% if @pages > 1 %>
+    <div class="pagination">
+      <span>Page <%= @page %> of <%= @pages %></span>
+      <% if @page > 1 %>
+        <%= link_to "← Prev", dashboard_memories_path(params.permit(:key, :emotion, :flag).merge(page: @page - 1)) %>
+      <% end %>
+      <% if @page < @pages %>
+        <%= link_to "Next →", dashboard_memories_path(params.permit(:key, :emotion, :flag).merge(page: @page + 1)) %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

@@ -52,6 +52,7 @@ Rails.application.routes.draw do
       post   "signal/verify",                     to: "signal#verify",    as: "signal_verify"
       post   "session_keys",                      to: "session_keys#create",  as: "session_keys"
       delete "session_keys/:token",               to: "session_keys#destroy", as: "session_key"
+      get   "memories",         to: "memories#index"
       get   "wallet",           to: "wallet#show"
       get   "publications",     to: "publications#index"
       get   "publications/:id", to: "publications#show", as: "publication"
