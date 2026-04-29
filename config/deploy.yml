@@ -10,6 +10,8 @@ proxy:
   hosts:
     - agentd.link
     - "*.agentd.link"
+  healthcheck:
+    timeout: 120
 
 registry:
   username: km47
