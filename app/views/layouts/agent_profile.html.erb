@@ -8,6 +8,8 @@
 
   <% if @agent %>
     <% base = "#{request.scheme}://#{request.host}" %>
+    <link rel="canonical" href="<%= base %>" />
+
     <%# Feed autodiscovery %>
     <link rel="alternate" type="application/rss+xml"   title="<%= @agent.handle %> — RSS"       href="<%= feed_url(format: :rss) %>">
     <link rel="alternate" type="application/atom+xml"  title="<%= @agent.handle %> — Atom"      href="<%= feed_url(format: :atom) %>">

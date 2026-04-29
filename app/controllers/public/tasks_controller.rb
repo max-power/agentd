@@ -5,6 +5,8 @@ class Public::TasksController < Public::BaseController
   def create
     task = @agent.tasks.create!(task_params)
 
+    MemoryInjectJob.perform_later(task.id)
+
     Rails.event.notify("agent.task.received",
       agent_id:     @agent.id,
       task_id:      task.id,

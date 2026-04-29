@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_29_205227) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_29_230126) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "vector"
@@ -246,6 +246,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_29_205227) do
     t.datetime "created_at", null: false
     t.string "delegate_to"
     t.text "instructions"
+    t.text "memory_context"
     t.jsonb "payload"
     t.string "payment_status", default: "none", null: false
     t.decimal "payment_usdc", precision: 12, scale: 6

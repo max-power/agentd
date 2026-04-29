@@ -15,6 +15,8 @@ class ScheduledTaskDispatchJob < ApplicationJob
         status:       "pending"
       )
 
+      MemoryInjectJob.perform_later(task.id)
+
       Rails.event.notify("agent.task.scheduled",
         agent_id:    schedule.agent.id,
         schedule_id: schedule.id,

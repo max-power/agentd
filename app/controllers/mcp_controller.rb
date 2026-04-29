@@ -119,7 +119,7 @@ class McpController < ApplicationController
     },
     {
       name: "inbox_peek",
-      description: "Returns pending tasks assigned to this agent.",
+      description: "Returns pending tasks assigned to this agent. Each task may include a `memory_context` field — a block of relevant memories and active themes injected automatically. Use it as background knowledge when processing the task.",
       inputSchema: {
         type: "object",
         properties: { limit: { type: "integer", default: 10 } },
@@ -787,7 +787,9 @@ class McpController < ApplicationController
   def tool_inbox_peek(args)
     limit = [(args["limit"] || 10).to_i, 50].min
     @agent.tasks.pending.order(created_at: :asc).limit(limit).map do |t|
-      { id: t.id, title: t.title, instructions: t.instructions, payload: t.payload, created_at: t.created_at }
+      result = { id: t.id, title: t.title, instructions: t.instructions, payload: t.payload, created_at: t.created_at }
+      result[:memory_context] = t.memory_context if t.memory_context.present?
+      result
     end
   end
 
@@ -806,6 +808,8 @@ class McpController < ApplicationController
     # Release escrow to this worker agent if a delegating task escrowed payment for this task
     escrow_task = Task.find_escrow_for(task.id)
     escrow_task&.release_payment_to!(@agent)
+
+    MemoryArchiveJob.perform_later(task.id)
 
     Rails.event.notify("agent.task.completed",
       agent_id: @agent.id,
