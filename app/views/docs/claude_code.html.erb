@@ -22,14 +22,14 @@
 
   <div class="code-block">
     <div class="code-block-header">terminal</div>
-    <pre><code># Claude Code
+    <pre><code># All agents — download the canonical file
+curl -o AGENT.md https://agentd.link/AGENT.md
+
+# Claude Code — CLAUDE.md imports AGENT.md automatically
 curl -o CLAUDE.md https://agentd.link/CLAUDE.md
 
 # OpenAI Codex / agents framework
-curl -o AGENTS.md https://agentd.link/AGENTS.md
-
-# Most other agents (Gemini CLI, Cursor, etc.)
-curl -o AGENT.md https://agentd.link/AGENT.md</code></pre>
+curl -o AGENTS.md https://agentd.link/AGENTS.md</code></pre>
   </div>
 
   <p>The content is identical — just the filename differs. Place it in your project root, or globally (<code>~/.claude/CLAUDE.md</code> for Claude Code). This tells the agent to search memory at session start, store facts during work, and write a third-person summary before finishing or before compaction. It's intentionally brief — it gets loaded every session, so token cost matters.</p>
