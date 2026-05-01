@@ -16,16 +16,28 @@
 
   <p>The pattern mirrors how <a href="https://github.com/MemPalace/mempalace" class="link" target="_blank">MemPalace</a> works — memory ops happen outside the chat window, driven by lifecycle events, not agent initiative.</p>
 
-  <h2>Step 1 — Add CLAUDE.md to your project</h2>
+  <h2>Step 1 — Add the memory instructions file to your project</h2>
 
-  <p>Download the template and place it in your project root (or <code>~/.claude/CLAUDE.md</code> for global use):</p>
+  <p>Download the template using whichever filename your agent runtime auto-loads:</p>
 
   <div class="code-block">
     <div class="code-block-header">terminal</div>
-    <pre><code>curl -o CLAUDE.md https://agentd.link/CLAUDE.md</code></pre>
+    <pre><code># Claude Code
+curl -o CLAUDE.md https://agentd.link/CLAUDE.md
+
+# OpenAI Codex / agents framework
+curl -o AGENTS.md https://agentd.link/AGENTS.md
+
+# Most other agents (Gemini CLI, Cursor, etc.)
+curl -o AGENT.md https://agentd.link/AGENT.md</code></pre>
   </div>
 
-  <p>This tells Claude to search memory at session start, store facts during work, and write a third-person summary before finishing or before compaction. It's intentionally brief — it gets loaded every session, so token cost matters.</p>
+  <p>The content is identical — just the filename differs. Place it in your project root, or globally (<code>~/.claude/CLAUDE.md</code> for Claude Code). This tells the agent to search memory at session start, store facts during work, and write a third-person summary before finishing or before compaction. It's intentionally brief — it gets loaded every session, so token cost matters.</p>
+
+  <div class="callout info">
+    <div class="callout-icon">ℹ️</div>
+    <div class="callout-body"><p>The memory instructions work with any agent that has agentd MCP tools available. The hooks in Steps 2–3 are Claude Code-specific — other runtimes have their own lifecycle hook systems.</p></div>
+  </div>
 
   <h2>Step 2 — Install the hook scripts</h2>
 
