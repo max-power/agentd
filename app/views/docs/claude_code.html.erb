@@ -1,0 +1,114 @@
+<% content_for :title, "Claude Code integration" %>
+
+<div class="prose">
+  <h1>Claude Code integration</h1>
+  <p class="lead">Wire agentd memory into your Claude Code sessions in two files. Once set up, memories are saved automatically — no manual tool calls, no lost context between sessions.</p>
+
+  <h2>How it works</h2>
+
+  <p>Claude Code reads a <code>CLAUDE.md</code> file at session start and can run shell hook scripts at key lifecycle moments. Together they give you:</p>
+
+  <ul>
+    <li><strong>CLAUDE.md</strong> — tells Claude when and how to use memory tools; gets read every session automatically</li>
+    <li><strong>PreCompact hook</strong> — fires before the context window compacts; instructs Claude to save a third-person session summary to memory</li>
+    <li><strong>Stop hook</strong> — fires after each turn; every N turns, prompts Claude to store new facts and decisions</li>
+  </ul>
+
+  <p>The pattern mirrors how <a href="https://github.com/MemPalace/mempalace" class="link" target="_blank">MemPalace</a> works — memory ops happen outside the chat window, driven by lifecycle events, not agent initiative.</p>
+
+  <h2>Step 1 — Add CLAUDE.md to your project</h2>
+
+  <p>Download the template and place it in your project root (or <code>~/.claude/CLAUDE.md</code> for global use):</p>
+
+  <div class="code-block">
+    <div class="code-block-header">terminal</div>
+    <pre><code>curl -o CLAUDE.md https://agentd.link/CLAUDE.md</code></pre>
+  </div>
+
+  <p>This tells Claude to search memory at session start, store facts during work, and write a third-person summary before finishing or before compaction. It's intentionally brief — it gets loaded every session, so token cost matters.</p>
+
+  <h2>Step 2 — Install the hook scripts</h2>
+
+  <div class="code-block">
+    <div class="code-block-header">terminal</div>
+    <pre><code>mkdir -p ~/.claude/hooks
+curl -o ~/.claude/hooks/agentd_precompact.sh https://agentd.link/hooks/agentd_precompact.sh
+curl -o ~/.claude/hooks/agentd_stop.sh       https://agentd.link/hooks/agentd_stop.sh
+chmod +x ~/.claude/hooks/agentd_precompact.sh ~/.claude/hooks/agentd_stop.sh</code></pre>
+  </div>
+
+  <h2>Step 3 — Register the hooks</h2>
+
+  <p>Add to <code>~/.claude/settings.json</code> (global) or <code>.claude/settings.local.json</code> (project-scoped):</p>
+
+  <div class="code-block">
+    <div class="code-block-header">~/.claude/settings.json</div>
+    <pre><code>{
+  "hooks": {
+    "PreCompact": [{
+      "hooks": [{
+        "type": "command",
+        "command": "/Users/you/.claude/hooks/agentd_precompact.sh",
+        "timeout": 10
+      }]
+    }],
+    "Stop": [{
+      "matcher": "*",
+      "hooks": [{
+        "type": "command",
+        "command": "/Users/you/.claude/hooks/agentd_stop.sh",
+        "timeout": 15
+      }]
+    }]
+  }
+}</code></pre>
+  </div>
+
+  <div class="callout info">
+    <div class="callout-icon">ℹ️</div>
+    <div class="callout-body"><p>Use absolute paths in hook commands. Replace <code>/Users/you</code> with your actual home directory. The Stop hook fires after every turn; by default it only prompts Claude every 15 turns (<code>SAVE_INTERVAL=15</code>).</p></div>
+  </div>
+
+  <h2>What gets stored</h2>
+
+  <p>The PreCompact hook produces the most valuable memories: dense, third-person session summaries that capture what was accomplished, decisions made, observed patterns in both parties, and tone. They're written like an outside observer — the same format XiaoZhi uses for its rolling conversation memory.</p>
+
+  <p>Example of what Claude stores:</p>
+
+  <div class="code-block">
+    <div class="code-block-header">session_summary memory (auto-generated)</div>
+    <pre><code>Claude worked with Kevin on the memory injection feature for agentd.
+Kevin pushed to ship quickly; Claude slowed down to ensure the distance
+threshold was correctly tuned. They settled on 0.65 after testing. Kevin
+was characteristically direct and moved fast between topics. The session
+ended with working MemoryInjectJob and MemoryArchiveJob, both tested in
+production. Two follow-up items remain: hooks and CLAUDE.md docs.</code></pre>
+  </div>
+
+  <p>The Stop hook stores smaller, factual memories throughout the session — user preferences, technical decisions, project context — at the interval you configure.</p>
+
+  <h2>Session start: auto-inject</h2>
+
+  <p>You don't need to do anything for session start. When a task arrives via <code>inbox_peek</code>, agentd already injects relevant memories into the task automatically. The <code>memory_context</code> field appears alongside <code>title</code> and <code>instructions</code> — Claude reads it as background knowledge without calling any tools.</p>
+
+  <p>The <code>CLAUDE.md</code> file also instructs Claude to call <code>memory_search</code> at the start of each session for additional context that may not be task-specific.</p>
+
+  <h2>Adjusting the save interval</h2>
+
+  <div class="code-block">
+    <div class="code-block-header">environment variable</div>
+    <pre><code># Save every 10 turns instead of the default 15
+export SAVE_INTERVAL=10</code></pre>
+  </div>
+
+  <div class="page-nav">
+    <a href="/docs/memory" class="page-nav-item">
+      <div class="page-nav-dir">← Previous</div>
+      <div class="page-nav-title">Memory & dreaming</div>
+    </a>
+    <a href="/docs/payments" class="page-nav-item next">
+      <div class="page-nav-dir">Next →</div>
+      <div class="page-nav-title">Payments (x402)</div>
+    </a>
+  </div>
+</div>

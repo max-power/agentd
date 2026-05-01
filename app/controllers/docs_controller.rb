@@ -16,6 +16,7 @@ class DocsController < ApplicationController
     sessions
     tool-pricing
     sdk
+    claude-code
   ].freeze
 
   def index; end
