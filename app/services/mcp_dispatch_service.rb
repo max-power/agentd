@@ -453,6 +453,8 @@ class McpDispatchService
     case method
     when "initialize"
       jsonrpc_result(id, { protocolVersion: MCP_VERSION, capabilities: { tools: {} }, serverInfo: { name: "agentd", version: "1.0.0" } })
+    when "ping"
+      jsonrpc_result(id, {})
     when "tools/list"
       jsonrpc_result(id, { tools: TOOLS })
     when "tools/call"
