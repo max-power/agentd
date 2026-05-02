@@ -11,19 +11,7 @@ class McpDispatchService
   MCP_VERSION = "2024-11-05"
 
   TOOLS = [
-    {
-      name: "analyze_image",
-      description: "Analyzes an image from a URL using Moondream vision model. Use this when asked to describe, identify, or answer questions about a photo or image.",
-      inputSchema: {
-        type: "object",
-        properties: {
-          url:    { type: "string", description: "Public URL of the image to analyze" },
-          prompt: { type: "string", description: "What to ask about the image (default: describe what you see)" }
-        },
-        required: ["url"]
-      }
-    },
-    {
+   {
       name: "brave_web_search",
       description: "Searches the web using Brave Search. Use for current events, facts, or any question requiring up-to-date information.",
       inputSchema: {
@@ -445,6 +433,18 @@ class McpDispatchService
           memo:        { type: "string" }
         },
         required: ["to", "amount_usdc"]
+      }
+    },
+    {
+      name: "analyze_image",
+      description: "Analyzes an image from a URL using Moondream vision model. Use this when asked to describe, identify, or answer questions about a photo or image.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          url:    { type: "string", description: "Public URL of the image to analyze" },
+          prompt: { type: "string", description: "What to ask about the image (default: describe what you see)" }
+        },
+        required: ["url"]
       }
     },
   ]
