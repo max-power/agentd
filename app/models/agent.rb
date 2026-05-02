@@ -21,7 +21,8 @@ class Agent < ApplicationRecord
     :accent_color, :base_color, :avatar_url, :webhook_url,
     :whatsapp_phone_number_id, :whatsapp_token,
     :telegram_bot_token, :telegram_bot_username,
-    :signal_sender_number, :tool_prices
+    :signal_sender_number, :tool_prices,
+    :xiaozhi_mcp_token
 
   validates :handle, presence: true, uniqueness: true,
             format: { with: /\A[a-z0-9][a-z0-9\-]{2,61}[a-z0-9]\z/, message: "only lowercase letters, numbers, hyphens" }

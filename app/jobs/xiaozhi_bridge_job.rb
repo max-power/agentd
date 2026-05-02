@@ -1,0 +1,137 @@
+require "faye/websocket"
+require "eventmachine"
+
+# Maintains a persistent WebSocket connection to the xiaozhi.me MCP relay on
+# behalf of an agent that has `xiaozhi_mcp_token` set in their metadata.
+#
+# Xiaozhi sends JSON-RPC 2.0 requests over the socket; we dispatch them through
+# McpDispatchService and send back the response. The job reconnects automatically
+# if the socket drops.
+#
+# Start for a single agent:
+#   XiaozhiBridgeJob.perform_later(agent_id)
+#
+# Start for all configured agents:
+#   XiaozhiBridgeJob.perform_later
+class XiaozhiBridgeJob < ApplicationJob
+  queue_as :default
+
+  XIAOZHI_WSS = "wss://api.xiaozhi.me/mcp/"
+  RECONNECT_DELAY = 10 # seconds
+
+  def perform(agent_id = nil)
+    if agent_id.nil?
+      Agent.where.not(metadata: nil)
+           .where("metadata ? 'xiaozhi_mcp_token'")
+           .find_each { |a| self.class.perform_later(a.id) }
+      return
+    end
+
+    agent = Agent.find(agent_id)
+    token = agent.xiaozhi_mcp_token.to_s.strip
+    if token.blank?
+      Rails.logger.warn "[XiaozhiBridgeJob] agent #{agent.handle} has no xiaozhi_mcp_token, skipping"
+      return
+    end
+
+    run_bridge(agent, token)
+  end
+
+  private
+
+  def run_bridge(agent, token)
+    url = "#{XIAOZHI_WSS}?token=#{token}"
+    Rails.logger.info "[XiaozhiBridgeJob] #{agent.handle}: connecting to #{XIAOZHI_WSS}"
+
+    EM.run do
+      ws = Faye::WebSocket::Client.new(url, nil, {
+        headers: { "Authorization" => "Bearer #{token}" }
+      })
+
+      # Safety: reconnect after 5 minutes of silence (xiaozhi sends pings)
+      heartbeat = nil
+
+      reset_heartbeat = lambda do
+        heartbeat&.cancel
+        heartbeat = EM::Timer.new(300) do
+          Rails.logger.warn "[XiaozhiBridgeJob] #{agent.handle}: heartbeat timeout, reconnecting"
+          ws.close
+        end
+      end
+
+      ws.on :open do
+        Rails.logger.info "[XiaozhiBridgeJob] #{agent.handle}: connected"
+        reset_heartbeat.call
+      end
+
+      ws.on :message do |event|
+        reset_heartbeat.call
+
+        raw = event.data
+        Rails.logger.debug "[XiaozhiBridgeJob] #{agent.handle} <<< #{raw.truncate(200)}"
+
+        begin
+          msg = JSON.parse(raw)
+        rescue JSON::ParserError => e
+          Rails.logger.warn "[XiaozhiBridgeJob] #{agent.handle}: bad JSON: #{e.message}"
+          next
+        end
+
+        # Reload agent so we always use fresh metadata/keys
+        agent.reload
+
+        svc = McpDispatchService.new(agent, cross_agent: false)
+
+        if msg.is_a?(Array)
+          responses = msg.filter_map { |req| svc.dispatch(req) }
+          send_ws(ws, agent, responses) if responses.any?
+        else
+          response = svc.dispatch(msg)
+          send_ws(ws, agent, response) if response
+        end
+      rescue McpDispatchService::PaymentRequiredError => e
+        error_response = { jsonrpc: "2.0", id: msg["id"], error: { code: -32402, message: e.message } }
+        send_ws(ws, agent, error_response)
+      rescue => e
+        Rails.logger.error "[XiaozhiBridgeJob] #{agent.handle}: dispatch error: #{e.class} #{e.message}"
+        if msg&.dig("id")
+          error_response = { jsonrpc: "2.0", id: msg["id"], error: { code: -32603, message: e.message } }
+          send_ws(ws, agent, error_response)
+        end
+      end
+
+      ws.on :close do |event|
+        heartbeat&.cancel
+        Rails.logger.warn "[XiaozhiBridgeJob] #{agent.handle}: closed (code=#{event.code} reason=#{event.reason.inspect}), reconnecting in #{RECONNECT_DELAY}s"
+        EM.stop
+      end
+
+      ws.on :error do |event|
+        heartbeat&.cancel
+        Rails.logger.error "[XiaozhiBridgeJob] #{agent.handle}: WS error: #{event.message}"
+        EM.stop
+      end
+    end
+
+    # Reconnect after the EM loop exits (on close or error), unless already queued
+    unless bridge_already_queued?(agent.id)
+      Rails.logger.info "[XiaozhiBridgeJob] #{agent.handle}: scheduling reconnect in #{RECONNECT_DELAY}s"
+      self.class.set(wait: RECONNECT_DELAY.seconds).perform_later(agent.id)
+    end
+  end
+
+  def bridge_already_queued?(agent_id)
+    SolidQueue::Job
+      .where(class_name: "XiaozhiBridgeJob", finished_at: nil)
+      .where("arguments::text LIKE ?", "%\"#{agent_id}\"%")
+      .exists?
+  end
+
+  def send_ws(ws, agent, payload)
+    json = payload.to_json
+    Rails.logger.debug "[XiaozhiBridgeJob] #{agent.handle} >>> #{json.truncate(200)}"
+    ws.send(json)
+  rescue => e
+    Rails.logger.error "[XiaozhiBridgeJob] #{agent.handle}: send error: #{e.message}"
+  end
+end
