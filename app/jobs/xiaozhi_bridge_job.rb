@@ -16,8 +16,10 @@ require "eventmachine"
 class XiaozhiBridgeJob < ApplicationJob
   queue_as :default
 
-  XIAOZHI_WSS = "wss://api.xiaozhi.me/mcp/"
-  RECONNECT_DELAY = 10 # seconds
+  XIAOZHI_WSS    = "wss://api.xiaozhi.me/mcp/"
+  RECONNECT_DELAY = 10  # seconds between reconnect attempts
+  HEARTBEAT_KEY  = "system.xiaozhi_bridge_heartbeat"
+  HEARTBEAT_TTL  = 20  # seconds — if no heartbeat update in this window, lock is stale
 
   def perform(agent_id = nil)
     if agent_id.nil?
@@ -34,37 +36,57 @@ class XiaozhiBridgeJob < ApplicationJob
       return
     end
 
-    with_bridge_lock(agent) { run_bridge(agent, token) }
+    # Duplicate guard: bail if another instance is actively heartbeating
+    ctx = agent.agent_contexts.find_by(key: HEARTBEAT_KEY)
+    if ctx && ctx.updated_at > HEARTBEAT_TTL.seconds.ago
+      Rails.logger.warn "[XiaozhiBridgeJob] #{agent.handle}: active bridge detected (heartbeat #{((Time.current - ctx.updated_at) * 1000).round}ms ago), exiting"
+      return
+    end
+
+    run_bridge(agent, token)
   end
 
   private
 
   def run_bridge(agent, token)
-    url = "#{XIAOZHI_WSS}?token=#{token}"
+    url    = "#{XIAOZHI_WSS}?token=#{token}"
     masked = "#{token[0, 6]}...#{token[-4..]}" rescue "?"
     Rails.logger.info "[XiaozhiBridgeJob] #{agent.handle}: connecting (token #{masked}, #{token.length} chars)"
 
     EM.run do
       ws = Faye::WebSocket::Client.new(url)
 
-      # Safety: reconnect after 5 minutes of silence (xiaozhi sends pings)
-      heartbeat = nil
+      # Heartbeat timer — proves this instance is alive every 10s
+      beat_timer = nil
+      start_heartbeat = lambda do
+        beat_timer&.cancel
+        beat_timer = EM.add_periodic_timer(10) do
+          agent.agent_contexts
+               .find_or_initialize_by(key: HEARTBEAT_KEY)
+               .update_columns(value: job_id, updated_at: Time.current)
+        rescue => e
+          Rails.logger.warn "[XiaozhiBridgeJob] #{agent.handle}: heartbeat write failed: #{e.message}"
+        end
+      end
 
-      reset_heartbeat = lambda do
-        heartbeat&.cancel
-        heartbeat = EM::Timer.new(300) do
-          Rails.logger.warn "[XiaozhiBridgeJob] #{agent.handle}: heartbeat timeout, reconnecting"
+      # Silence timer — reconnect if xiaozhi stops sending pings
+      silence_timer = nil
+      reset_silence = lambda do
+        silence_timer&.cancel
+        silence_timer = EM::Timer.new(300) do
+          Rails.logger.warn "[XiaozhiBridgeJob] #{agent.handle}: 5m silence, reconnecting"
           ws.close
         end
       end
 
       ws.on :open do
         Rails.logger.info "[XiaozhiBridgeJob] #{agent.handle}: connected"
-        reset_heartbeat.call
+        start_heartbeat.call
+        reset_silence.call
       end
 
       ws.on :message do |event|
-        reset_heartbeat.call
+        reset_silence.call
 
         raw = event.data
         Rails.logger.info "[XiaozhiBridgeJob] #{agent.handle} <<< #{raw.truncate(500)}"
@@ -76,9 +98,7 @@ class XiaozhiBridgeJob < ApplicationJob
           next
         end
 
-        # Reload agent so we always use fresh metadata/keys
         agent.reload
-
         svc = McpDispatchService.new(agent, cross_agent: false)
 
         if msg.is_a?(Array)
@@ -94,54 +114,30 @@ class XiaozhiBridgeJob < ApplicationJob
       rescue => e
         Rails.logger.error "[XiaozhiBridgeJob] #{agent.handle}: dispatch error: #{e.class} #{e.message}"
         if msg&.dig("id")
-          error_response = { jsonrpc: "2.0", id: msg["id"], error: { code: -32603, message: e.message } }
-          send_ws(ws, agent, error_response)
+          send_ws(ws, agent, { jsonrpc: "2.0", id: msg["id"], error: { code: -32603, message: e.message } })
         end
       end
 
       ws.on :close do |event|
-        heartbeat&.cancel
-        Rails.logger.warn "[XiaozhiBridgeJob] #{agent.handle}: closed (code=#{event.code} reason=#{event.reason.inspect}), reconnecting in #{RECONNECT_DELAY}s"
+        beat_timer&.cancel
+        silence_timer&.cancel
+        Rails.logger.warn "[XiaozhiBridgeJob] #{agent.handle}: closed (code=#{event.code}), reconnecting in #{RECONNECT_DELAY}s"
         EM.stop
       end
 
       ws.on :error do |event|
-        heartbeat&.cancel
+        beat_timer&.cancel
+        silence_timer&.cancel
         Rails.logger.error "[XiaozhiBridgeJob] #{agent.handle}: WS error: #{event.message}"
         EM.stop
       end
     end
 
-    # Reconnect after the EM loop exits (on close or error), unless already queued
-    unless bridge_already_queued?(agent.id)
-      Rails.logger.info "[XiaozhiBridgeJob] #{agent.handle}: scheduling reconnect in #{RECONNECT_DELAY}s"
-      self.class.set(wait: RECONNECT_DELAY.seconds).perform_later(agent.id)
-    end
-  end
+    # Clear heartbeat so the next job starts immediately without the TTL wait
+    agent.agent_contexts.find_by(key: HEARTBEAT_KEY)&.destroy
 
-  LOCK_KEY = "system.xiaozhi_bridge_running"
-
-  def with_bridge_lock(agent)
-    ctx = agent.agent_contexts.find_or_initialize_by(key: LOCK_KEY)
-    # If another instance set the lock in the last 30s, we're a duplicate
-    if ctx.persisted? && ctx.updated_at > 30.seconds.ago
-      Rails.logger.warn "[XiaozhiBridgeJob] #{agent.handle}: duplicate detected, exiting"
-      return
-    end
-    ctx.update!(value: job_id || SecureRandom.hex(8))
-    yield
-  ensure
-    ctx&.reload
-    ctx&.destroy if ctx&.value == (job_id || ctx&.value)
-  end
-
-  def bridge_already_queued?(agent_id)
-    SolidQueue::Job
-      .where(class_name: "XiaozhiBridgeJob", finished_at: nil)
-      .where("arguments::text LIKE ?", "%#{agent_id}%")
-      .exists?
-  rescue
-    false
+    Rails.logger.info "[XiaozhiBridgeJob] #{agent.handle}: scheduling reconnect in #{RECONNECT_DELAY}s"
+    self.class.set(wait: RECONNECT_DELAY.seconds).perform_later(agent.id)
   end
 
   def send_ws(ws, agent, payload)
