@@ -1023,10 +1023,8 @@ class McpDispatchService
   end
 
   def tool_brave_web_search(args)
-    query  = args["query"].to_s.strip
-    count  = [[args["count"].to_i, 1].max, 20].min
-    count  = 5 if count == 0
-    offset = [args["offset"].to_i, 0].max
+    query = args["query"].to_s.strip
+    count = args["count"].present? ? [[args["count"].to_i, 1].max, 20].min : 5
 
     raise "query is required" if query.blank?
 
@@ -1040,11 +1038,9 @@ class McpDispatchService
 
     resp = conn.get("/res/v1/web/search") do |req|
       req.headers["Accept"]               = "application/json"
-      req.headers["Accept-Encoding"]      = "gzip"
       req.headers["X-Subscription-Token"] = api_key
-      req.params["q"]      = query
-      req.params["count"]  = count
-      req.params["offset"] = offset
+      req.params["q"]     = query
+      req.params["count"] = count
     end
 
     data = JSON.parse(resp.body)
