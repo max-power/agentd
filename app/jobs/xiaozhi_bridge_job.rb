@@ -41,7 +41,8 @@ class XiaozhiBridgeJob < ApplicationJob
 
   def run_bridge(agent, token)
     url = "#{XIAOZHI_WSS}?token=#{token}"
-    Rails.logger.info "[XiaozhiBridgeJob] #{agent.handle}: connecting to #{XIAOZHI_WSS}"
+    masked = "#{token[0, 6]}...#{token[-4..]}" rescue "?"
+    Rails.logger.info "[XiaozhiBridgeJob] #{agent.handle}: connecting (token #{masked}, #{token.length} chars)"
 
     EM.run do
       ws = Faye::WebSocket::Client.new(url)
