@@ -12,6 +12,18 @@ class McpDispatchService
 
   TOOLS = [
     {
+      name: "brave_web_search",
+      description: "Searches the web using Brave Search. Use for current events, facts, or any question requiring up-to-date information.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          query: { type: "string", description: "Search query" },
+          count: { type: "integer", description: "Number of results (1-20, default 5)" }
+        },
+        required: ["query"]
+      }
+    },
+    {
       name: "get_identity",
       description: "Returns the agent's handle, DID, wallet address, public key, and email.",
       inputSchema: { type: "object", properties: {}, required: [] }
@@ -423,19 +435,6 @@ class McpDispatchService
         required: ["to", "amount_usdc"]
       }
     },
-    {
-      name: "brave_web_search",
-      description: "Searches the web using Brave Search. Use for current events, facts, or any question requiring up-to-date information.",
-      inputSchema: {
-        type: "object",
-        properties: {
-          query:  { type: "string", description: "Search query" },
-          count:  { type: "integer", description: "Number of results (1-20, default 5)" },
-          offset: { type: "integer", description: "Pagination offset" }
-        },
-        required: ["query"]
-      }
-    }
   ]
 
   def initialize(agent, cross_agent: false, payment_header: nil, request_url: nil)
