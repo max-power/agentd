@@ -25,7 +25,6 @@ env:
   secret:
     - RAILS_MASTER_KEY
     - RELAY_DATABASE_PASSWORD
-    - BRAVE_API_KEY
   clear:
     SOLID_QUEUE_IN_PUMA: true
     ROOT_DOMAIN: agentd.link
