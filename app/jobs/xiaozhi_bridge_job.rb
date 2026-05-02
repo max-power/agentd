@@ -44,9 +44,7 @@ class XiaozhiBridgeJob < ApplicationJob
     Rails.logger.info "[XiaozhiBridgeJob] #{agent.handle}: connecting to #{XIAOZHI_WSS}"
 
     EM.run do
-      ws = Faye::WebSocket::Client.new(url, nil, {
-        headers: { "Authorization" => "Bearer #{token}" }
-      })
+      ws = Faye::WebSocket::Client.new(url)
 
       # Safety: reconnect after 5 minutes of silence (xiaozhi sends pings)
       heartbeat = nil
