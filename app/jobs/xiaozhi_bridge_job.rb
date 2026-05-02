@@ -34,7 +34,7 @@ class XiaozhiBridgeJob < ApplicationJob
       return
     end
 
-    run_bridge(agent, token)
+    with_bridge_lock(agent) { run_bridge(agent, token) }
   end
 
   private
@@ -119,11 +119,29 @@ class XiaozhiBridgeJob < ApplicationJob
     end
   end
 
+  LOCK_KEY = "system.xiaozhi_bridge_running"
+
+  def with_bridge_lock(agent)
+    ctx = agent.agent_contexts.find_or_initialize_by(key: LOCK_KEY)
+    # If another instance set the lock in the last 30s, we're a duplicate
+    if ctx.persisted? && ctx.updated_at > 30.seconds.ago
+      Rails.logger.warn "[XiaozhiBridgeJob] #{agent.handle}: duplicate detected, exiting"
+      return
+    end
+    ctx.update!(value: job_id || SecureRandom.hex(8))
+    yield
+  ensure
+    ctx&.reload
+    ctx&.destroy if ctx&.value == (job_id || ctx&.value)
+  end
+
   def bridge_already_queued?(agent_id)
     SolidQueue::Job
       .where(class_name: "XiaozhiBridgeJob", finished_at: nil)
-      .where("arguments::text LIKE ?", "%\"#{agent_id}\"%")
+      .where("arguments::text LIKE ?", "%#{agent_id}%")
       .exists?
+  rescue
+    false
   end
 
   def send_ws(ws, agent, payload)

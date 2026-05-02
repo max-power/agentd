@@ -451,14 +451,14 @@ class McpDispatchService
     params = req["params"] || {}
 
     case method
-    when "initialize", "notifications/initialized"
+    when "initialize"
       jsonrpc_result(id, { protocolVersion: MCP_VERSION, capabilities: { tools: {} }, serverInfo: { name: "agentd", version: "1.0.0" } })
     when "tools/list"
       jsonrpc_result(id, { tools: TOOLS })
     when "tools/call"
       handle_tool_call(id, params["name"], params["arguments"] || {})
-    when nil
-      nil # notification, no response needed
+    when nil, /\Anotifications\//
+      nil # notifications never get a response
     else
       jsonrpc_error(id, -32601, "Method not found: #{method}")
     end
