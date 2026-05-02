@@ -1036,8 +1036,8 @@ class McpDispatchService
     end
 
     resp = conn.get("/res/v1/web/search") do |req|
-      req.headers["Accept"]               = "application/json"
-      req.headers["X-Subscription-Token"] = api_key
+      req.headers["Accept"]                = "application/json"
+      req.headers["x-subscription-token"] = api_key
       req.params["q"]     = query
       req.params["count"] = count
     end
