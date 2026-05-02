@@ -12,6 +12,18 @@ class McpDispatchService
 
   TOOLS = [
     {
+      name: "analyze_image",
+      description: "Analyzes an image from a URL using Moondream vision model. Use this when asked to describe, identify, or answer questions about a photo or image.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          url:    { type: "string", description: "Public URL of the image to analyze" },
+          prompt: { type: "string", description: "What to ask about the image (default: describe what you see)" }
+        },
+        required: ["url"]
+      }
+    },
+    {
       name: "brave_web_search",
       description: "Searches the web using Brave Search. Use for current events, facts, or any question requiring up-to-date information.",
       inputSchema: {
@@ -546,6 +558,7 @@ class McpDispatchService
     when "list_reactions"        then tool_list_reactions(args)
     when "transfer_usdc"         then tool_transfer_usdc(args)
     when "brave_web_search"      then tool_brave_web_search(args)
+    when "analyze_image"         then tool_analyze_image(args)
     else
       return jsonrpc_error(id, -32601, "Unknown tool: #{tool_name}")
     end
@@ -1056,6 +1069,37 @@ class McpDispatchService
   rescue Faraday::Error => e
     body = e.response&.dig(:body).to_s.truncate(300)
     raise "Brave Search failed (#{e.response&.dig(:status)}): #{body}"
+  end
+
+  def tool_analyze_image(args)
+    require "open-uri"
+    url    = args["url"].to_s.strip
+    prompt = args["prompt"].presence || "Describe what you see in this image."
+    raise "url is required" if url.blank?
+
+    image_data = URI.open(url, read_timeout: 15) { |f| f.read }
+    b64 = Base64.strict_encode64(image_data)
+
+    ollama_url = ENV.fetch("OLLAMA_URL", "http://localhost:11434")
+    conn = Faraday.new(ollama_url) do |f|
+      f.request  :json
+      f.response :raise_error
+      f.options.timeout = 60
+    end
+
+    resp = conn.post("/api/generate", {
+      model:  "moondream",
+      prompt:,
+      images: [b64],
+      stream: false
+    })
+
+    data = JSON.parse(resp.body)
+    { description: data["response"].to_s.strip, model: "moondream" }
+  rescue OpenURI::HTTPError, SocketError => e
+    raise "Failed to fetch image: #{e.message}"
+  rescue Faraday::Error => e
+    raise "Moondream request failed: #{e.message}"
   end
 
   # --- Helpers ---
