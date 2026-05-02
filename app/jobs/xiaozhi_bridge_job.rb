@@ -62,9 +62,8 @@ class XiaozhiBridgeJob < ApplicationJob
         beat_timer&.cancel
         beat_timer = EM.add_periodic_timer(10) do
           AgentContext.upsert(
-            { agent_id: agent.id, key: HEARTBEAT_KEY, value: job_id,
-              created_at: Time.current, updated_at: Time.current },
-            unique_by: %i[agent_id key], update_only: %i[value updated_at]
+            { agent_id: agent.id, key: HEARTBEAT_KEY, value: job_id },
+            unique_by: %i[agent_id key], update_only: %i[value]
           )
         rescue => e
           Rails.logger.warn "[XiaozhiBridgeJob] #{agent.handle}: heartbeat write failed: #{e.message}"
