@@ -67,7 +67,7 @@ class XiaozhiBridgeJob < ApplicationJob
         reset_heartbeat.call
 
         raw = event.data
-        Rails.logger.debug "[XiaozhiBridgeJob] #{agent.handle} <<< #{raw.truncate(200)}"
+        Rails.logger.info "[XiaozhiBridgeJob] #{agent.handle} <<< #{raw.truncate(500)}"
 
         begin
           msg = JSON.parse(raw)
@@ -128,7 +128,7 @@ class XiaozhiBridgeJob < ApplicationJob
 
   def send_ws(ws, agent, payload)
     json = payload.to_json
-    Rails.logger.debug "[XiaozhiBridgeJob] #{agent.handle} >>> #{json.truncate(200)}"
+    Rails.logger.info "[XiaozhiBridgeJob] #{agent.handle} >>> #{json.truncate(500)}"
     ws.send(json)
   rescue => e
     Rails.logger.error "[XiaozhiBridgeJob] #{agent.handle}: send error: #{e.message}"
