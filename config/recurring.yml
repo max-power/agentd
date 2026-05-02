@@ -1,4 +1,9 @@
 default: &default
+  xiaozhi_bridge_supervisor:
+    class: XiaozhiBridgeJob
+    queue: default
+    schedule: every 30 seconds
+
   scheduled_task_dispatch:
     class: ScheduledTaskDispatchJob
     queue: default
