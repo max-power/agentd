@@ -1054,7 +1054,8 @@ class McpDispatchService
       end
     }
   rescue Faraday::Error => e
-    raise "Brave Search request failed: #{e.message}"
+    body = e.response&.dig(:body).to_s.truncate(300)
+    raise "Brave Search failed (#{e.response&.dig(:status)}): #{body}"
   end
 
   # --- Helpers ---
