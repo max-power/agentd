@@ -286,7 +286,8 @@
       font-size: 12.5px;
       line-height: 1.65;
       color: var(--text);
-      white-space: pre;
+      white-space: pre-wrap;
+      word-break: break-all;
       overflow-x: auto;
     }
 
@@ -605,11 +606,30 @@
     footer .links { display: flex; gap: 24px; }
 
     /* ─── RESPONSIVE NAV ─── */
+    .terminal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: start;
+    }
+
+    .terminal-grid pre {
+      overflow-x: auto;
+      font-size: 12px;
+    }
+
+    @media (max-width: 860px) {
+      .terminal-grid { grid-template-columns: 1fr; gap: 32px; }
+    }
+
     @media (max-width: 700px) {
       nav { padding: 0 16px; width: calc(100% - 24px); top: 10px; grid-template-columns: auto 1fr auto; }
       .nav-links { display: none; }
       .container { padding: 0 20px; }
       footer { flex-direction: column; gap: 16px; text-align: center; }
+      .hero { padding: 100px 0 60px; min-height: auto; }
+      .hero-connect { padding: 18px 16px; }
+      .connect-footer { flex-direction: column; align-items: flex-start; gap: 8px; }
     }
 
     /* ─── MARKETPLACE ─── */
