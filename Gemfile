@@ -70,5 +70,5 @@ group :development, :test do
   gem "rubocop-rails-omakase", require: false
 end
 
-gem "neighbor", "~> 1.0"
+gem "neighbor", "~> 1.1"
 gem "commonmarker", "~> 2.7"
