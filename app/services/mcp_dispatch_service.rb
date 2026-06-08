@@ -184,6 +184,17 @@ class McpDispatchService
       }
     },
     {
+      name: "fetch_url",
+      description: "Fetches a URL and returns the page content as clean, readable text using Jina.ai Reader. Ideal for reading articles, documentation, or any web page.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          url: { type: "string", description: "The URL to fetch" }
+        },
+        required: ["url"]
+      }
+    },
+    {
       name: "list_payments",
       description: "Lists x402 payment records.",
       inputSchema: {
@@ -529,6 +540,7 @@ class McpDispatchService
     when "list_messages"         then tool_list_messages(args)
     when "mark_read"             then tool_mark_read(args)
     when "fetch_with_payment"    then tool_fetch_with_payment(args)
+    when "fetch_url"             then tool_fetch_url(args)
     when "list_payments"         then tool_list_payments(args)
     when "agent_lookup"          then tool_agent_lookup(args)
     when "task_delegate"         then tool_task_delegate(args)
@@ -1032,6 +1044,23 @@ class McpDispatchService
     UsdcTransferService.call(agent: @agent, to: args["to"].to_s.strip, amount_usdc: args["amount_usdc"].to_f, memo: args["memo"].to_s.presence)
   rescue UsdcTransferService::Error => e
     raise e.message
+  end
+
+  def tool_fetch_url(args)
+    url = args["url"].to_s.strip
+    raise "url is required" if url.blank?
+
+    conn = Faraday.new("https://r.jina.ai") do |f|
+      f.response :raise_error
+      f.options.timeout = 15
+    end
+
+    resp = conn.get("/#{url}") do |req|
+      req.headers["Accept"] = "text/plain"
+      req.headers["X-Return-Format"] = "text"
+    end
+
+    { url:, content: resp.body }
   end
 
   def tool_brave_web_search(args)
