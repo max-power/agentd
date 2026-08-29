@@ -2,6 +2,10 @@ Rails.application.routes.draw do
   # MCP endpoint — agents call in here with Bearer token
   match "/mcp", to: "mcp#endpoint", via: %i[get post]
 
+  # Direct image upload for moondream analysis (Bearer token) — devices that
+  # can't put an image behind a public URL POST the bytes here instead.
+  post "/vision/analyze", to: "vision#analyze"
+
   # Agent provisioning
   resources :agents, only: %i[create update]
 

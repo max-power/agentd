@@ -1107,24 +1107,7 @@ class McpDispatchService
     raise "url is required" if url.blank?
 
     image_data = URI.open(url, read_timeout: 15) { |f| f.read }
-    b64 = Base64.strict_encode64(image_data)
-
-    ollama_url = ENV.fetch("OLLAMA_URL", "http://localhost:11434")
-    conn = Faraday.new(ollama_url) do |f|
-      f.request  :json
-      f.response :raise_error
-      f.options.timeout = 60
-    end
-
-    resp = conn.post("/api/generate", {
-      model:  "moondream",
-      prompt:,
-      images: [b64],
-      stream: false
-    })
-
-    data = JSON.parse(resp.body)
-    { description: data["response"].to_s.strip, model: "moondream" }
+    { description: MoondreamClient.describe(image_data:, prompt:), model: "moondream" }
   rescue OpenURI::HTTPError, SocketError => e
     raise "Failed to fetch image: #{e.message}"
   rescue Faraday::Error => e
